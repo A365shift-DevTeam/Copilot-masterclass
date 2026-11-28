@@ -24,40 +24,14 @@ export const NAV_LINKS = [
   { href: '#pricing', label: 'Pricing' },
 ]
 
-/* 1:1 coaching programmes shown after the Speaker section. Hidden until the admin
-   sends them; name, price, package price and link come from there. */
-export const PROGRAMMES = [
-  {
-    key: 'skill-builder',
-    hidden: true,
-    tagline: 'Build hands-on Copilot skills with a personal coach.',
-    points: ['15-day programme', '2.5 hours of 1:1 coaching', '5 calls of 30 minutes'],
-  },
-  {
-    key: 'project-builder',
-    hidden: true,
-    tagline: 'Ship a real AI project with guided reviews.',
-    points: ['30-day programme', '5 hours of 1:1 coaching', 'Project guidance and review'],
-    featured: true,
-  },
-]
-
 /* Shown under "Join the Webinar" in the hero: the webinar's next date from the admin. */
 export let WEBINAR_DATE = ''
 /* The webinar's later dates from the admin (after the one in WEBINAR_DATE), written the same way. */
 export let MORE_DATES = []
 
-export const HERO_CHECKS = ['Live demonstration', 'Practical use cases', 'Q&A session', 'Limited seats']
-
-/* Hero price table. `name`, `price`, `url` (where Register goes) and the dates come
-   from the admin; an entry it doesn't send stays hidden.
-   The rest fills the "View details" popup; every popup field is optional:
-   `meta` bold line, `facts` [label, value] lines, `descLead` bold start of
-   `desc`, `pointsHeading` above the `points` list.
-   The first entry gets the row highlight.
-   `scene`, `format`, `summary` and `highlights` drive the Other Programs cards
-   (`formatIcon: 'excel'` puts the Excel logo in the format label)
-   (Programs.jsx); `scene` picks the animated header: excel | video | coach | workshop. */
+/* The webinar the hero sells: its Register button and "View details" popup. `name`, `price`,
+   `url` and the dates come from the admin. The popup shows `title`, the `meta` date line, `desc`
+   and the `points` under `pointsHeading`. */
 export const HERO_PRICES = [
   {
     key: 'webinar',
@@ -74,80 +48,6 @@ export const HERO_PRICES = [
       'AI image generation',
       'Building AI apps',
       'Practical demonstrations and Q&A',
-    ],
-  },
-  {
-    key: 'excel',
-    hidden: true,
-    title: 'Microsoft Excel with Copilot',
-    scene: 'excel',
-    format: 'Excel only',
-    formatIcon: 'excel',
-    summary: 'Analyse data, build workflows and practise on sample datasets with Copilot in Excel.',
-    highlights: ['80% Excel, 20% Word and PowerPoint', 'Build Copilot skills and agents'],
-    descLead: 'End-to-end Excel with Copilot',
-    desc: 'training with practical examples, demonstrations and sample datasets.',
-    points: [
-      '80% Excel: Copilot in Excel, end-to-end workflows, data analysis, practical exercises and sample data',
-      '10% PowerPoint: Copilot tips for presentations',
-      '10% Word: Copilot tips for documents',
-      'Building Copilot skills and agents',
-    ],
-  },
-  {
-    key: 'recorded',
-    hidden: true,
-    title: 'Copilot Recorded Videos',
-    scene: 'video',
-    format: 'Self-paced',
-    summary: 'Watch the Copilot demonstrations and workflows whenever it suits you.',
-    highlights: ['Tamil and English', 'One-time payment'],
-    facts: [['Languages', 'Tamil / English']],
-    desc: 'One-time recorded videos for flexible, self-paced viewing of Microsoft Copilot demonstrations and workflows.',
-  },
-  {
-    key: 'project-support',
-    hidden: true,
-    title: '1-to-1 Project Support – 15 Days',
-    scene: 'coach',
-    format: '1-to-1, 15 days',
-    summary: 'Bring a real problem and build your Copilot project with personal guidance.',
-    highlights: ['3 hours of one-to-one calls', 'Progress tracking tool included'],
-    facts: [
-      ['Languages', 'Tamil / English'],
-      ['Duration', '15 days'],
-      ['One-to-one calls', '3 hours total'],
-    ],
-    points: [
-      'Identify and define your real-world problem',
-      'Receive access to a personalized tool to monitor project progress',
-      'Build your Copilot project with guided one-to-one support',
-      'Schedule calls flexibly based on project requirements',
-      'Work through implementation and delivery',
-    ],
-  },
-  {
-    key: 'workshop',
-    hidden: true,
-    title: 'Offline Copilot Workshop – Chennai',
-    scene: 'workshop',
-    format: 'In person, Chennai',
-    summary: 'A full day of hands-on Copilot demonstrations, in Tamil.',
-    highlights: ['Date to be announced', 'Venue to be announced'],
-    facts: [
-      ['Language', 'Tamil'],
-      ['Date', 'To be announced'],
-      ['Format', 'One-day, in-person workshop'],
-      ['Venue', 'Chennai; exact venue to be announced'],
-    ],
-    desc: 'Hands-on Copilot demonstrations covering:',
-    points: [
-      'Excel, Word and PowerPoint',
-      'Building Copilot agents and skills',
-      'Copilot Notebook',
-      'OneDrive and SharePoint',
-      'Microsoft Forms and To Do',
-      'Microsoft Bookings',
     ],
   },
 ]
@@ -176,8 +76,6 @@ export const TRAINER = {
   ],
   services: ['Data reporting', 'Application development', 'IT consulting', 'Custom software development', 'Business analytics', 'Business consulting'],
 }
-
-export const HERO_TITLE_PHRASES = ['Master Prompt', 'Develop AI Skills', 'Build Intelligent Agents']
 
 // The Overview deck. Six stages in order; `stage` is the one-word beat of
 // the story (LEARN -> USE -> BUILD -> PROMPT -> EXPAND -> MASTER) and `icon`
@@ -223,63 +121,12 @@ export const AGENDA = [
   { n: '04', day: 'Second half', t: 'Build with Copilot', points: ['Connect Your Daily Work', 'Create Smart Workflows', 'Build Practical Copilot Skills'] },
 ]
 
-export const AUDIENCE = [
-  { n: '01', icon: 'owner', t: 'Business Owners', d: 'Drive growth, streamline operations, and make smarter decisions.' },
-  { n: '02', icon: 'ceo', t: 'CEOs / COOs', d: 'Lead with clarity, align teams, and accelerate business outcomes.' },
-  { n: '03', icon: 'managers', t: 'Managers', d: 'Improve team productivity, track progress, and achieve more with less effort.' },
-  { n: '04', icon: 'm365', t: 'Microsoft 365 Users', d: 'Get the most out of the Microsoft 365 tools you use every day.' },
-  { n: '05', icon: 'sales', t: 'Sales Professionals', d: 'Close more deals, manage pipelines, and engage customers effectively.' },
-  { n: '06', icon: 'finance', t: 'Finance Teams', d: 'Automate reporting, ensure accuracy, and gain real-time financial insights.' },
-  { n: '07', icon: 'hr', t: 'HR Professionals', d: 'Simplify people processes, improve engagement, and empower your workforce.' },
-  { n: '08', icon: 'admin', t: 'Administrative Teams', d: 'Automate routine tasks, manage information, and keep everything organised.' },
-  { n: '09', icon: 'educator', t: 'Educators', d: 'Prepare content faster, simplify assessment, and bring AI into the classroom.' },
-  { n: '10', icon: 'it', t: 'IT Professionals', d: 'Deploy, govern, and support Copilot confidently across your organisation.' },
-  { n: '11', icon: 'dx', t: 'Digital Transformation Teams', d: 'Champion AI adoption and modernise everyday workflows end to end.' },
-]
-
-export const USE_CASES = [
-  {
-    before: ['Open Excel', 'Filter information', 'Create formulas', 'Prepare report', 'Draft email', 'Send report'],
-    prompt: '“Analyse this month’s sales and prepare an executive summary.”',
-    after: ['AI analysis', 'Charts', 'Summary', 'Email draft'],
-  },
-  {
-    before: ['Read 30 emails manually', 'Note what needs action', 'Reply one by one'],
-    prompt: '“Summarise important emails and show actions requiring my attention.”',
-    after: ['Thread summaries', 'Action list', 'Draft replies'],
-  },
-  {
-    before: ['Collect the source document', 'Rewrite key points', 'Build slides manually', 'Format the deck'],
-    prompt: '“Turn this document into a management presentation.”',
-    after: ['Slide structure', 'Presentation', 'Executive summary'],
-  },
-]
-
-export const DEMOS = ['Excel AI analysis', 'Automatic document creation', 'AI presentations', 'Email assistance', 'Teams meeting intelligence', 'Business workflow automation', 'Copilot agents']
-
-export const DEMO_CONVERSATIONS = [
-  { p: 'Analyse this month’s sales and prepare an executive summary.', a: 'Revenue is up 12% month over month, driven by the enterprise segment. I have prepared a three-slide summary and a draft email to the leadership team.' },
-  { p: 'Summarise the important emails needing my attention.', a: 'Four threads need action today: two contract approvals, one escalation from a key account, and a pending invoice query. Draft replies are ready.' },
-  { p: 'Turn this proposal document into a client presentation.', a: 'Created an eight-slide deck with an executive summary, scope, timeline and commercials, matching your brand template.' },
-]
-
-export const BENEFITS = [
-  { i: 'LT', icon: 'live', t: 'Live Training', d: 'Instructor-led interactive webinar.' },
-  { i: 'UC', icon: 'cases', t: 'Real Use Cases', d: 'Practical Microsoft 365 scenarios.' },
-  { i: 'WF', icon: 'workflow', t: 'AI Workflows', d: 'Reusable productivity techniques.' },
-  { i: 'QA', icon: 'qa', t: 'Q&A', d: 'Ask implementation questions directly.' },
-  { i: 'LM', icon: 'materials', t: 'Learning Materials', d: 'Resources and checklists where applicable.' },
-]
-
 // The Benefits fork. Four checkpoints up the Copilot branch, four down the
 // unchanged one; each pair sits at the same distance along its branch.
 export const CAREER_STEPS = {
   up: ['Save Time with Copilot​', 'Work Smarter with Copilot', 'Build Future-Ready Skills', 'Career Growth'],
   down: ['More Manual Work', 'AI Skills Gap Widens', 'Lower Career Relevance', 'Risk of Falling Behind'],
 }
-
-// The question the fork puts to the reader, typed out in the middle of the picture.
-export const CAREER_PROMPT = 'Which direction will you choose?'
 
 // The founder's credentials as pills: `v` is the figure that leads, `l` says
 // what it counts.
@@ -291,14 +138,6 @@ export const EXPERTISE = [
   { v: '200+', l: 'Lean Projects' },
   { v: '10+', l: 'Products Built' },
   { v: 'India Patent', l: 'Innovation' },
-]
-
-export const ECOSYSTEM = [
-  { i: 'CP', t: 'Microsoft Copilot Solutions', d: 'AI agents for smarter daily work.' },
-  { i: 'OB', t: 'Office AI Bots', d: 'Automate repetitive office processes.' },
-  { i: 'HB', t: 'Business Hub CRM', d: 'Leads, customers, projects, finance and sales.' },
-  { i: 'CB', t: 'AI Chatbot', d: '24/7 intelligent customer engagement.' },
-  { i: 'DX', t: 'Premium Digital Experiences', d: 'Modern interactive web solutions.' },
 ]
 
 /* ⚠️ MOCK DATA — NOT REAL PEOPLE, NOT REAL QUOTES.
@@ -313,20 +152,6 @@ export const TESTIMONIALS = [
   { rating: 4, quote: 'Practical from the first minute. Every demonstration used a task I actually do on a Monday morning.', name: 'Sneha Kulkarni', role: 'HR Manager' },
   { rating: 5, quote: 'I came for the Excel tips and left with a prompt library I reuse across Word and Outlook every day.', name: 'Arjun Desai', role: 'Business Owner' },
   { rating: 5, quote: 'Straight answers in the Q&A, even on the awkward rollout and licensing questions.', name: 'Rahul Iyer', role: 'IT Administrator' },
-]
-
-export const INCLUDED = ['Live training', 'Demonstrations', 'Q&A', 'Practical examples', 'Learning resources']
-
-export const FAQS = [
-  { q: 'What is Microsoft 365 Copilot?', a: 'Copilot is the AI assistant built into Microsoft 365. It works inside Word, Excel, PowerPoint, Outlook and Teams to draft content, analyse information and summarise work using your own business context.' },
-  { q: 'Who should attend this webinar?', a: 'Business owners, managers, and any team already working in Microsoft 365 who want practical ways to reduce manual effort. No technical background is required.' },
-  { q: 'Do I need Microsoft 365 experience?', a: 'Basic familiarity with Word, Excel or Outlook is enough. Every demonstration starts from a real everyday task.' },
-  { q: 'Will the webinar include live demonstrations?', a: 'Yes. Capabilities are shown live inside the actual applications, followed by a walkthrough of how to reproduce them.' },
-  { q: 'Will Copilot Studio be covered?', a: 'Yes. We cover how AI agents are built, connected to business data and published to your teams.' },
-  { q: 'Can businesses use Copilot for automation?', a: 'Yes. Copilot combined with Power Automate handles approvals, notifications, reporting and other repetitive processes across Microsoft 365.' },
-  { q: 'Was the program shortened to fit one day?', a: 'No. Day 1 and Day 2 now run together in one session on Saturday, 28 November, from 9 AM to 1 PM IST. All four modules are covered.' },
-  { q: 'How do I join the webinar?', a: 'Register on this page and the joining link is sent to your email, along with a calendar invitation and a reminder before the session.' },
-  { q: 'Will learning resources be provided?', a: 'Practical checklists and reference material are shared with registered participants where applicable.' },
 ]
 
 // Footer content. Contact details are AmBot365's own, taken from the site.
@@ -405,14 +230,6 @@ export const LEARN_FLOW_APPS = [
   { id: 'teams', name: 'Teams', mono: 'T', file: 'microsoft-365/teams.svg' },
 ]
 
-export const DISCLAIMER = {
-  badge: 'Independent Webinar',
-  title: 'Disclaimer',
-  text: 'Microsoft, Microsoft 365, Copilot, Excel, Word, PowerPoint, Outlook, and their respective logos/icons are trademarks of Microsoft Corporation. This webinar is independently delivered by Ambot365 and is not affiliated with, endorsed by, sponsored by, or authorized by Microsoft Corporation.',
-  acceptLabel: 'I Understand',
-  moreLabel: 'Read full disclaimer',
-}
-
 const MS_ICON = (app) => `https://cdn.jsdelivr.net/gh/DamoBird365/microsoft-cloud-icons@master/icons/microsoft-365/${app}.svg`
 
 /* The Pricing section. The tabs are fixed here (the admin can rename them); every
@@ -450,7 +267,6 @@ export const PRICE_LADDER = [
    everything else above stays the copy. Entries are matched by `key` and never
    removed or reordered, since the hero and Programs open dialogs by index:
    a hidden program gets `hidden: true` and the lists skip it. */
-const inr = (n) => `₹${Number(n).toLocaleString('en-IN')}`
 
 function istParts(iso, opts) {
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', ...opts }).formatToParts(new Date(iso))
@@ -498,7 +314,6 @@ export function applySiteData({ courses = [], whatsappUrl, pricingTabs = [] } = 
       originalPrice: c.originalPrice != null ? Number(c.originalPrice) : null,
     }
     const hero = HERO_PRICES.find((p) => p.key === c.key)
-    const coaching = PROGRAMMES.find((p) => p.key === c.key)
     if (hero) {
       // originalPrice and offer are set only while an offer runs; the cards strike the original through.
       Object.assign(hero, {
@@ -510,26 +325,12 @@ export function applySiteData({ courses = [], whatsappUrl, pricingTabs = [] } = 
         if (!c.startsAt && courses.some((x) => x.key === 'webinar')) WEBINAR_DATE = 'New dates announced soon'
         MORE_DATES = (c.upcoming ?? []).slice(1).map(whenLine)
       }
-      if (c.startsAt) {
-        const facts = hero.facts ?? []
-        const setFact = (label, value) => { const f = facts.find(([l]) => l === label); if (f) f[1] = value }
-        if (c.key === 'webinar') {
-          const longSpan = c.endsAt ? ` · ${istTime(c.startsAt)} – ${istTime(c.endsAt)} IST` : ''
-          WEBINAR_DATE = whenLine(c)
-          if (c.language) hero.title = hero.title.replace(/– [^–]+$/, `– ${c.language}`)
-          hero.meta = `${longDay(c.startsAt)}${longSpan}${c.language ? ` · ${c.language}` : ''}`
-        } else if (c.key === 'workshop') {
-          hero.highlights[0] = longDay(c.startsAt)
-          setFact('Date', longDay(c.startsAt).split(', ')[1])
-        }
-        if (c.language) { setFact('Language', c.language); setFact('Languages', c.language) }
+      if (c.key === 'webinar' && c.startsAt) {
+        const longSpan = c.endsAt ? ` · ${istTime(c.startsAt)} – ${istTime(c.endsAt)} IST` : ''
+        WEBINAR_DATE = whenLine(c)
+        if (c.language) hero.title = hero.title.replace(/– [^–]+$/, `– ${c.language}`)
+        hero.meta = `${longDay(c.startsAt)}${longSpan}${c.language ? ` · ${c.language}` : ''}`
       }
-    }
-    if (coaching) {
-      // The struck-through figure is the package price, or the normal price during an offer with none.
-      const was = c.listPrice ?? c.originalPrice
-      Object.assign(coaching, { name: c.name, price: inr(c.price), url: c.paymentUrl, hidden: !c.isVisible, offer: c.offer ?? null })
-      if (was != null) Object.assign(coaching, { pkg: inr(was), save: inr(Number(was) - Number(c.price)) })
     }
   }
   // The Pricing section is built from the admin's cards: every program with a tab (category), in its order.

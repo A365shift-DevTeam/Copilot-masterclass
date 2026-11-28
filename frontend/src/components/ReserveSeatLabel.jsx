@@ -25,24 +25,6 @@ export default function ReserveSeatLabel({ amount }) {
   )
 }
 
-export function LiveSessionsLabel({ amount }) {
-  return (
-    <>
-      Live Sessions{' '}
-      <span className="btn-price-highlight"><Amount amount={amount} of="webinar" /></span>
-    </>
-  )
-}
-
-export function RecordedVideosLabel({ amount }) {
-  return (
-    <>
-      Recorded Video{' '}
-      <span className="btn-price-highlight"><Amount amount={amount} of="recorded" /></span>
-    </>
-  )
-}
-
 /**
  * The bot that sits beside the pill — outside it, off its right end, so the
  * pill's own `overflow: hidden` (which clips the .btn-shine sweep) cannot

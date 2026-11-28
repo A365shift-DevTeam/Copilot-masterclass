@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { FOOTER } from '../data/content.js'
 import { LEGAL } from '../data/legal.js'
@@ -66,18 +66,6 @@ export default function Footer() {
     setLegalDoc(LEGAL[key])
     setLegalOpen(true)
   }
-
-  useEffect(() => {
-    const handleOpenLegal = (e) => {
-      const key = (e && e.detail) || 'disclaimer'
-      if (LEGAL[key]) {
-        setLegalDoc(LEGAL[key])
-        setLegalOpen(true)
-      }
-    }
-    window.addEventListener('ambot365:open-legal', handleOpenLegal)
-    return () => window.removeEventListener('ambot365:open-legal', handleOpenLegal)
-  }, [])
 
   return (
     <footer className="footer">

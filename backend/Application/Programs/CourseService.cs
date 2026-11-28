@@ -89,6 +89,9 @@ public class CourseService(IAppDbContext db, ISettingsStore settings, ICurrentUs
         if (c.Kind != "ladder") throw AppException.Bad("Only Pricing section cards can be deleted. Hide this program instead.");
         if (await db.Payments.AnyAsync(p => p.CourseId == id))
             throw AppException.Bad("This card has payments in the ledger, so it can't be deleted. Hide it instead.");
+        // Its registrations would go with it (the database deletes them along with the card).
+        if (await db.CheckoutAttempts.AnyAsync(a => a.CourseId == id))
+            throw AppException.Bad("People have registered for this card, so it can't be deleted. Hide it instead.");
         db.Courses.Remove(c);
         db.Log(me.Name, "program.deleted", $"Deleted Pricing card \"{c.Name}\"");
         await db.SaveChangesAsync();

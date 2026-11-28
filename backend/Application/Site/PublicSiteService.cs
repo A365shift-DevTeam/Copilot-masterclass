@@ -3,21 +3,37 @@ using Application.Forms;
 using Application.Programs;
 using Domain;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace Application.Site;
 
-/* What the landing site reads on every load: programs, prices, dates, offers and forms. */
-public class PublicSiteService(IAppDbContext db, ISettingsStore settings)
+/* What the landing site reads on every load: programs, prices, dates, offers and forms.
+   Every visit asks for it, so one answer is shared for up to 10 seconds: an admin change shows within
+   that, and an offer starting or ending, or a date passing, ends the shared answer at that moment. */
+public class PublicSiteService(IAppDbContext db, ISettingsStore settings, IMemoryCache cache)
 {
-    public async Task<object> GetAsync()
+    static readonly TimeSpan Shared = TimeSpan.FromSeconds(10);
+
+    public async Task<object> GetAsync() => (await cache.GetOrCreateAsync("public-site", async entry =>
     {
-        var now = DateTimeOffset.UtcNow;
+        var (site, nextChange) = await BuildAsync(DateTimeOffset.UtcNow);
+        entry.AbsoluteExpiration = nextChange < DateTimeOffset.UtcNow + Shared ? nextChange : DateTimeOffset.UtcNow + Shared;
+        return site;
+    }))!;
+
+    async Task<(object Site, DateTimeOffset NextChange)> BuildAsync(DateTimeOffset now)
+    {
         var courses = await db.Courses.AsNoTracking().Include(c => c.Sessions).OrderBy(c => c.SortOrder).ToListAsync();
         var offers = await Catalog.LiveOffers(db, now);
         var rz = await settings.RazorpayAsync();
         var canCheckout = rz.KeyId is not null && rz.KeySecret is not null;
         var forms = (await db.FormFields.AsNoTracking().OrderBy(f => f.SortOrder).ToListAsync()).ToLookup(f => f.CourseId);
-        return new
+        // When this answer stops being right: a live offer ends, an offer starts, or a date ends.
+        var nextChange = offers.Select(o => o.EndsAt)
+            .Concat(await db.Offers.Where(o => !o.IsPaused && o.StartsAt > now).Select(o => o.StartsAt).ToListAsync())
+            .Concat(courses.SelectMany(c => c.Sessions).Select(x => x.Ends).Where(t => t > now))
+            .DefaultIfEmpty(DateTimeOffset.MaxValue).Min();
+        return (new
         {
             courses = courses.Select(c =>
             {
@@ -41,9 +57,9 @@ public class PublicSiteService(IAppDbContext db, ISettingsStore settings)
                     // The program's own link, not PaymentUrl above: a sale link doesn't move an on-site card off Razorpay.
                     PaysByLink = !string.IsNullOrEmpty(c.PaymentUrl),
                 };
-            }),
+            }).ToList(),
             whatsappUrl = await settings.GetAsync(SiteSettings.WhatsappUrl),
             pricingTabs = await Catalog.PricingTabs(db),
-        };
+        }, nextChange);
     }
 }

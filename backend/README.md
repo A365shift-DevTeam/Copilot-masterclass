@@ -15,20 +15,30 @@ What the admin manages:
 - Program names, prices, payment links, session dates (IST), language, and whether each program shows on the site.
 - The payments ledger: record, edit and delete payments, filter them, and export to CSV. Totals are on the Overview.
 
-The site reads `GET /api/public/site` at load and renders from `frontend/src/data/content.js` first, then re-renders with the API values; if the API is down it stays on content.js.
+The site reads `GET /api/public/site` at load: names, prices, payment links, dates and offers come only from there. The page waits for it behind the loading screen (up to 8 seconds); if the API can't be reached it shows a "couldn't load" screen with a Retry button, never a built-in price.
 
 ## Configuration
 
 Open `Backend.sln` in Visual Studio or Rider, or run `dotnet` from `backend/`.
 
-| Setting | `Api/appsettings.Development.json` (local) | `Api/appsettings.json` (production) |
+| Setting | Local: `dotnet user-secrets` (see below) | `Api/appsettings.json` (production) |
 |---|---|---|
 | `ConnectionStrings:Db` | local Postgres, `ambot_admin_dev` | replace the `YOUR_PROD_DB_HOST` / `CHANGE_ME` placeholders |
 | `Admin:Email`, `Admin:Password` | a local test admin | the first admin; clear it after the first sign-in |
 | `Razorpay:KeyId`, `KeySecret`, `WebhookSecret` | test webhook secret | optional; can be saved on the Settings page instead |
 | `PublicSite:Origins` | Vite dev ports | https://learnai.ambot365.com (plus copilot.ambot365.com) |
 
-`dotnet run` uses the Development file on top of `appsettings.json`. A published app uses `appsettings.json` only. Environment variables override both (`ConnectionStrings__Db`, `Admin__Password`, `Razorpay__WebhookSecret`), which keeps production passwords out of git.
+Locally, passwords and connection strings live in .NET user secrets, outside the repo; `Api/appsettings.Development.json` holds only the non-secret local settings (the Vite origins). Set them once per PC:
+
+```sh
+cd backend/Api
+dotnet user-secrets set "ConnectionStrings:Db" "Host=localhost;Port=5432;Database=ambot_admin_dev;Username=postgres;Password=…"
+dotnet user-secrets set "Admin:Email" "you@example.com"
+dotnet user-secrets set "Admin:Password" "…at least 10 characters…"
+dotnet user-secrets set "Razorpay:WebhookSecret" "local-test-secret"
+```
+
+`dotnet run` uses user secrets and the Development file on top of `appsettings.json`. A published app uses `appsettings.json` only. Environment variables override both (`ConnectionStrings__Db`, `Admin__Password`, `Razorpay__WebhookSecret`), which keeps production passwords out of git.
 
 ```sh
 cd backend/Api
@@ -108,6 +118,7 @@ One IIS site serves the API and the admin (`https://learnaiapi.ambot365.com` ope
 1. **Server, once:** install the **.NET 9 Hosting Bundle**, then `iisreset`. PostgreSQL must be reachable from the server, with an empty database (e.g. `ambot_admin`).
 2. **Publish:** run `backend\publish.ps1`. Copy everything in `backend\publish` to the site folder (e.g. `C:\inetpub\learnaiapi`).
 3. **IIS site:** host name `learnaiapi.ambot365.com`, **https** binding with its certificate. App pool: **No Managed Code**, Integrated.
+   Keep the API awake: the website waits for it on every visit (8 seconds at most), and by default IIS stops an app after 20 idle minutes, so the next visitor waits for a cold start. In the app pool's Advanced Settings set **Start Mode = AlwaysRunning** and **Idle Time-out (minutes) = 0**; in the site's Advanced Settings set **Preload Enabled = True** (needs the IIS *Application Initialization* feature).
 4. **Keys folder:** create `C:\inetpub\learnaiapi-keys` and give the app pool identity (`IIS AppPool\<pool name>`) Modify rights. It holds the encryption keys for sign-in cookies and saved Razorpay secrets; never delete it.
 5. **Settings as app-pool environment variables** (they survive redeploys, unlike edits to the published web.config). Run once per value in an admin prompt:
    ```
