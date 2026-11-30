@@ -1,0 +1,11 @@
+# Playwright MCP screenshots, snapshots and console logs (any folder)
+.playwright-mcp/
+
+# Website build output copied to the repo root
+/dist/
+
+# Editor and OS files
+.vs/
+.vscode/
+Thumbs.db
+.DS_Store

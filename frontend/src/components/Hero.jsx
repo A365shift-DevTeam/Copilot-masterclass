@@ -5,7 +5,7 @@ import CopilotOrbit from './CopilotOrbit.jsx'
 import TrainerProfile from './TrainerProfile.jsx'
 import CourseDialog, { rippleClick } from './CourseDialog.jsx'
 import { startCheckout } from './CheckoutDialog.jsx'
-import { WEBINAR_DATE, HERO_PRICES, MORE_DATES } from '../data/content.js'
+import { WEBINAR_DATE, HERO_PRICES, MORE_DATES, PRICE_LADDER } from '../data/content.js'
 import SaleBanner, { SalePrice } from './ui/SaleBanner.jsx'
 import useTypewriter from '../hooks/useTypewriter.js'
 
@@ -20,6 +20,40 @@ function DateRow({ text, more }) {
       <CalendarDays aria-hidden="true" />
       {text}
     </p>
+  )
+}
+
+const APP_ICON = (app) => `https://cdn.jsdelivr.net/gh/DamoBird365/microsoft-cloud-icons@master/icons/microsoft-365/${app}.svg`
+const FALLBACK_LOGOS = ['excel', 'word', 'powerpoint', 'teams'].map(APP_ICON)
+
+/* "More programs": the app icons of the Pricing cards, stacked, with how many
+   there are and where prices start. Pointing at it fans the icons out; it scrolls to Pricing. */
+function MorePrograms({ onClick }) {
+  const items = PRICE_LADDER.flatMap((g) => g.items).filter((p) => !p.hidden && p.key !== 'webinar')
+  const logos = [...new Set(items.flatMap((p) => p.logos ?? []))]
+  const shown = (logos.length ? logos : FALLBACK_LOGOS).slice(0, 4)
+  const extra = items.length - shown.length
+  const from = items.length ? Math.min(...items.map((p) => p.price)) : null
+  const detail = items.length
+    ? `${items.length} programs, from ₹${from.toLocaleString('en-IN')}`
+    : 'Word, Excel, PowerPoint, Teams and more'
+
+  return (
+    <a href="#pricing" className="hero-more" onClick={onClick}>
+      <span className="hero-more__stack" aria-hidden="true">
+        {shown.map((src, i) => (
+          <span key={src} className="hero-more__app" style={{ '--i': i }}>
+            <img src={src} alt="" width="22" height="22" loading="lazy" />
+          </span>
+        ))}
+        {extra > 0 && <span className="hero-more__app hero-more__app--count" style={{ '--i': shown.length }}>+{extra}</span>}
+      </span>
+      <span className="hero-more__text">
+        <span className="hero-more__title">Other Copilot 365 programs</span>
+        <span className="hero-more__detail">{detail}</span>
+      </span>
+      <span className="hero-more__go" aria-hidden="true"><ArrowDown /></span>
+    </a>
   )
 }
 
@@ -154,10 +188,7 @@ export default function Hero() {
           <h1 className="sr-only">Microsoft 365 Copilot Masterclass — 1-Day Live Online Program</h1>
 
           {/* The other programs live in the Pricing section; this takes the viewer there. */}
-          <a href="#pricing" className="hero__subtitle hero__more" onClick={goToPricing}>
-            Other Copilot 365 Programs
-            <span className="hero__more-arrow" aria-hidden="true"><ArrowDown /></span>
-          </a>
+          <MorePrograms onClick={goToPricing} />
 
           {!sideBySide && <TrainerProfile />}
 

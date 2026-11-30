@@ -6,3 +6,4 @@ Api/App_Data/
 .vs/
 *.user
 publish/
+dist/
