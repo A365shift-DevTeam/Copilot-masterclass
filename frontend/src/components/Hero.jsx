@@ -1,16 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, BookOpen, CalendarDays } from 'lucide-react'
+import { ArrowDown, BookOpen, CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
 import { scrollToTarget } from '../hooks/useLenis.js'
 import CopilotOrbit from './CopilotOrbit.jsx'
 import TrainerProfile from './TrainerProfile.jsx'
 import CourseDialog, { rippleClick } from './CourseDialog.jsx'
 import { startCheckout } from './CheckoutDialog.jsx'
-import { WEBINAR_DATE, HERO_PRICES, MORE_DATES } from '../data/content.js'
+import { WEBINAR_DATE, HERO_PRICES, MORE_DATES, TESTIMONIALS } from '../data/content.js'
 import SaleBanner, { SalePrice } from './ui/SaleBanner.jsx'
 import AppStack from './ui/AppStack.jsx'
-import useTypewriter from '../hooks/useTypewriter.js'
-
-const DAYS_NOTE = 'Now together in one session'
 
 /* One date row. Every row beats in step: a row that appears later (once the admin dates load)
    starts part-way into the 2.4s cycle, fixed when it mounts, so all share the page's clock. */
@@ -41,6 +38,47 @@ function MorePrograms({ onClick }) {
   )
 }
 
+/* One participant quote at a time from the admin's testimonials; the next fades in every 6s.
+   The arrows step by hand and restart the 6s wait. A mouse resting on it holds the current one;
+   reduced motion only changes on the arrows. */
+function HeroTestimonial({ reducedMotion }) {
+  const [i, setI] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const count = TESTIMONIALS.length
+  useEffect(() => {
+    if (reducedMotion || paused || count < 2) return
+    const id = setTimeout(() => setI((n) => (n + 1) % count), 6000)
+    return () => clearTimeout(id)
+  }, [reducedMotion, paused, count, i])
+  const step = (d) => setI((n) => (n + d + count) % count)
+  if (!count) return null // the admin saved an empty list
+  const t = TESTIMONIALS[i % count]
+  return (
+    <figure className="hero-quote" onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)} onPointerLeave={() => setPaused(false)}>
+      {/* The uploaded photo, else the male or female cartoon chosen in the admin (male when none was). */}
+      <img className="hero-quote__photo" src={t.photo || `/assets/avatar-${t.avatar === 'female' ? 'female' : 'male'}.svg`} alt="" key={`p${i}`} width="48" height="48" />
+      <div className="hero-quote__main">
+        <div className="hero-quote__head">
+          <div className="hero-quote__stars" aria-label={`Rated ${t.rating} out of 5`}>
+            {Array.from({ length: 5 }, (_, n) => <span key={n} className={n < t.rating ? 'is-on' : undefined} aria-hidden="true">★</span>)}
+          </div>
+          {count > 1 && (
+            <div className="hero-quote__nav">
+              <button type="button" onClick={() => step(-1)} aria-label="Previous testimonial"><ChevronLeft /></button>
+              <span>{i + 1}/{count}</span>
+              <button type="button" onClick={() => step(1)} aria-label="Next testimonial"><ChevronRight /></button>
+            </div>
+          )}
+        </div>
+        <div className="hero-quote__body" key={i}>
+          <blockquote>{t.quote}</blockquote>
+          <figcaption><strong>{t.name}</strong>{t.role && <span> · {t.role}</span>}</figcaption>
+        </div>
+      </div>
+    </figure>
+  )
+}
+
 export default function Hero() {
   const scaleRef = useRef(null)
   const colRef = useRef(null)
@@ -64,17 +102,6 @@ export default function Hero() {
   const [reducedMotion] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
-  const { displayedText, isDeleting } = useTypewriter({
-    text: DAYS_NOTE,
-    typingSpeed: 60,
-    deletingSpeed: 25,
-    pauseDuration: 3800,
-    deletePauseDuration: 900,
-    loop: !reducedMotion,
-  })
-  // Reduced motion skips the typing and shows the merged end state.
-  const noteText = reducedMotion ? DAYS_NOTE : displayedText || '​'
-  const merged = reducedMotion || (displayedText === DAYS_NOTE && !isDeleting)
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduced) return
@@ -130,24 +157,6 @@ export default function Hero() {
               <DateRow text={WEBINAR_DATE} />
               {/* Later dates set in the admin, one row each, written like the first. */}
               {MORE_DATES.map((d) => <DateRow key={d} text={d} more />)}
-              {/* The note types itself out; when it finishes, Day 2 tucks in
-                  behind Day 1 and that chip flips to "1 Day". Deleting the
-                  note undoes it, so the merge replays with every cycle. */}
-              <p className={`hero__days${merged ? ' is-merged' : ''}`}>
-                <span className="hero__days-pill" aria-hidden="true">
-                  <span className="hero__flip">
-                    <span className="hero__chip">Day 1</span>
-                    <span className="hero__chip hero__chip--one hero__flip-back">1 Day</span>
-                  </span>
-                  <span className="hero__days-plus">+</span>
-                  <span className="hero__chip hero__chip--2">Day 2</span>
-                </span>
-                <span className="sr-only">Day 1 and Day 2 {DAYS_NOTE.toLowerCase()}</span>
-                <span className="hero__days-note" aria-hidden="true">
-                  {noteText}
-                  {!reducedMotion && <span className="hero__days-cursor" />}
-                </span>
-              </p>
             </div>
             {/* The main offer (the one the Meta ads promote) sits up here, not in the table. */}
             <SaleBanner />
@@ -170,8 +179,11 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* The other programs live in the Pricing section; this takes the viewer there. */}
-          <MorePrograms onClick={goToPricing} />
+          {/* The programs bar (takes the viewer to Pricing) with the testimonial under it, at its width. */}
+          <div className="hero-dock">
+            <MorePrograms onClick={goToPricing} />
+            <HeroTestimonial reducedMotion={reducedMotion} />
+          </div>
 
           {!sideBySide && <TrainerProfile />}
 

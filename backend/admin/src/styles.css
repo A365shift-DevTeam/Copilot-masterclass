@@ -508,3 +508,21 @@ body .swal2-container.swal2-backdrop-show { background: var(--overlay); backdrop
 .stack-icon { display: flex; align-items: center; }
 .stack-icon img { width: 14px; height: 14px; padding: 1px; margin-left: -5px; border-radius: 4px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
 .stack-icon img:first-child { margin-left: 0; }
+
+/* Testimonials page: one card per quote, laid out like the website shows them. */
+.tm-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.tm-card { display: flex; flex-direction: column; gap: 12px; padding: 18px 18px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+.tm-card__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tm-card__stars { display: flex; gap: 2px; font-size: 15px; line-height: 1; color: #E8A317; }
+.tm-card__stars span { opacity: 0.22; }
+.tm-card__stars .is-on { opacity: 1; }
+.tm-card__actions { display: flex; gap: 2px; }
+.tm-card__quote { margin: 0; flex: 1; color: var(--fg); line-height: 1.55; font-size: 14.5px; }
+.tm-card__who { display: flex; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.tm-card__who strong { display: block; color: var(--heading); font-size: 14px; }
+.tm-card__who small { display: block; color: var(--muted); font-size: 12.5px; }
+.tm-card__avatar { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-primary); font-weight: 700; font-size: 13px; }
+img.tm-card__avatar { object-fit: cover; border: 1px solid var(--line); }
+.tm-photo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tm-photo .tm-card__avatar { width: 52px; height: 52px; font-size: 16px; }
+.tm-photo label.btn { cursor: pointer; }

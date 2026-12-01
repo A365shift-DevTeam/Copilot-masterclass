@@ -24,4 +24,21 @@ public class TestimonialTests
         Assert.NotNull(TestimonialService.Validate([T(quote: new string('a', 401))]));
         Assert.NotNull(TestimonialService.Validate(Enumerable.Repeat(T(), 31).ToList()));
     }
+
+    [Fact]
+    public void Photo_must_be_a_small_raster_data_url()
+    {
+        Assert.Null(TestimonialService.Validate([T() with { Photo = "data:image/jpeg;base64,/9j/4AAQ==" }]));
+        Assert.Null(TestimonialService.Validate([T() with { Photo = "" }]));
+        Assert.NotNull(TestimonialService.Validate([T() with { Photo = "data:image/svg+xml;base64,PHN2Zz4=" }]));
+        Assert.NotNull(TestimonialService.Validate([T() with { Photo = "https://example.com/a.jpg" }]));
+        Assert.NotNull(TestimonialService.Validate([T() with { Photo = "data:image/png;base64," + new string('A', 200_000) }]));
+    }
+
+    [Fact]
+    public void Avatar_is_male_female_or_unset()
+    {
+        Assert.Null(TestimonialService.Validate([T() with { Avatar = "female" }, T() with { Avatar = "male" }, T()]));
+        Assert.NotNull(TestimonialService.Validate([T() with { Avatar = "robot" }]));
+    }
 }

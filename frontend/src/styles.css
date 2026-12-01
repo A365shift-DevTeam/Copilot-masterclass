@@ -876,165 +876,10 @@ html[data-theme="light"] .nav-over-pass .nav.solid .theme-toggle {
   flex-shrink: 0;
 }
 
-/* Date plus the merged-days pill. Spaced from the heading with a margin now
+/* The webinar date rows. Spaced from the heading with a margin now
    that it has two lines; the date's own transform belongs to its animation. */
 .hero__when {
   margin-top: 18px;
-}
-
-/* The merged-days pill, driven by the typed note beside it. While the note
-   types, Day 1 and Day 2 sit apart. When it finishes (.is-merged), Day 2
-   tucks in behind Day 1 and the Day 1 chip flips over to "1 Day". When the
-   note deletes, the chip flips back first and then Day 2 slides out again. */
-.hero__days {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  min-height: 1.9em;
-  margin: 10px 0 0;
-}
-
-.hero__days-pill {
-  display: inline-flex;
-  align-items: center;
-}
-
-.hero__chip {
-  display: inline-block;
-  padding: 4px 12px;
-  border: 1px solid rgba(63, 192, 115, 0.55);
-  border-radius: 999px;
-  background: rgba(63, 192, 115, 0.14);
-  color: #B3E6C7;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.3;
-  white-space: nowrap;
-}
-
-/* "1 Day" takes the date's amber, so the result reads as part of the date */
-.hero__chip--one {
-  border-color: rgba(255, 176, 0, 0.65);
-  background: rgba(255, 176, 0, 0.16);
-  color: #FFC94D;
-}
-
-/* Day 1's two faces. Unmerging flips back at once; merging waits for Day 2. */
-.hero__flip {
-  position: relative;
-  z-index: 1;
-  display: inline-grid;
-  transform-style: preserve-3d;
-  transition: transform 0.6s cubic-bezier(0.5, 0, 0.2, 1.3);
-}
-
-.hero__flip > * {
-  grid-area: 1 / 1;
-  text-align: center;
-  backface-visibility: hidden;
-}
-
-.hero__flip-back {
-  transform: rotateX(180deg);
-}
-
-.hero__days-plus,
-.hero__chip--2 {
-  overflow: hidden;
-  max-width: 5em;
-  transition:
-    max-width 0.45s cubic-bezier(0.6, 0, 0.2, 1) 0.35s,
-    opacity 0.3s ease 0.35s,
-    transform 0.45s cubic-bezier(0.6, 0, 0.2, 1) 0.35s,
-    padding 0.45s cubic-bezier(0.6, 0, 0.2, 1) 0.35s;
-}
-
-.hero__days-plus {
-  display: inline-block;
-  padding: 0 6px;
-  color: #6BD194;
-  font-weight: 700;
-}
-
-.is-merged .hero__flip {
-  transform: rotateX(180deg);
-  transition-delay: 0.4s;
-}
-
-.is-merged .hero__days-plus,
-.is-merged .hero__chip--2 {
-  max-width: 0;
-  padding-left: 0;
-  padding-right: 0;
-  opacity: 0;
-  transform: translateX(-60%) scale(0.85);
-  transition-delay: 0s;
-}
-
-/* one amber ring as "1 Day" lands */
-.is-merged .hero__chip--one {
-  animation: one-day-ring 0.9s ease-out 0.9s;
-}
-
-@keyframes one-day-ring {
-  from { box-shadow: 0 0 0 0 rgba(255, 176, 0, 0.6); }
-  to   { box-shadow: 0 0 0 10px rgba(255, 176, 0, 0); }
-}
-
-.hero__days-note {
-  color: rgba(255, 255, 255, 0.78);
-  font-size: 14px;
-  white-space: nowrap;
-}
-
-/* Phones: at full size the note didn't fit beside the chips, so it kept
-   hopping to a second line and shaking the page. Shrink both and never wrap;
-   on the very narrowest screens the note's tail clips instead of wrapping. */
-@media (max-width: 560px) {
-  .hero__days {
-    flex-wrap: nowrap;
-    gap: 8px;
-  }
-
-  .hero__chip {
-    padding: 3px 8px;
-    font-size: 11.5px;
-  }
-
-  .hero__days-plus {
-    padding: 0 4px;
-  }
-
-  .hero__days-note {
-    min-width: 0;
-    overflow: hidden;
-    font-size: 12px;
-  }
-}
-
-.hero__days-cursor {
-  display: inline-block;
-  width: 2px;
-  height: 1em;
-  margin-left: 2px;
-  border-radius: 2px;
-  background: #6BD194;
-  vertical-align: -0.15em;
-  animation: hero-cursor-blink 0.9s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero__flip,
-  .hero__days-plus,
-  .hero__chip--2 {
-    transition: none;
-  }
-
-  .is-merged .hero__chip--one,
-  .hero__days-cursor {
-    animation: none;
-  }
 }
 
 /* "Register for the Webinar Now" is longer than the old line, so let it
@@ -5296,30 +5141,6 @@ html[data-theme="light"] .hero__date {
   }
 }
 
-html[data-theme="light"] .hero__days-plus {
-  color: var(--color-primary-600);
-}
-
-html[data-theme="light"] .hero__chip {
-  border-color: var(--color-primary-300);
-  background: var(--color-primary-100);
-  color: var(--color-primary-800);
-}
-
-html[data-theme="light"] .hero__chip--one {
-  border-color: rgba(217, 119, 6, 0.5);
-  background: #FEF3C7;
-  color: #B45309;
-}
-
-html[data-theme="light"] .hero__days-cursor {
-  background: var(--color-primary-600);
-}
-
-html[data-theme="light"] .hero__days-note {
-  color: var(--ref-slate);
-}
-
 html[data-theme="light"] .hero__title {
   color: var(--ref-navy);
 }
@@ -8406,7 +8227,7 @@ html[data-theme="dark"] .checkout-dialog__error { background: rgba(239, 68, 68, 
 }
 /* Webinar benefit under the Register buttons (Hero.jsx). */
 .hero-perk {
-  display: flex; align-items: center; gap: 12px; max-width: 420px; margin-top: 16px;
+  display: flex; align-items: center; gap: 12px; max-width: 420px; margin-top: 8px;
   padding: 10px 14px; border-radius: 14px;
   background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(77, 154, 161, 0.28); color: #002060;
 }
@@ -8428,7 +8249,7 @@ html[data-theme="dark"] .hero-perk__text { color: #9CA3AF; }
   --hm-ink: #002060; --hm-muted: #4a5878; --hm-line: rgba(77, 154, 161, 0.28);
   --hm-bg: rgba(255, 255, 255, 0.72); --hm-tile: #ffffff;
   position: relative; display: inline-flex; align-items: center; gap: 14px;
-  align-self: flex-start; max-width: 100%; margin-top: 18px;
+  align-self: flex-start; max-width: 100%; margin-top: 4px;
   padding: 8px 8px 8px 10px; border-radius: 20px;
   background: var(--hm-bg); border: 1px solid var(--hm-line);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
@@ -8716,3 +8537,59 @@ html[data-theme="dark"] .pl-card::after {
 @media (prefers-reduced-motion: reduce) {
   .pl-card::after, .pl-card:hover::after { animation: none; }
 }
+
+/* The programs bar and the testimonial under it share one width: the bar's own.
+   The card adds nothing to the column's width (width: 0) and stretches to fill it (min-width: 100%). */
+.hero-dock { display: grid; gap: 14px; width: fit-content; max-width: 100%; margin-top: 4px; }
+.hero-dock .hero-more { margin-top: 0; }
+
+/* Hero testimonial (Hero.jsx HeroTestimonial): one quote at a time, the next
+   fading in, with the participant's photo when the admin uploaded one. */
+.hero-quote {
+  display: flex; align-items: flex-start; gap: 12px; width: 0; min-width: 100%; margin: 0;
+  padding: 12px 14px 12px 12px; border-radius: 20px;
+  background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(77, 154, 161, 0.28); color: #002060;
+}
+.hero-quote__photo { flex-shrink: 0; width: 48px; height: 48px; border-radius: 50%; }
+.hero-quote__photo { object-fit: cover; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(77, 154, 161, 0.35), 0 6px 14px -6px rgba(0, 32, 96, 0.35); animation: hero-quote-in 0.5s var(--ease); }
+.hero-quote__main { flex: 1; min-width: 0; }
+.hero-quote__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hero-quote__stars { display: flex; gap: 2px; font-size: 13px; line-height: 1; color: #2B824E; }
+.hero-quote__stars span { opacity: 0.22; }
+.hero-quote__stars .is-on { opacity: 1; }
+.hero-quote__body { animation: hero-quote-in 0.5s var(--ease); }
+.hero-quote blockquote {
+  margin: 4px 0; font-size: 13.5px; line-height: 1.5; font-style: italic; color: #33415c;
+  /* Two lines, so a long quote never changes the hero's height as they rotate. */
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  min-height: 3em;
+}
+.hero-quote figcaption { font-size: 12.5px; color: #4a5878; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero-quote figcaption strong { font-family: var(--font-display); font-weight: 600; color: #002060; }
+@keyframes hero-quote-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Previous / count / next in one small pill beside the stars. */
+.hero-quote__nav {
+  display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; padding: 2px;
+  border-radius: 999px; background: #e8f4ef; border: 1px solid rgba(77, 154, 161, 0.25);
+}
+.hero-quote__nav span { min-width: 2.4em; text-align: center; font-size: 11px; font-weight: 600; color: #2f6e75; font-variant-numeric: tabular-nums; }
+.hero-quote__nav button {
+  all: unset; box-sizing: border-box; display: grid; place-items: center; width: 24px; height: 24px;
+  border-radius: 50%; color: #2f6e75; cursor: pointer;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.hero-quote__nav button:hover { background-image: var(--gradient-primary); color: #fff; }
+.hero-quote__nav button:active { transform: scale(0.9); }
+.hero-quote__nav button:focus-visible { outline: 2px solid #4D9AA1; outline-offset: 1px; }
+.hero-quote__nav svg { display: block; width: 15px; height: 15px; stroke-width: 2.5; }
+
+@media (prefers-reduced-motion: reduce) { .hero-quote__body, .hero-quote__photo { animation: none; } }
+html[data-theme="dark"] .hero-quote { background: rgba(16, 24, 40, 0.7); border-color: #1E2939; color: #E5E7EB; }
+html[data-theme="dark"] .hero-quote__nav { background: #12302c; color: #8fd3c2; border-color: rgba(143, 211, 194, 0.25); }
+html[data-theme="dark"] .hero-quote__nav span, html[data-theme="dark"] .hero-quote__nav button { color: #8fd3c2; }
+html[data-theme="dark"] .hero-quote__stars { color: #6BD194; }
+html[data-theme="dark"] .hero-quote blockquote { color: #D1D5DB; }
+html[data-theme="dark"] .hero-quote figcaption { color: #9CA3AF; }
+html[data-theme="dark"] .hero-quote figcaption strong { color: #F3F4F6; }
+html[data-theme="dark"] .hero-quote__photo { border-color: #1E2939; }
