@@ -21,24 +21,16 @@ The site reads `GET /api/public/site` at load: names, prices, payment links, dat
 
 Open `Backend.sln` in Visual Studio or Rider, or run `dotnet` from `backend/`.
 
-| Setting | Local: `dotnet user-secrets` (see below) | `Api/appsettings.json` (production) |
+| Setting | `Api/appsettings.Development.json` (local) | `Api/appsettings.json` (production) |
 |---|---|---|
-| `ConnectionStrings:Db` | local Postgres, `ambot_admin_dev` | replace the `YOUR_PROD_DB_HOST` / `CHANGE_ME` placeholders |
+| `ConnectionStrings:Db` | local Postgres, `learnai` (postgres/postgres) | replace the `YOUR_PROD_DB_HOST` / `CHANGE_ME` placeholders |
 | `Admin:Email`, `Admin:Password` | a local test admin | the first admin; clear it after the first sign-in |
 | `Razorpay:KeyId`, `KeySecret`, `WebhookSecret` | test webhook secret | optional; can be saved on the Settings page instead |
 | `PublicSite:Origins` | Vite dev ports | https://learnai.ambot365.com (plus copilot.ambot365.com) |
 
-Locally, passwords and connection strings live in .NET user secrets, outside the repo; `Api/appsettings.Development.json` holds only the non-secret local settings (the Vite origins). Set them once per PC:
+The Development file holds local-only test values, so `dotnet run` works out of the box. To use other values on your PC without editing it, set them with `dotnet user-secrets set "ConnectionStrings:Db" "…"` from `backend/Api`; they override the file.
 
-```sh
-cd backend/Api
-dotnet user-secrets set "ConnectionStrings:Db" "Host=localhost;Port=5432;Database=ambot_admin_dev;Username=postgres;Password=…"
-dotnet user-secrets set "Admin:Email" "you@example.com"
-dotnet user-secrets set "Admin:Password" "…at least 10 characters…"
-dotnet user-secrets set "Razorpay:WebhookSecret" "local-test-secret"
-```
-
-`dotnet run` uses user secrets and the Development file on top of `appsettings.json`. A published app uses `appsettings.json` only. Environment variables override both (`ConnectionStrings__Db`, `Admin__Password`, `Razorpay__WebhookSecret`), which keeps production passwords out of git.
+`dotnet run` uses the Development file (and any user secrets) on top of `appsettings.json`. A published app uses `appsettings.json` only. Environment variables override both (`ConnectionStrings__Db`, `Admin__Password`, `Razorpay__WebhookSecret`), which keeps production passwords out of git.
 
 ```sh
 cd backend/Api

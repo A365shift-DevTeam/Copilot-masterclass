@@ -33,10 +33,7 @@ function MorePrograms({ onClick }) {
   const logos = [...new Set(items.flatMap((p) => p.logos ?? []))]
   const shown = (logos.length ? logos : FALLBACK_LOGOS).slice(0, 4)
   const extra = items.length - shown.length
-  const from = items.length ? Math.min(...items.map((p) => p.price)) : null
-  const detail = items.length
-    ? `${items.length} programs, from ₹${from.toLocaleString('en-IN')}`
-    : 'Word, Excel, PowerPoint, Teams and more'
+  const detail = 'Self-paced video courses · 9 programs from ₹1,999'
 
   return (
     <a href="#pricing" className="hero-more" onClick={onClick}>
@@ -49,7 +46,7 @@ function MorePrograms({ onClick }) {
         {extra > 0 && <span className="hero-more__app hero-more__app--count" style={{ '--i': shown.length }}>+{extra}</span>}
       </span>
       <span className="hero-more__text">
-        <span className="hero-more__title">Other Copilot 365 programs</span>
+        <span className="hero-more__title">Learn Copilot 365 Online</span>
         <span className="hero-more__detail">{detail}</span>
       </span>
       <span className="hero-more__go" aria-hidden="true"><ArrowDown /></span>
