@@ -118,19 +118,14 @@ export default function Hero() {
 
       <div className="hero__grid">
         <div className="hero__col" ref={colRef}>
-          {/* <div className="hero__badge">
-            <span className="hero__badge-dot" />
-            <span className="hero__badge-text">LIVE INTERACTIVE WEBINAR</span>
-          </div> */}
-
           {/* Wrapped so the column's gap doesn't land between the heading and the date. */}
-          <div>
-            <p className="hero__quote" aria-label="“AI won’t replace you. Someone using AI will.”">
+          <div className="hero__lead">
+            <h1 className="hero__quote">
               <span className="hero__quote-line">Master Microsoft Copilot</span>
               <span className="hero__quote-line">
                 <span className="hero__quote-gradient">Register Webinar Now</span>
               </span>
-            </p>
+            </h1>
             <div className="hero__when">
               <DateRow text={WEBINAR_DATE} />
               {/* Later dates set in the admin, one row each, written like the first. */}
@@ -156,6 +151,14 @@ export default function Hero() {
             </div>
             {/* The main offer (the one the Meta ads promote) sits up here, not in the table. */}
             <SaleBanner />
+            {/* What the webinar adds, read just before the Register button. */}
+            <div className="hero-perk">
+              <span className="hero-perk__icon" aria-hidden="true"><BookOpen /></span>
+              <span>
+                <strong className="hero-perk__title">Post-Training Prompt Guide</strong>
+                <span className="hero-perk__text">A Copilot prompt guide will be provided after the training.</span>
+              </span>
+            </div>
             <div className="hero__cta">
               <a href={HERO_PRICES[0].url} target="_blank" rel="noopener noreferrer" className="btn-primary" onClick={handleBtnClick}>
                 Register Now – <span className="btn-price-highlight"><SalePrice price={HERO_PRICES[0].price} originalPrice={HERO_PRICES[0].originalPrice} /></span>
@@ -165,19 +168,7 @@ export default function Hero() {
                 View details
               </button>
             </div>
-            {/* What the webinar adds, seen before the other programs below. */}
-            <div className="hero-perk">
-              <span className="hero-perk__icon" aria-hidden="true"><BookOpen /></span>
-              <span>
-                <strong className="hero-perk__title">Post-Training Prompt Guide</strong>
-                <span className="hero-perk__text">A Copilot prompt guide will be provided after the training.</span>
-              </span>
-            </div>
           </div>
-
-          {/* The page's real heading for crawlers and screen readers; the visible
-              lines above say the same thing in the hero's own voice. */}
-          <h1 className="sr-only">Microsoft 365 Copilot Masterclass — 1-Day Live Online Program</h1>
 
           {/* The other programs live in the Pricing section; this takes the viewer there. */}
           <MorePrograms onClick={goToPricing} />
