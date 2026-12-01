@@ -21,6 +21,14 @@ static class SettingsEndpoints
             return Results.NoContent();
         });
 
+        api.MapGet("/testimonials", async (TestimonialService t) => Results.Ok(await t.GetAsync()));
+
+        api.MapPut("/testimonials", async (List<TestimonialDto> items, TestimonialService t) =>
+        {
+            await t.SaveAsync(items);
+            return Results.NoContent();
+        });
+
         api.MapPost("/razorpay/test", async (SettingsService settings) => Results.Ok(await settings.TestRazorpayAsync()));
 
         api.MapPost("/razorpay/sync", async (SyncDto dto, SettingsService settings) => Results.Ok(await settings.SyncAsync(dto)));

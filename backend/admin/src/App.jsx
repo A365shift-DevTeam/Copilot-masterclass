@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   Activity as ActivityIcon, BadgePercent, ClipboardList, CalendarClock, ExternalLink, KeyRound, LayoutDashboard, LogOut, Menu, Moon, ReceiptIndianRupee,
-  Settings as SettingsIcon, Sun, UserRound, UsersRound,
+  MessageSquareQuote, Settings as SettingsIcon, Sun, UserRound, UsersRound,
 } from 'lucide-react'
 import { api } from './api.js'
 import { ErrorNote, Toaster } from './ui.jsx'
@@ -12,6 +12,7 @@ import Registrations from './pages/Registrations.jsx'
 import Programs from './pages/Programs.jsx'
 import Offers from './pages/Offers.jsx'
 import Settings from './pages/Settings.jsx'
+import Testimonials from './pages/Testimonials.jsx'
 import Team from './pages/Team.jsx'
 import Activity from './pages/Activity.jsx'
 import Account from './pages/Account.jsx'
@@ -26,6 +27,7 @@ const NAV = [
   { heading: 'Website', pages: [
     { id: 'programs', label: 'Pricing & dates', icon: CalendarClock, Page: Programs },
     { id: 'offers', label: 'Special offers', icon: BadgePercent, Page: Offers },
+    { id: 'testimonials', label: 'Testimonials', icon: MessageSquareQuote, Page: Testimonials },
     { id: 'settings', label: 'Settings', icon: SettingsIcon, Page: Settings },
   ] },
   { heading: 'Admin', pages: [

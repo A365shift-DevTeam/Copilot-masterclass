@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Bot, CalendarCheck, CirclePlay, Download, ExternalLink, FileText, Gem, Image, Layers, MonitorPlay, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Bot, CalendarCheck, CirclePlay, Download, ExternalLink, FileText, Gem, Image, Layers, MonitorPlay, Pencil, Plus, Trash2, Upload } from 'lucide-react'
 import { api, fmtDateTime, money } from '../api.js'
 import { confirmAction, Drawer, ErrorNote, Field, toast } from '../ui.jsx'
 import FormBuilder from './FormBuilder.jsx'
@@ -56,7 +56,7 @@ function Row({ c, onEdit, onDelete, onForm, showDate = true }) {
         <button type="button" className="btn btn--sm" onClick={() => onEdit(c)} aria-label={`Edit ${c.name}`}>
           <Pencil size={14} aria-hidden="true" /> Edit
         </button>
-        {onDelete && c.kind === 'ladder' && (
+        {onDelete && (
           <button type="button" className="icon-btn" onClick={() => onDelete(c)} aria-label={`Delete ${c.name}`} title="Delete"><Trash2 size={16} /></button>
         )}
       </div>
@@ -82,8 +82,12 @@ export default function Programs() {
   useEffect(() => { load() }, [])
 
   async function remove(c) {
-    if (!await confirmAction({ title: `Delete "${c.cardTitle || c.name}"?`, text: 'The card is removed from the Pricing section on the website.', confirmText: 'Delete card' })) return
-    try { await api(`/courses/${c.id}`, { method: 'DELETE' }); toast(`${c.name} deleted`); load() }
+    const builtIn = c.kind !== 'ladder' // the API keeps the program and only takes its card out of Pricing
+    const text = builtIn
+      ? `The card leaves the Pricing section. The program, its payments and registrations stay${c.key === 'webinar' ? ', and the hero’s Register button keeps working' : ''}. Put it back any time under "Not in the Pricing section" below.`
+      : 'The card is removed from the Pricing section on the website.'
+    if (!await confirmAction({ title: `Delete "${c.cardTitle || c.name}"?`, text, confirmText: 'Delete card' })) return
+    try { await api(`/courses/${c.id}`, { method: 'DELETE' }); toast(`${c.cardTitle || c.name} deleted`); load() }
     catch (e) { toast(e.message, 'bad') }
   }
 
@@ -136,6 +140,18 @@ export default function Programs() {
               )
             })}
           </section>
+          {/* Built-in programs taken out of Pricing; Edit → Tab puts one back. */}
+          {courses.some((c) => c.kind === 'course' && !c.category) && (
+            <section className="panel panel--flush">
+              <div className="panel__head panel__head--pad">
+                <h2>Not in the Pricing section</h2>
+                <span className="muted">To show one again, Edit it and choose a Tab.</span>
+              </div>
+              <ul className="programs">
+                {courses.filter((c) => c.kind === 'course' && !c.category).map((c) => <Row key={c.id} c={c} onEdit={setEditing} showDate={false} />)}
+              </ul>
+            </section>
+          )}
         </>
       )}
       <FormBuilder course={formFor} onClose={() => { setFormFor(null); load() }} />
@@ -212,6 +228,17 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
   const toggleApp = (a) => {
     const next = apps.includes(a) ? apps.filter((x) => x !== a) : [...apps, a].slice(-2) // up to two logos side by side
     setForm((f) => ({ ...f, icon: next.length ? `app:${next.join(',')}` : 'bot' }))
+  }
+  const uploaded = form?.icon?.startsWith('data:image/') ? form.icon : null
+  // Kept as a data URL in the card's icon; the API refuses anything over 100 KB.
+  const uploadIcon = (e) => {
+    const file = e.target.files[0]
+    e.target.value = ''
+    if (!file) return
+    if (file.size > 100_000) { toast('Icon must be 100 KB or smaller', 'bad'); return }
+    const reader = new FileReader()
+    reader.onload = () => setForm((f) => ({ ...f, icon: reader.result }))
+    reader.readAsDataURL(file)
   }
   // Put the card right after another one in its tab.
   const tabCards = form ? courses.filter((c) => c.category === form.category && c.id !== course?.id).sort((a, b) => a.sortOrder - b.sortOrder) : []
@@ -320,6 +347,18 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
                           <img src={appLogo(a)} alt={a} width="22" height="22" />
                         </button>
                       ))}
+                    </div>
+                    <span className="field__hint">Or upload your own (PNG, JPG, WebP or SVG, up to 100 KB; a transparent background looks best):</span>
+                    <div className="icon-pick">
+                      {uploaded && (
+                        <button type="button" aria-pressed="true" title="Uploaded icon">
+                          <img src={uploaded} alt="Uploaded icon" width="22" height="22" />
+                        </button>
+                      )}
+                      <label className="btn btn--sm">
+                        <Upload size={14} aria-hidden="true" /> {uploaded ? 'Replace' : 'Upload icon'}
+                        <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={uploadIcon} hidden />
+                      </label>
                     </div>
                   </div>
                   <label className="toggle field--wide">

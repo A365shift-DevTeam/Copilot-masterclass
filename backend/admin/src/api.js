@@ -14,7 +14,9 @@ export async function api(path, { method = 'GET', body } = {}) {
     const problem = await res.json().catch(() => null)
     throw new Error(problem?.detail || problem?.title || `The server answered ${res.status}. Try again.`)
   }
-  return res.status === 204 ? null : res.json()
+  // An empty body (204, or Ok(null) like an unsaved setting) is null, not a JSON error.
+  const text = await res.text()
+  return text ? JSON.parse(text) : null
 }
 
 /* ── Formatting, all in India time and rupees ─────────────────────────────── */

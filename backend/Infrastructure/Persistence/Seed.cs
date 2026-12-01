@@ -67,7 +67,8 @@ public static class Seed
             {
                 row.Description ??= seed.Description;
                 row.Duration ??= seed.Duration;
-                if (row.Category is null && seed.Category is not null)
+                // Only a row that never had card fields: one an admin took out of Pricing keeps its icon and stays out.
+                if (row.Category is null && row.Icon is null && seed.Category is not null)
                 {
                     (row.Category, row.CardTitle, row.Icon, row.Cta) = (seed.Category, seed.CardTitle, seed.Icon, seed.Cta);
                     row.IsFeatured = seed.IsFeatured;

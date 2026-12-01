@@ -86,7 +86,15 @@ public class CourseService(IAppDbContext db, ISettingsStore settings, ICurrentUs
     public async Task DeleteAsync(int id)
     {
         var c = await db.Courses.FindAsync(id) ?? throw AppException.NotFound();
-        if (c.Kind != "ladder") throw AppException.Bad("Only Pricing section cards can be deleted. Hide this program instead.");
+        // A built-in program (webinar, recording…) keeps its row, payments and registrations; only its card leaves Pricing.
+        if (c.Kind != "ladder")
+        {
+            if (c.Category is null) throw AppException.Bad("This program has no card in the Pricing section.");
+            (c.Category, c.IsFeatured) = (null, false);
+            db.Log(me.Name, "program.updated", $"Removed \"{c.CardTitle ?? c.Name}\" from the Pricing section");
+            await db.SaveChangesAsync();
+            return;
+        }
         if (await db.Payments.AnyAsync(p => p.CourseId == id))
             throw AppException.Bad("This card has payments in the ledger, so it can't be deleted. Hide it instead.");
         // Its registrations would go with it (the database deletes them along with the card).
@@ -158,7 +166,7 @@ public class CourseService(IAppDbContext db, ISettingsStore settings, ICurrentUs
         if (string.IsNullOrWhiteSpace(d.Name) || d.Name.Length > 120) return "Give the program a name of up to 120 characters.";
         if (d.Price < 0 || d.Price > 10_000_000) return "Price must be between 0 and 1,00,00,000.";
         if (d.Card is { Category: not null } card && !Cards.Categories.Contains(card.Category)) return "Choose which Pricing tab the card goes in.";
-        if (d.Card is { Icon: not null } ci && !Cards.IconValid(ci.Icon)) return "Choose one of the listed icons.";
+        if (d.Card is { Icon: not null } ci && !Cards.IconValid(ci.Icon)) return "Choose one of the listed icons, or upload a PNG, JPG, WebP or SVG of up to 100 KB.";
         if (d.Card is { Cta.Length: > 40 } or { CardTitle.Length: > 120 }) return "Keep the button label to 40 characters and the card title to 120.";
         if (d.Description is { Length: > 300 } || d.Duration is { Length: > 60 }) return "Keep the card text to 300 characters and the access line to 60.";
         if (d.ListPrice is not null && d.ListPrice < d.Price) return "The package price must be at least the selling price.";

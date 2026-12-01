@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Bot, CalendarCheck, CirclePlay, Gem, Image, Layers, Lock, MonitorPlay } from 'lucide-react'
+import { AppWindow, Bot, CalendarCheck, CircleCheck, CirclePlay, Clock, Crown, Gem, Image, Layers, Lock, MonitorPlay, Ticket } from 'lucide-react'
 import { PRICE_LADDER } from '../data/content.js'
 import { OfferCountdown, SalePrice } from './ui/SaleBanner.jsx'
 import { startCheckout } from './CheckoutDialog.jsx'
@@ -7,6 +7,11 @@ import { startCheckout } from './CheckoutDialog.jsx'
 const ICONS = {
   'monitor-play': MonitorPlay, 'circle-play': CirclePlay, image: Image,
   'calendar-check': CalendarCheck, bot: Bot, layers: Layers, gem: Gem,
+}
+const TAB_ICONS = { once: Ticket, single: AppWindow, bundle: Layers, master: Crown }
+function TabIcon({ id }) {
+  const Icon = TAB_ICONS[id]
+  return <Icon className="pl-tab__icon" aria-hidden="true" />
 }
 
 function Offer({ ckey, name, includes, price, originalPrice, offer, url, duration, icon, logos, cta, featured }) {
@@ -22,10 +27,10 @@ function Offer({ ckey, name, includes, price, originalPrice, offer, url, duratio
         {(offer || featured) && <span className="pl-card__tag">{offer ? offer.badge : 'Most popular'}</span>}
       </div>
       <h4 className="pl-card__name">{name}</h4>
-      <p className="pl-card__includes">{includes}</p>
+      <p className="pl-card__includes">{includes && <CircleCheck aria-hidden="true" />}{includes}</p>
       <div className="pl-card__price">
         <span className="pl-card__amount"><SalePrice price={price} originalPrice={originalPrice} /></span>
-        <span className="pl-card__duration">{duration}</span>
+        <span className="pl-card__duration">{duration && <Clock aria-hidden="true" />}{duration}</span>
         {offer && <OfferCountdown endsAt={offer.endsAt} className="pl-card__countdown" />}
       </div>
       <a
@@ -84,6 +89,7 @@ export default function PriceLadder() {
             className="pl-tab"
             onClick={() => setActive(i)}
           >
+            {TAB_ICONS[g.id] && <TabIcon id={g.id} />}
             {g.name}
             <span className="pl-tab__count">{g.items.length}</span>
           </button>

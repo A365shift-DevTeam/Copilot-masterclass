@@ -36,6 +36,7 @@ function Card({ t }) {
 }
 
 export default function FeedbackStrip() {
+  if (!TESTIMONIALS.length) return null // the admin saved an empty list
   const half = TESTIMONIALS.map((t, i) => <Card key={i} t={t} />)
 
   return (

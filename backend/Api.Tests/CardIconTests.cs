@@ -1,0 +1,22 @@
+using Domain;
+
+namespace Api.Tests;
+
+public class CardIconTests
+{
+    [Theory]
+    [InlineData("bot", true)]
+    [InlineData("app:excel,word", true)]
+    [InlineData("data:image/png;base64,iVBORw0KGgo=", true)]
+    [InlineData("data:image/svg+xml;base64,PHN2Zy8+", true)]
+    [InlineData("data:image/gif;base64,R0lGOD==", false)]   // type not allowed
+    [InlineData("data:image/png;base64,not base64!", false)]
+    [InlineData("data:text/html;base64,PGh0bWw+", false)]
+    [InlineData("https://example.com/x.png", false)]
+    public void Icon_is_a_listed_icon_app_logos_or_a_small_image(string icon, bool ok) =>
+        Assert.Equal(ok, Cards.IconValid(icon));
+
+    [Fact]
+    public void Image_over_the_cap_is_refused() =>
+        Assert.False(Cards.IconValid("data:image/png;base64," + new string('A', Cards.MaxImageLength)));
+}

@@ -1,6 +1,7 @@
 using Application.Common;
 using Application.Forms;
 using Application.Programs;
+using Application.Settings;
 using Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
@@ -52,7 +53,8 @@ public class PublicSiteService(IAppDbContext db, ISettingsStore settings, IMemor
                     PaymentUrl = best?.Item.SalePaymentUrl ?? c.PaymentUrl,
                     Offer = best is null ? null : new { best.Value.Offer.Badge, best.Value.Offer.EndsAt },
                     // Register opens this form, then pays on the site (no payment link) or goes on to the link (FormFirst).
-                    Checkout = c.IsVisible && c.Category != null && (string.IsNullOrEmpty(c.PaymentUrl) ? canCheckout : c.FormFirst),
+                    // The webinar always can: the hero's Register sells it even with its card hidden or out of Pricing.
+                    Checkout = (c.Key == "webinar" || c.IsVisible && c.Category != null) && (string.IsNullOrEmpty(c.PaymentUrl) ? canCheckout : c.FormFirst),
                     Form = string.IsNullOrEmpty(c.PaymentUrl) || c.FormFirst ? forms[c.Id].Select(Checkout.ToDto) : null,
                     // The program's own link, not PaymentUrl above: a sale link doesn't move an on-site card off Razorpay.
                     PaysByLink = !string.IsNullOrEmpty(c.PaymentUrl),
@@ -60,6 +62,8 @@ public class PublicSiteService(IAppDbContext db, ISettingsStore settings, IMemor
             }).ToList(),
             whatsappUrl = await settings.GetAsync(SiteSettings.WhatsappUrl),
             pricingTabs = await Catalog.PricingTabs(db),
+            // null: never saved, so the site keeps its own; [] hides the strip.
+            testimonials = await TestimonialService.ReadAsync(settings),
         }, nextChange);
     }
 }

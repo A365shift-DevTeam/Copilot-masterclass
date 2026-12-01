@@ -26,5 +26,6 @@ public static class DependencyInjection
         .AddScoped<CustomerService>()
         .AddScoped<ActivityService>()
         .AddScoped<DashboardService>()
-        .AddScoped<SettingsService>();
+        .AddScoped<SettingsService>()
+        .AddScoped<TestimonialService>();
 }

@@ -295,7 +295,9 @@ function whenLine({ startsAt, endsAt, language }) {
   return [`${s.weekday} ${s.day} ${s.month} ${s.year}`, span].filter(Boolean).join(' · ') + (language ? ` in ${language}` : '')
 }
 
-export function applySiteData({ courses = [], whatsappUrl, pricingTabs = [] } = {}) {
+export function applySiteData({ courses = [], whatsappUrl, pricingTabs = [], testimonials } = {}) {
+  // Saved in the admin (Testimonials page); null means never saved, so the samples above stay.
+  if (Array.isArray(testimonials)) TESTIMONIALS.splice(0, TESTIMONIALS.length, ...testimonials)
   // Tab names and their one-line intro, where renamed in the admin.
   for (const t of pricingTabs) {
     const g = PRICE_LADDER.find((x) => x.id === t.id)
@@ -339,7 +341,9 @@ export function applySiteData({ courses = [], whatsappUrl, pricingTabs = [] } = 
       key: c.key, name: c.cardTitle || c.name, includes: c.description ?? '', duration: c.duration ?? '',
       price: Number(c.price), originalPrice: c.originalPrice != null ? Number(c.originalPrice) : null, offer: c.offer ?? null,
       url: c.paymentUrl, hidden: !c.isVisible, cta: c.cta || 'Enrol', featured: !!c.isFeatured,
-      ...(c.icon?.startsWith('app:') ? { logos: c.icon.slice(4).split(',').map(MS_ICON) } : { icon: c.icon || 'bot' }),
+      ...(c.icon?.startsWith('app:') ? { logos: c.icon.slice(4).split(',').map(MS_ICON) }
+        : c.icon?.startsWith('data:image/') ? { logos: [c.icon] } // uploaded in the admin
+        : { icon: c.icon || 'bot' }),
     }))
   }
   // Every "Reserve a seat" button sells the webinar.

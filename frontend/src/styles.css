@@ -8152,11 +8152,6 @@ html[data-theme="dark"] .pl {
   border: 1px solid var(--pl-line);
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
 }
-.pl-card.is-featured {
-  border: 2px solid var(--pl-ink);
-  padding: 21px;
-  box-shadow: 0 12px 32px -12px rgba(0, 32, 96, 0.25);
-}
 
 .pl-card__top {
   display: flex;
@@ -8271,6 +8266,55 @@ html[data-theme="dark"] .pl {
   .pl-tab, .pl-card__cta { transition: none; }
 }
 
+/* Pricing polish: each tab has its own accent (a/b = gradient ends), shown on the
+   tab icon, a strip along the card top, the icon tile, ticks and the price. */
+.pl-panel--once   { --pl-a: #4A979F; --pl-b: #66A95A; }
+.pl-panel--single { --pl-a: #2563EB; --pl-b: #38BDF8; }
+.pl-panel--bundle { --pl-a: #7C3AED; --pl-b: #C084FC; }
+.pl-panel--master { --pl-a: #D97706; --pl-b: #FBBF24; }
+.pl-tab__icon { width: 17px; height: 17px; stroke-width: 2; }
+.pl-tab[aria-selected="true"] .pl-tab__icon { color: #4A979F; }
+
+.pl-card {
+  position: relative; overflow: hidden; padding-top: 26px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pl-a, #4A979F) 7%, var(--pl-card)) 0, var(--pl-card) 140px);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 30px -18px rgba(0, 32, 96, 0.25);
+}
+.pl-card::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: 4px;
+  background: linear-gradient(90deg, var(--pl-a, #4A979F), var(--pl-b, #66A95A));
+}
+/* Featured: same size and shadow as the others (1px border, no glow); the accent border and tag mark it. */
+.pl-card.is-featured { border-color: var(--pl-a, #4A979F); }
+/* Icons sit straight on the card, no tile: line icons take the tab colour, logos keep theirs. */
+.pl-card__icon {
+  min-width: 0; height: 44px; padding: 0; gap: 8px;
+  background: none; color: var(--pl-a, #4A979F);
+  transition: transform 300ms var(--ease);
+}
+.pl-card:hover .pl-card__icon { transform: rotate(-6deg) scale(1.08); }
+.pl-card__icon svg { width: 34px; height: 34px; stroke-width: 1.7; }
+.pl-card__icon img { width: 38px; height: 38px; object-fit: contain; }
+.pl-card__tag { background-image: linear-gradient(90deg, var(--pl-a, #4A979F), var(--pl-b, #66A95A)); color: #fff; }
+.pl-card__name { font-size: 17px; }
+.pl-card__includes { display: flex; gap: 8px; align-items: flex-start; }
+.pl-card__includes svg { flex-shrink: 0; width: 17px; height: 17px; margin-top: 3px; color: var(--pl-a, #4A979F); }
+.pl-card__price { border-top-style: dashed; }
+.pl-card__amount {
+  background: linear-gradient(90deg, var(--pl-ink), color-mix(in srgb, var(--pl-a, #4A979F) 70%, var(--pl-ink)));
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+/* The struck-out old price keeps its plain muted colour. */
+.pl-card__amount .sale-was { -webkit-text-fill-color: var(--pl-muted, #6a7282); }
+.pl-card__duration { display: inline-flex; align-items: center; gap: 5px; }
+.pl-card__duration svg { width: 14px; height: 14px; color: var(--pl-a, #4A979F); }
+.pl-card__cta { padding: 12px 16px; border-radius: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .pl-card__icon { transition: none; }
+  .pl-card:hover .pl-card__icon { transform: none; }
+}
+
 /* ── Special offer from the admin (components/ui/SaleBanner.jsx) ───────── */
 
 .sale-banner {
@@ -8356,6 +8400,29 @@ html[data-theme="dark"] .checkout-dialog__error { background: rgba(239, 68, 68, 
 .hero__date--more { margin-top: 6px; }
 /* The hero text sits a little in from the logo's line on wide screens. */
 @media (min-width: 900px) { .hero__col { padding-left: clamp(16px, 3vw, 48px); } }
+/* The hero's Register button, about 25% larger than the base hero button so it outranks "View details". */
+.hero__cta { flex-wrap: wrap; }
+.hero .hero__cta .btn-primary { padding: 15px 35px; font-size: clamp(18.5px, 1.5vw, 22px); }
+@media (max-width: 480px) {
+  .hero .hero__cta .btn-primary { padding: 12px 20px; font-size: clamp(15px, 4.2vw, 18px); }
+}
+/* Webinar benefit under the Register buttons (Hero.jsx). */
+.hero-perk {
+  display: flex; align-items: center; gap: 12px; max-width: 420px; margin-top: 16px;
+  padding: 10px 14px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(77, 154, 161, 0.28); color: #002060;
+}
+.hero-perk__icon {
+  display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px;
+  border-radius: 10px; background: #e8f4ef; color: #2f6e75;
+}
+.hero-perk__icon svg { width: 19px; height: 19px; }
+.hero-perk__title { display: block; font-family: var(--font-display); font-size: 14.5px; font-weight: 600; line-height: 1.3; }
+.hero-perk__text { display: block; font-size: 13px; color: #4a5878; line-height: 1.35; }
+html[data-theme="dark"] .hero-perk { background: rgba(16, 24, 40, 0.7); border-color: #1E2939; color: #E5E7EB; }
+html[data-theme="dark"] .hero-perk__icon { background: #12302c; color: #8fd3c2; }
+html[data-theme="dark"] .hero-perk__text { color: #9CA3AF; }
+
 /* Hero "Explore other programs" dock (Hero.jsx MorePrograms): app icons stacked
    like a deck that fans out when pointed at, a live count and starting price,
    and an arrow that drops toward Pricing. Moves only in answer to the pointer. */

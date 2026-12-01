@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, CalendarDays } from 'lucide-react'
+import { ArrowDown, BookOpen, CalendarDays } from 'lucide-react'
 import { scrollToTarget } from '../hooks/useLenis.js'
 import CopilotOrbit from './CopilotOrbit.jsx'
 import TrainerProfile from './TrainerProfile.jsx'
@@ -171,12 +171,20 @@ export default function Hero() {
             <SaleBanner />
             <div className="hero__cta">
               <a href={HERO_PRICES[0].url} target="_blank" rel="noopener noreferrer" className="btn-primary" onClick={handleBtnClick}>
-                Register <span className="btn-price-highlight"><SalePrice price={HERO_PRICES[0].price} originalPrice={HERO_PRICES[0].originalPrice} /></span>
+                Register Now – <span className="btn-price-highlight"><SalePrice price={HERO_PRICES[0].price} originalPrice={HERO_PRICES[0].originalPrice} /></span>
                 <span className="btn-shine" aria-hidden="true" />
               </a>
               <button type="button" className="hero__details-btn" onClick={() => setOpenRow(0)}>
                 View details
               </button>
+            </div>
+            {/* What the webinar adds, seen before the other programs below. */}
+            <div className="hero-perk">
+              <span className="hero-perk__icon" aria-hidden="true"><BookOpen /></span>
+              <span>
+                <strong className="hero-perk__title">Post-Training Prompt Guide</strong>
+                <span className="hero-perk__text">A Copilot prompt guide will be provided after the training.</span>
+              </span>
             </div>
           </div>
 
