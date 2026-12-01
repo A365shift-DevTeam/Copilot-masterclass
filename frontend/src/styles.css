@@ -8132,14 +8132,10 @@ html[data-theme="dark"] .pl {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 300px));
+  /* One fixed card width on every tab, so a card is the same size whichever tab it is in. */
+  grid-template-columns: repeat(auto-fit, 300px);
   justify-content: center;
-  gap: 16px;
-}
-.pl-panel--master .pl-panel__cards { grid-template-columns: repeat(auto-fit, minmax(260px, 380px)); }
-@media (min-width: 1000px) {
-  /* fifth-width tracks; auto-fit drops the empty ones so fewer cards centre */
-  .pl-panel--single .pl-panel__cards { grid-template-columns: repeat(auto-fit, calc((100% - 64px) / 5)); }
+  gap: 20px;
 }
 
 /* Card */
@@ -8239,12 +8235,6 @@ html[data-theme="dark"] .pl {
 .pl-card__cta:hover { filter: brightness(1.1); transform: translateY(-1px); }
 .pl-card__cta:focus-visible { outline: 2px solid var(--pl-ink); outline-offset: 2px; }
 
-/* Five app cards in one row: slightly tighter. */
-@media (min-width: 1000px) {
-  .pl-panel--single .pl-card { padding: 18px; }
-  .pl-panel--single .pl-card__amount { font-size: 26px; }
-}
-
 .pl__note {
   display: flex;
   align-items: center;
@@ -8259,8 +8249,7 @@ html[data-theme="dark"] .pl {
 @media (max-width: 639px) {
   .pl__tabs { width: 100%; }
   .pl-tab { padding: 9px 12px; font-size: 14px; }
-  .pl-panel__cards,
-  .pl-panel--master .pl-panel__cards { grid-template-columns: 1fr; }
+  .pl-panel__cards { grid-template-columns: minmax(0, 340px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .pl-tab, .pl-card__cta { transition: none; }
@@ -8278,6 +8267,7 @@ html[data-theme="dark"] .pl {
 .pl-card {
   position: relative; overflow: hidden; padding-top: 26px;
   border-radius: 18px;
+  min-height: 400px; /* the same height on every tab; cards in a row also stretch to the tallest */
   background: linear-gradient(180deg, color-mix(in srgb, var(--pl-a, #4A979F) 7%, var(--pl-card)) 0, var(--pl-card) 140px);
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 30px -18px rgba(0, 32, 96, 0.25);
 }
@@ -8296,6 +8286,16 @@ html[data-theme="dark"] .pl {
 .pl-card:hover .pl-card__icon { transform: rotate(-6deg) scale(1.08); }
 .pl-card__icon svg { width: 34px; height: 34px; stroke-width: 1.7; }
 .pl-card__icon img { width: 38px; height: 38px; object-fit: contain; }
+/* App logo(s) + Copilot logo. */
+.pl-card__plus { font-size: 18px; font-weight: 600; color: var(--pl-muted); }
+/* The hero's stacked app logos (ui/AppStack.jsx), fanned out when the card is pointed at. */
+.pl-card__stack { --hm-tile: #ffffff; --hm-line: rgba(77, 154, 161, 0.28); height: 44px; }
+/* Stacked card: the logos sit right under the text, with the usual gap down to the price. */
+.pl-card--stack .pl-card__includes { flex: none; margin-bottom: 14px; }
+.pl-card--stack .pl-card__stack { margin-bottom: auto; padding-bottom: 20px; box-sizing: content-box; }
+html[data-theme="dark"] .pl-card__stack { --hm-tile: #101828; --hm-line: #1E2939; }
+.pl-card:hover .pl-card__stack .hero-more__app { margin-left: 4px; transform: rotate(0) translateY(-2px); }
+.pl-card:hover .pl-card__stack .hero-more__app:first-child { margin-left: 0; }
 .pl-card__tag { background-image: linear-gradient(90deg, var(--pl-a, #4A979F), var(--pl-b, #66A95A)); color: #fff; }
 .pl-card__name { font-size: 17px; }
 .pl-card__includes { display: flex; gap: 8px; align-items: flex-start; }

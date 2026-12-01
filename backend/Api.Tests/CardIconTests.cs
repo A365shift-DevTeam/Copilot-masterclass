@@ -6,6 +6,7 @@ public class CardIconTests
 {
     [Theory]
     [InlineData("bot", true)]
+    [InlineData("stack", true)]
     [InlineData("app:excel,word", true)]
     [InlineData("data:image/png;base64,iVBORw0KGgo=", true)]
     [InlineData("data:image/svg+xml;base64,PHN2Zy8+", true)]
@@ -15,6 +16,14 @@ public class CardIconTests
     [InlineData("https://example.com/x.png", false)]
     public void Icon_is_a_listed_icon_app_logos_or_a_small_image(string icon, bool ok) =>
         Assert.Equal(ok, Cards.IconValid(icon));
+
+    [Theory]
+    [InlineData("none", true)]
+    [InlineData("app:word", true)]
+    [InlineData("stack", false)]
+    [InlineData("copilot", false)]
+    public void Icon_after_the_plus_is_none_or_any_icon_but_the_stack(string icon, bool ok) =>
+        Assert.Equal(ok, Cards.IconAfterValid(icon));
 
     [Fact]
     public void Image_over_the_cap_is_refused() =>

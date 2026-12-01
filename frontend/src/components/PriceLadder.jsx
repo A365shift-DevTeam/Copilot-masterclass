@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { AppWindow, Bot, CalendarCheck, CircleCheck, CirclePlay, Clock, Crown, Gem, Image, Layers, Lock, MonitorPlay, Ticket } from 'lucide-react'
 import { PRICE_LADDER } from '../data/content.js'
 import { OfferCountdown, SalePrice } from './ui/SaleBanner.jsx'
+import AppStack from './ui/AppStack.jsx'
 import { startCheckout } from './CheckoutDialog.jsx'
 
 const ICONS = {
@@ -14,20 +15,31 @@ function TabIcon({ id }) {
   return <Icon className="pl-tab__icon" aria-hidden="true" />
 }
 
-function Offer({ ckey, name, includes, price, originalPrice, offer, url, duration, icon, logos, cta, featured }) {
+function Offer({ ckey, name, includes, price, originalPrice, offer, url, duration, icon, logos, after, cta, featured }) {
   const Icon = ICONS[icon]
+  // "stack" (chosen in the admin): the hero's stacked app logos, under the card text instead of on top.
+  const stacked = icon === 'stack'
+  const second = after && <img src={after} alt="" width="24" height="24" loading="lazy" />
   return (
-    <li className={`pl-card${featured ? ' is-featured' : ''}`}>
+    <li className={`pl-card${featured ? ' is-featured' : ''}${stacked ? ' pl-card--stack' : ''}`}>
       <div className="pl-card__top">
+        {/* Top left: the card's icon + the "after" logo (Copilot unless changed in the admin);
+            a stacked card has its logos below, so the after logo stands alone. */}
         <span className="pl-card__icon" aria-hidden="true">
-          {logos
-            ? logos.map((src) => <img key={src} src={src} alt="" width="24" height="24" loading="lazy" />)
-            : Icon && <Icon />}
+          {stacked ? second : (
+            <>
+              {logos
+                ? logos.map((src) => <img key={src} src={src} alt="" width="24" height="24" loading="lazy" />)
+                : Icon && <Icon />}
+              {second && <><span className="pl-card__plus">+</span>{second}</>}
+            </>
+          )}
         </span>
         {(offer || featured) && <span className="pl-card__tag">{offer ? offer.badge : 'Most popular'}</span>}
       </div>
       <h4 className="pl-card__name">{name}</h4>
       <p className="pl-card__includes">{includes && <CircleCheck aria-hidden="true" />}{includes}</p>
+      {stacked && <AppStack className="pl-card__stack" />}
       <div className="pl-card__price">
         <span className="pl-card__amount"><SalePrice price={price} originalPrice={originalPrice} /></span>
         <span className="pl-card__duration">{duration && <Clock aria-hidden="true" />}{duration}</span>

@@ -146,6 +146,7 @@ public class CourseService(IAppDbContext db, ISettingsStore settings, ICurrentUs
         c.CardTitle = Text.Clean(card.CardTitle);
         c.Cta = Text.Clean(card.Cta);
         c.Icon = Text.Clean(card.Icon);
+        c.IconAfter = Text.Clean(card.IconAfter);
         c.IsFeatured = card.IsFeatured;
     }
 
@@ -167,6 +168,7 @@ public class CourseService(IAppDbContext db, ISettingsStore settings, ICurrentUs
         if (d.Price < 0 || d.Price > 10_000_000) return "Price must be between 0 and 1,00,00,000.";
         if (d.Card is { Category: not null } card && !Cards.Categories.Contains(card.Category)) return "Choose which Pricing tab the card goes in.";
         if (d.Card is { Icon: not null } ci && !Cards.IconValid(ci.Icon)) return "Choose one of the listed icons, or upload a PNG, JPG, WebP or SVG of up to 100 KB.";
+        if (d.Card is { IconAfter: not null } ca && !Cards.IconAfterValid(ca.IconAfter)) return "Choose the icon after the + from the list, or upload a PNG, JPG, WebP or SVG of up to 100 KB.";
         if (d.Card is { Cta.Length: > 40 } or { CardTitle.Length: > 120 }) return "Keep the button label to 40 characters and the card title to 120.";
         if (d.Description is { Length: > 300 } || d.Duration is { Length: > 60 }) return "Keep the card text to 300 characters and the access line to 60.";
         if (d.ListPrice is not null && d.ListPrice < d.Price) return "The package price must be at least the selling price.";
@@ -189,6 +191,6 @@ public record CourseDto(string? Name, decimal Price, decimal? ListPrice, string?
 public record SessionDto(DateTimeOffset StartsAt, DateTimeOffset? EndsAt, string? Language);
 // How a program appears as a Pricing section card. Null Category takes it off the Pricing section.
 // Position: where in its tab, as a sort value (e.g. another card's SortOrder + 0.5 for "after it"); null keeps it.
-public record CardDto(string? Category, string? CardTitle, string? Cta, string? Icon, bool IsFeatured, double? Position);
+public record CardDto(string? Category, string? CardTitle, string? Cta, string? Icon, bool IsFeatured, double? Position, string? IconAfter = null);
 public record FormDto(List<FieldDto>? Fields);
 public record PricingTabDto(string? Name, string? Blurb);

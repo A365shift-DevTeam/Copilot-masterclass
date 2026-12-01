@@ -503,3 +503,8 @@ body .swal2-container.swal2-backdrop-show { background: var(--overlay); backdrop
 .swal-admin .swal2-icon { margin: 4px auto 0; transform: scale(0.8); }
 .swal-admin .swal2-icon.swal2-warning { border-color: #f3c47a; color: #d98a0b; }
 .swal-admin__actions { gap: 10px; margin-top: 22px; }
+
+/* "Stacked app logos" choice in the card icon picker (Programs.jsx StackIcon). */
+.stack-icon { display: flex; align-items: center; }
+.stack-icon img { width: 14px; height: 14px; padding: 1px; margin-left: -5px; border-radius: 4px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.stack-icon img:first-child { margin-left: 0; }

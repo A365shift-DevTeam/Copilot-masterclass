@@ -4,7 +4,7 @@ namespace Domain;
 public static class Cards
 {
     public static readonly string[] Categories = ["once", "single", "bundle", "master"];
-    public static readonly string[] Icons = ["monitor-play", "circle-play", "image", "calendar-check", "bot", "layers", "gem"];
+    public static readonly string[] Icons = ["monitor-play", "circle-play", "image", "calendar-check", "bot", "layers", "gem", "stack"]; // stack: the stacked app logos (AppStack on the site)
     public static readonly string[] Apps = ["excel", "word", "powerpoint", "outlook", "teams", "sharepoint", "onenote", "onedrive", "forms", "planner"];
     // An uploaded icon is kept as a data URL in the Icon column, so it is capped to keep the site's JSON small.
     public const int MaxImageLength = 140_000; // ~100 KB file once base64-encoded
@@ -12,6 +12,7 @@ public static class Cards
     public static bool IconValid(string icon) => Icons.Contains(icon)
         || (icon.StartsWith("app:") && icon[4..].Split(',').All(a => Apps.Contains(a)))
         || ImageValid(icon);
+    public static bool IconAfterValid(string icon) => icon == "none" || (icon != "stack" && IconValid(icon));
     static bool ImageValid(string icon)
     {
         if (icon.Length > MaxImageLength || !icon.StartsWith("data:image/")) return false;

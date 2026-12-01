@@ -47,7 +47,7 @@ public class PublicSiteService(IAppDbContext db, ISettingsStore settings, IMemor
                     EndsAt = CourseSession.Upcoming(c.Sessions, now).FirstOrDefault()?.EndsAt,
                     Language = CourseSession.Upcoming(c.Sessions, now).FirstOrDefault()?.Language,
                     Upcoming = CourseSession.Upcoming(c.Sessions, now).Take(8).Select(x => new { x.StartsAt, x.EndsAt, x.Language }),
-                    c.Category, c.CardTitle, c.Cta, c.Icon, c.IsFeatured,
+                    c.Category, c.CardTitle, c.Cta, c.Icon, c.IconAfter, c.IsFeatured,
                     Price = best?.Price ?? c.Price,
                     OriginalPrice = best is null ? (decimal?)null : c.Price,
                     PaymentUrl = best?.Item.SalePaymentUrl ?? c.PaymentUrl,

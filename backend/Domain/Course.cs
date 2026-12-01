@@ -26,6 +26,8 @@ public class Course
     public string? CardTitle { get; set; } // when the card's title differs from Name (e.g. "Live Webinar")
     public string? Cta { get; set; } // button label, e.g. "Enrol"
     public string? Icon { get; set; } // a named icon (bot, gem…) or "app:excel" / "app:outlook,teams" for Microsoft logos
+    // Shown after a "+" next to Icon: null = the Copilot logo, "none" = nothing, or any Icon value except "stack".
+    public string? IconAfter { get; set; }
     public bool IsFeatured { get; set; } // the "Most popular" tag
     // Registration form, one row per field (see FormField). Used when the program has no payment link, or FormFirst is on.
     public List<FormField> FormFields { get; set; } = [];

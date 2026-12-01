@@ -341,7 +341,13 @@ export function applySiteData({ courses = [], whatsappUrl, pricingTabs = [], tes
       key: c.key, name: c.cardTitle || c.name, includes: c.description ?? '', duration: c.duration ?? '',
       price: Number(c.price), originalPrice: c.originalPrice != null ? Number(c.originalPrice) : null, offer: c.offer ?? null,
       url: c.paymentUrl, hidden: !c.isVisible, cta: c.cta || 'Enrol', featured: !!c.isFeatured,
-      ...(c.icon?.startsWith('app:') ? { logos: c.icon.slice(4).split(',').map(MS_ICON) }
+      // The logo after the "+" (set in the admin): Copilot unless another app, an upload or none was chosen.
+      after: c.iconAfter === 'none' ? null
+        : c.iconAfter?.startsWith('app:') ? MS_ICON(c.iconAfter.slice(4).split(',')[0])
+        : c.iconAfter?.startsWith('data:image/') ? c.iconAfter
+        : COPILOT_ICON,
+      // apps: Microsoft app logos (an uploaded image also comes through as logos, without apps)
+      ...(c.icon?.startsWith('app:') ? { logos: c.icon.slice(4).split(',').map(MS_ICON), apps: true }
         : c.icon?.startsWith('data:image/') ? { logos: [c.icon] } // uploaded in the admin
         : { icon: c.icon || 'bot' }),
     }))

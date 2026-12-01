@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Bot, CalendarCheck, CirclePlay, Download, ExternalLink, FileText, Gem, Image, Layers, MonitorPlay, Pencil, Plus, Trash2, Upload } from 'lucide-react'
+import { Ban, Bot, CalendarCheck, CirclePlay, Download, ExternalLink, FileText, Gem, Image, Layers, MonitorPlay, Pencil, Plus, Trash2, Upload } from 'lucide-react'
 import { api, fmtDateTime, money } from '../api.js'
 import { confirmAction, Drawer, ErrorNote, Field, toast } from '../ui.jsx'
 import FormBuilder from './FormBuilder.jsx'
@@ -18,9 +18,20 @@ export const TABS = [
 const ICONS = [
   ['monitor-play', MonitorPlay, 'Live session'], ['circle-play', CirclePlay, 'Video'], ['image', Image, 'Image'],
   ['calendar-check', CalendarCheck, 'Schedule'], ['bot', Bot, 'Agent'], ['layers', Layers, 'Package'], ['gem', Gem, 'Premium'],
+  ['stack', StackIcon, 'Stacked app logos (shown under the card text)'],
 ]
 const APPS = ['excel', 'word', 'powerpoint', 'outlook', 'teams', 'sharepoint', 'onenote', 'onedrive', 'forms', 'planner']
+const COPILOT_LOGO = 'https://cdn.jsdelivr.net/gh/DamoBird365/microsoft-cloud-icons@master/icons/copilot/copilot-365.svg'
 const appLogo = (a) => `https://cdn.jsdelivr.net/gh/DamoBird365/microsoft-cloud-icons@master/icons/microsoft-365/${a}.svg`
+
+// Preview of the site's stacked app logos: three overlapping tiles.
+function StackIcon() {
+  return (
+    <span className="stack-icon">
+      {['excel', 'word', 'powerpoint'].map((a) => <img key={a} src={appLogo(a)} alt="" width="14" height="14" />)}
+    </span>
+  )
+}
 
 
 function Row({ c, onEdit, onDelete, onForm, showDate = true }) {
@@ -215,7 +226,7 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
       listPrice: course.listPrice ?? '', language: course.language ?? '', razorpayId: course.razorpayId ?? '',
       description: course.description ?? '', duration: course.duration ?? (isNew ? '30 days access' : ''),
       category: course.category ?? (isNew ? 'single' : ''), cardTitle: course.cardTitle ?? '', cta: course.cta ?? (isNew ? 'Enrol' : ''),
-      icon: course.icon ?? (isNew ? 'bot' : ''), isFeatured: course.isFeatured ?? false, position: '',
+      icon: course.icon ?? (isNew ? 'bot' : ''), iconAfter: course.iconAfter ?? '', isFeatured: course.isFeatured ?? false, position: '',
     })
     setError('')
   }, [course]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -229,17 +240,20 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
     const next = apps.includes(a) ? apps.filter((x) => x !== a) : [...apps, a].slice(-2) // up to two logos side by side
     setForm((f) => ({ ...f, icon: next.length ? `app:${next.join(',')}` : 'bot' }))
   }
-  const uploaded = form?.icon?.startsWith('data:image/') ? form.icon : null
-  // Kept as a data URL in the card's icon; the API refuses anything over 100 KB.
-  const uploadIcon = (e) => {
+  const isImage = (v) => (v?.startsWith('data:image/') ? v : null)
+  const uploaded = isImage(form?.icon)
+  const uploadedAfter = isImage(form?.iconAfter)
+  // Kept as a data URL in the card's icon (k: icon or iconAfter); the API refuses anything over 100 KB.
+  const uploadTo = (k) => (e) => {
     const file = e.target.files[0]
     e.target.value = ''
     if (!file) return
     if (file.size > 100_000) { toast('Icon must be 100 KB or smaller', 'bad'); return }
     const reader = new FileReader()
-    reader.onload = () => setForm((f) => ({ ...f, icon: reader.result }))
+    reader.onload = () => setForm((f) => ({ ...f, [k]: reader.result }))
     reader.readAsDataURL(file)
   }
+  const setAfter = (v) => setForm((f) => ({ ...f, iconAfter: v }))
   // Put the card right after another one in its tab.
   const tabCards = form ? courses.filter((c) => c.category === form.category && c.id !== course?.id).sort((a, b) => a.sortOrder - b.sortOrder) : []
 
@@ -253,7 +267,7 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
         paymentUrl: form.paymentUrl, formFirst: form.formFirst, razorpayId: form.razorpayId, isVisible: form.isVisible,
         description: form.description, duration: form.duration,
         card: {
-          category: form.category || null, cardTitle: form.cardTitle, cta: form.cta, icon: form.icon || null,
+          category: form.category || null, cardTitle: form.cardTitle, cta: form.cta, icon: form.icon || null, iconAfter: form.iconAfter || null,
           isFeatured: form.isFeatured, position: form.position === '' ? null : +form.position,
         },
       }
@@ -357,9 +371,35 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
                       )}
                       <label className="btn btn--sm">
                         <Upload size={14} aria-hidden="true" /> {uploaded ? 'Replace' : 'Upload icon'}
-                        <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={uploadIcon} hidden />
+                        <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={uploadTo('icon')} hidden />
                       </label>
                     </div>
+                  </div>
+                  <div className="field field--wide">
+                    <span className="field__label">After the +</span>
+                    <div className="icon-pick">
+                      <button type="button" aria-pressed={!form.iconAfter} onClick={() => setAfter('')} title="Copilot (default)">
+                        <img src={COPILOT_LOGO} alt="Copilot" width="22" height="22" />
+                      </button>
+                      <button type="button" aria-pressed={form.iconAfter === 'none'} onClick={() => setAfter('none')} title="Nothing after the icon">
+                        <Ban size={18} aria-hidden="true" /><span className="sr-only">Nothing</span>
+                      </button>
+                      {APPS.map((a) => (
+                        <button key={a} type="button" aria-pressed={form.iconAfter === `app:${a}`} onClick={() => setAfter(`app:${a}`)} title={a}>
+                          <img src={appLogo(a)} alt={a} width="22" height="22" />
+                        </button>
+                      ))}
+                      {uploadedAfter && (
+                        <button type="button" aria-pressed="true" title="Uploaded icon">
+                          <img src={uploadedAfter} alt="Uploaded icon" width="22" height="22" />
+                        </button>
+                      )}
+                      <label className="btn btn--sm">
+                        <Upload size={14} aria-hidden="true" /> {uploadedAfter ? 'Replace' : 'Upload'}
+                        <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={uploadTo('iconAfter')} hidden />
+                      </label>
+                    </div>
+                    <span className="field__hint">Shown after a “+” next to the icon. With Stacked app logos it is the only icon at the top.</span>
                   </div>
                   <label className="toggle field--wide">
                     <input type="checkbox" checked={form.isFeatured} onChange={set('isFeatured')} />

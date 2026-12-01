@@ -50,7 +50,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("At");
 
-                    b.ToTable("Activity", (string)null);
+                    b.ToTable("Activity");
                 });
 
             modelBuilder.Entity("Domain.AdminUser", b =>
@@ -87,7 +87,7 @@ namespace Infrastructure.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("Admins", (string)null);
+                    b.ToTable("Admins");
                 });
 
             modelBuilder.Entity("Domain.CheckoutAnswer", b =>
@@ -117,7 +117,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CheckoutAttemptId");
 
-                    b.ToTable("CheckoutAnswer", (string)null);
+                    b.ToTable("CheckoutAnswer");
                 });
 
             modelBuilder.Entity("Domain.CheckoutAttempt", b =>
@@ -159,7 +159,7 @@ namespace Infrastructure.Migrations
                     b.HasIndex("OrderId")
                         .IsUnique();
 
-                    b.ToTable("CheckoutAttempts", (string)null);
+                    b.ToTable("CheckoutAttempts");
                 });
 
             modelBuilder.Entity("Domain.Course", b =>
@@ -189,6 +189,9 @@ namespace Infrastructure.Migrations
                         .HasColumnType("boolean");
 
                     b.Property<string>("Icon")
+                        .HasColumnType("text");
+
+                    b.Property<string>("IconAfter")
                         .HasColumnType("text");
 
                     b.Property<bool>("IsFeatured")
@@ -234,7 +237,7 @@ namespace Infrastructure.Migrations
                     b.HasIndex("Key")
                         .IsUnique();
 
-                    b.ToTable("Courses", (string)null);
+                    b.ToTable("Courses");
                 });
 
             modelBuilder.Entity("Domain.CourseSession", b =>
@@ -305,7 +308,7 @@ namespace Infrastructure.Migrations
                     b.HasIndex("CourseId", "Key")
                         .IsUnique();
 
-                    b.ToTable("FormFields", (string)null);
+                    b.ToTable("FormFields");
                 });
 
             modelBuilder.Entity("Domain.Offer", b =>
@@ -351,7 +354,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("StartsAt", "EndsAt");
 
-                    b.ToTable("Offers", (string)null);
+                    b.ToTable("Offers");
                 });
 
             modelBuilder.Entity("Domain.OfferItem", b =>
@@ -369,7 +372,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CourseId");
 
-                    b.ToTable("OfferItem", (string)null);
+                    b.ToTable("OfferItem");
                 });
 
             modelBuilder.Entity("Domain.Payment", b =>
@@ -443,7 +446,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("Status");
 
-                    b.ToTable("Payments", (string)null);
+                    b.ToTable("Payments");
                 });
 
             modelBuilder.Entity("Domain.PaymentAnswer", b =>
@@ -475,7 +478,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("FieldKey", "Value");
 
-                    b.ToTable("PaymentAnswers", (string)null);
+                    b.ToTable("PaymentAnswers");
                 });
 
             modelBuilder.Entity("Domain.SiteSetting", b =>
@@ -488,7 +491,7 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Key");
 
-                    b.ToTable("Settings", (string)null);
+                    b.ToTable("Settings");
                 });
 
             modelBuilder.Entity("Domain.CheckoutAnswer", b =>
