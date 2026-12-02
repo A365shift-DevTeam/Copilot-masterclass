@@ -164,8 +164,12 @@ export default function Hero() {
             <div className="hero-perk">
               <span className="hero-perk__icon" aria-hidden="true"><BookOpen /></span>
               <span>
-                <strong className="hero-perk__title">Post-Training Prompt Guide</strong>
-                <span className="hero-perk__text">A Copilot prompt guide will be provided after the training.</span>
+                {/* The badge sits beside the title, not inside it: the title's clipped-text shine breaks animated children. */}
+                <span className="hero-perk__head">
+                  <strong className="hero-perk__title">Post-Training Prompt Guide</strong>
+                  <span className="hero-perk__free">FREE</span>
+                </span>
+                <span className="hero-perk__text">A Copilot prompt guide will be provided free after the training.</span>
               </span>
             </div>
             <div className="hero__cta">
