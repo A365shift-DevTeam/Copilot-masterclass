@@ -8230,13 +8230,23 @@ html[data-theme="dark"] .checkout-dialog__error { background: rgba(239, 68, 68, 
   .hero__cta .hero__details-btn { padding: 0 12px; font-size: clamp(12px, 3.4vw, 14px); }
 }
 /* "FREE" tag on the prompt guide title, so the offer is seen at a glance. */
-.hero-perk__head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+/* The prompt guide as a bonus coupon: tinted card, dashed edge, a FREE BONUS tag on its top border. */
+.hero .hero-perk.hero-perk--coupon {
+  position: relative; margin-top: 30px; padding: 16px 16px 12px;
+  background: linear-gradient(120deg, rgba(232, 244, 239, 0.9), rgba(240, 249, 233, 0.9));
+  border: 1.5px dashed rgba(47, 179, 107, 0.55); border-radius: 14px;
+}
+html[data-theme="dark"] .hero .hero-perk.hero-perk--coupon {
+  background: linear-gradient(120deg, rgba(18, 48, 44, 0.75), rgba(22, 46, 30, 0.75));
+  border-color: rgba(143, 211, 194, 0.45);
+}
 .hero-perk__free {
-  display: inline-block; padding: 2px 8px; border-radius: 999px;
+  position: absolute; top: 0; right: 14px; translate: 0 -50%;
+  display: inline-block; padding: 2px 10px; border-radius: 999px;
   background: linear-gradient(90deg, #2FB36B, #65A859); color: #fff; -webkit-text-fill-color: #fff;
   font-size: 11px; font-weight: 800; letter-spacing: 0.06em; line-height: 1.4;
   box-shadow: 0 4px 12px rgba(47, 179, 107, 0.35);
-  position: relative; overflow: hidden; transform-origin: center;
+  overflow: hidden; transform-origin: center; white-space: nowrap;
   animation: free-pop 2.4s ease-in-out infinite;
 }
 /* A light band sweeps across the pill while it pops and glows. */
@@ -8602,7 +8612,6 @@ html[data-theme="dark"] .pl-card::after {
   display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; padding: 2px;
   border-radius: 999px; background: #e8f4ef; border: 1px solid rgba(77, 154, 161, 0.25);
 }
-.hero-quote__nav span { min-width: 2.4em; text-align: center; font-size: 11px; font-weight: 600; color: #2f6e75; font-variant-numeric: tabular-nums; }
 .hero-quote__nav button {
   all: unset; box-sizing: border-box; display: grid; place-items: center; width: 24px; height: 24px;
   border-radius: 50%; color: #2f6e75; cursor: pointer;
@@ -8616,7 +8625,7 @@ html[data-theme="dark"] .pl-card::after {
 @media (prefers-reduced-motion: reduce) { .hero-quote__body, .hero-quote__photo { animation: none; } }
 html[data-theme="dark"] .hero-quote { background: rgba(16, 24, 40, 0.7); border-color: #1E2939; color: #E5E7EB; }
 html[data-theme="dark"] .hero-quote__nav { background: #12302c; color: #8fd3c2; border-color: rgba(143, 211, 194, 0.25); }
-html[data-theme="dark"] .hero-quote__nav span, html[data-theme="dark"] .hero-quote__nav button { color: #8fd3c2; }
+html[data-theme="dark"] .hero-quote__nav button { color: #8fd3c2; }
 html[data-theme="dark"] .hero-quote__stars { color: #6BD194; }
 html[data-theme="dark"] .hero-quote blockquote { color: #D1D5DB; }
 html[data-theme="dark"] .hero-quote figcaption { color: #9CA3AF; }

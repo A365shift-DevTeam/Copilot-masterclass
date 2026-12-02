@@ -65,7 +65,6 @@ function HeroTestimonial({ reducedMotion }) {
           {count > 1 && (
             <div className="hero-quote__nav">
               <button type="button" onClick={() => step(-1)} aria-label="Previous testimonial"><ChevronLeft /></button>
-              <span>{i + 1}/{count}</span>
               <button type="button" onClick={() => step(1)} aria-label="Next testimonial"><ChevronRight /></button>
             </div>
           )}
@@ -161,14 +160,12 @@ export default function Hero() {
             {/* The main offer (the one the Meta ads promote) sits up here, not in the table. */}
             <SaleBanner />
             {/* What the webinar adds, read just before the Register button. */}
-            <div className="hero-perk">
+            <div className="hero-perk hero-perk--coupon">
+              {/* Kept out of the title: the title's clipped-text shine breaks animated children. */}
+              <span className="hero-perk__free">FREE BONUS</span>
               <span className="hero-perk__icon" aria-hidden="true"><BookOpen /></span>
               <span>
-                {/* The badge sits beside the title, not inside it: the title's clipped-text shine breaks animated children. */}
-                <span className="hero-perk__head">
-                  <strong className="hero-perk__title">Post-Training Prompt Guide</strong>
-                  <span className="hero-perk__free">FREE</span>
-                </span>
+                <strong className="hero-perk__title">Post-Training Prompt Guide</strong>
                 <span className="hero-perk__text">A Copilot prompt guide will be provided free after the training.</span>
               </span>
             </div>
