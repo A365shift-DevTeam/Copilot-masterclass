@@ -28,4 +28,14 @@ public class CardIconTests
     [Fact]
     public void Image_over_the_cap_is_refused() =>
         Assert.False(Cards.IconValid("data:image/png;base64," + new string('A', Cards.MaxImageLength)));
+
+    [Fact]
+    public void Uploaded_icon_decodes_to_its_bytes_and_type()
+    {
+        var img = Cards.Image("data:image/svg+xml;base64,PHN2Zy8+")!.Value;
+        Assert.Equal("image/svg+xml", img.Type);
+        Assert.Equal("<svg/>", System.Text.Encoding.UTF8.GetString(img.Data));
+        Assert.Null(Cards.Image("bot"));
+        Assert.Null(Cards.Image(null));
+    }
 }

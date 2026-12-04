@@ -18,6 +18,17 @@ static class PublicEndpoints
             return Results.Ok(await site.GetAsync());
         }).AllowAnonymous().RequireCors("site");
 
+        // A card's uploaded icon (the site JSON links here). Only an <img> loads it, so no CORS.
+        api.MapGet("/public/card-icon/{key}/{slot}", async (string key, string slot, PublicSiteService site, HttpContext http) =>
+        {
+            if (slot is not ("icon" or "after") || await site.IconAsync(key, slot) is not { } img) return Results.NotFound();
+            http.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+            // An uploaded SVG opened on its own must not run script on the admin's origin.
+            http.Response.Headers.ContentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+            http.Response.Headers.XContentTypeOptions = "nosniff";
+            return Results.File(img.Data, img.Type);
+        }).AllowAnonymous();
+
         api.MapPost("/public/checkout/{key}", async (string key, HttpRequest req, CheckoutService checkout) =>
         {
             if (req.ContentLength is > 16_384) return Results.StatusCode(413);

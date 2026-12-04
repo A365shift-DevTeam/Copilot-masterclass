@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { ArrowRight, CalendarDays, Check, X } from 'lucide-react'
+import { ArrowRight, CalendarDays, Check, Sparkles, X } from 'lucide-react'
 import { COPILOT_ICON } from '../data/content.js'
 import { SalePrice } from './ui/SaleBanner.jsx'
 import { startCheckout } from './CheckoutDialog.jsx'
@@ -23,7 +23,7 @@ export default function CourseDialog({ course, onClose }) {
   return (
     <Dialog.Root open={course != null} onOpenChange={(o) => { if (!o) onClose() }}>
       {course && (() => {
-        const { key, title, meta, facts, descLead, desc, pointsHeading, points, price, originalPrice, url } = course
+        const { key, title, meta, facts, descLead, desc, groups, price, originalPrice, url } = course
         return (
           <Dialog.Portal>
             <Dialog.Overlay className="legal-dialog__overlay" />
@@ -47,11 +47,20 @@ export default function CourseDialog({ course, onClose }) {
                     {desc}
                   </p>
                 )}
-                {pointsHeading && <h3 className="course-dialog__heading">{pointsHeading}</h3>}
-                {points && (
-                  <ul className="plan__features">
-                    {points.map((p) => <li key={p}><Check aria-hidden="true" />{p}</li>)}
-                  </ul>
+                {groups && (
+                  <div className="course-dialog__groups">
+                    {groups.map((g) => (
+                      <section key={g.heading} className="course-dialog__group">
+                        <h3 className="course-dialog__group-head">
+                          {g.icon === 'copilot' ? <img src={COPILOT_ICON} alt="" /> : <Sparkles aria-hidden="true" />}
+                          {g.heading}
+                        </h3>
+                        <ul className="plan__features">
+                          {g.points.map((p) => <li key={p}><Check aria-hidden="true" />{p}</li>)}
+                        </ul>
+                      </section>
+                    ))}
+                  </div>
                 )}
               </div>
               <footer className="course-dialog__footer">

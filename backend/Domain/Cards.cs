@@ -13,6 +13,13 @@ public static class Cards
         || (icon.StartsWith("app:") && icon[4..].Split(',').All(a => Apps.Contains(a)))
         || ImageValid(icon);
     public static bool IconAfterValid(string icon) => icon == "none" || (icon != "stack" && IconValid(icon));
+    // An uploaded icon's bytes and media type; null for a named icon or app logos.
+    public static (byte[] Data, string Type)? Image(string? icon)
+    {
+        if (icon is null || !ImageValid(icon)) return null;
+        var comma = icon.IndexOf(";base64,", StringComparison.Ordinal);
+        return (Convert.FromBase64String(icon[(comma + 8)..]), icon[5..comma]);
+    }
     static bool ImageValid(string icon)
     {
         if (icon.Length > MaxImageLength || !icon.StartsWith("data:image/")) return false;

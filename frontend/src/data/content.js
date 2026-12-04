@@ -31,7 +31,7 @@ export let MORE_DATES = []
 
 /* The webinar the hero sells: its Register button and "View details" popup. `name`, `price`,
    `url` and the dates come from the admin. The popup shows `title`, the `meta` date line, `desc`
-   and the `points` under `pointsHeading`. */
+   and the `groups` of points. */
 export const HERO_PRICES = [
   {
     key: 'webinar',
@@ -39,15 +39,10 @@ export const HERO_PRICES = [
     title: 'Microsoft Copilot Live Webinar – Tamil',
     meta: '',
     desc: 'Explore Microsoft 365 apps, AI tips and tricks through live Copilot product demonstrations.',
-    pointsHeading: 'What you will explore',
-    points: [
-      'Copilot fundamentals',
-      'Building AI agents and skills',
-      'Excel, Word and PowerPoint',
-      'Copilot Notebook',
-      'AI image generation',
-      'Building AI apps',
-      'Practical demonstrations and Q&A',
+    // Shown as side-by-side cards; `icon` is 'copilot' (the Copilot logo) or 'sparkles'.
+    groups: [
+      { heading: 'What You Will Learn', icon: 'copilot', points: ['Copilot Excel', 'Copilot PowerPoint', 'Copilot Word', 'Copilot Outlook', 'Copilot Notebook', 'Copilot Image Generation'] },
+      { heading: 'Advanced Copilot AI Techniques', icon: 'sparkles', points: ['Top 3 Agents', 'Building Skills', 'Building Agents', 'Reverse Engineering Techniques', 'Practical Demonstration', 'Built-in Applications'] },
     ],
   },
 ]
@@ -295,7 +290,9 @@ function whenLine({ startsAt, endsAt, language }) {
   return [`${s.weekday} ${s.day} ${s.month} ${s.year}`, span].filter(Boolean).join(' · ') + (language ? ` in ${language}` : '')
 }
 
-export function applySiteData({ courses = [], whatsappUrl, pricingTabs = [], testimonials } = {}) {
+// api: the admin API's origin. An uploaded card icon comes as a link to it, '/api/public/card-icon/…'.
+export function applySiteData({ courses = [], whatsappUrl, pricingTabs = [], testimonials } = {}, api = '') {
+  const upload = (v) => (v?.startsWith('/api/') ? api + v : v?.startsWith('data:image/') ? v : null)
   // Saved in the admin (Testimonials page); null means never saved, so the samples above stay.
   if (Array.isArray(testimonials)) TESTIMONIALS.splice(0, TESTIMONIALS.length, ...testimonials)
   // Tab names and their one-line intro, where renamed in the admin.
@@ -344,11 +341,10 @@ export function applySiteData({ courses = [], whatsappUrl, pricingTabs = [], tes
       // The logo after the "+" (set in the admin): Copilot unless another app, an upload or none was chosen.
       after: c.iconAfter === 'none' ? null
         : c.iconAfter?.startsWith('app:') ? MS_ICON(c.iconAfter.slice(4).split(',')[0])
-        : c.iconAfter?.startsWith('data:image/') ? c.iconAfter
-        : COPILOT_ICON,
+        : upload(c.iconAfter) ?? COPILOT_ICON,
       // apps: Microsoft app logos (an uploaded image also comes through as logos, without apps)
       ...(c.icon?.startsWith('app:') ? { logos: c.icon.slice(4).split(',').map(MS_ICON), apps: true }
-        : c.icon?.startsWith('data:image/') ? { logos: [c.icon] } // uploaded in the admin
+        : upload(c.icon) ? { logos: [upload(c.icon)] } // uploaded in the admin
         : { icon: c.icon || 'bot' }),
     }))
   }

@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Application.Common;
 using Application.Forms;
 using Application.Programs;
@@ -47,7 +49,7 @@ public class PublicSiteService(IAppDbContext db, ISettingsStore settings, IMemor
                     EndsAt = CourseSession.Upcoming(c.Sessions, now).FirstOrDefault()?.EndsAt,
                     Language = CourseSession.Upcoming(c.Sessions, now).FirstOrDefault()?.Language,
                     Upcoming = CourseSession.Upcoming(c.Sessions, now).Take(8).Select(x => new { x.StartsAt, x.EndsAt, x.Language }),
-                    c.Category, c.CardTitle, c.Cta, c.Icon, c.IconAfter, c.IsFeatured,
+                    c.Category, c.CardTitle, c.Cta, Icon = IconUrl(c.Key, "icon", c.Icon), IconAfter = IconUrl(c.Key, "after", c.IconAfter), c.IsFeatured,
                     Price = best?.Price ?? c.Price,
                     OriginalPrice = best is null ? (decimal?)null : c.Price,
                     PaymentUrl = best?.Item.SalePaymentUrl ?? c.PaymentUrl,
@@ -66,4 +68,13 @@ public class PublicSiteService(IAppDbContext db, ISettingsStore settings, IMemor
             testimonials = await TestimonialService.ReadAsync(settings),
         }, nextChange);
     }
+
+    // An uploaded image goes out as a link, not inline: inline they were most of this answer's bytes.
+    // ?v= changes with the image, so the browser can keep it for good.
+    static string? IconUrl(string key, string slot, string? icon) => icon?.StartsWith("data:image/") == true
+        ? $"/api/public/card-icon/{Uri.EscapeDataString(key)}/{slot}?v={Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(icon)))[..12]}"
+        : icon;
+
+    public async Task<(byte[] Data, string Type)?> IconAsync(string key, string slot) =>
+        Cards.Image(await db.Courses.Where(c => c.Key == key).Select(c => slot == "after" ? c.IconAfter : c.Icon).FirstOrDefaultAsync());
 }

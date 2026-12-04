@@ -6971,7 +6971,7 @@ html[data-theme="light"] .speaker-section {
    .plan__price, gradient border and btn-primary. .legal-dialog supplies only
    the fixed centring, overlay and open/close animation. */
 .legal-dialog.course-dialog {
-  width: min(100vw - 32px, 600px);
+  width: min(100vw - 32px, 680px);
   max-height: min(760px, 100vh - 32px);
   border: 2px solid transparent;
   border-radius: 22px;
@@ -7079,18 +7079,47 @@ html[data-theme="light"] .course-dialog__meta {
   color: var(--plan-body);
 }
 
-.course-dialog__heading {
-  margin: 0 0 14px;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--plan-muted);
+/* Two side-by-side cards of points, stacking on narrow screens. */
+.course-dialog__groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  margin-bottom: 8px;
 }
 
+.course-dialog__group {
+  padding: 12px;
+  border: 1px solid var(--plan-line);
+  border-radius: 16px;
+  background: var(--plan-check-bg);
+}
+
+.course-dialog__group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--plan-bg);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--plan-title);
+}
+
+.course-dialog__group-head img,
+.course-dialog__group-head svg {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+}
+
+.course-dialog__group-head svg { color: #A855F7; }
+
 .course-dialog__body .plan__features {
-  gap: 12px;
-  margin-bottom: 8px;
+  gap: 10px;
+  padding: 0 4px;
 }
 
 .course-dialog__body .plan__features li {
@@ -8243,9 +8272,9 @@ html[data-theme="dark"] .hero .hero-perk.hero-perk--coupon {
 .hero-perk__free {
   position: absolute; top: 0; right: 14px; translate: 0 -50%;
   display: inline-block; padding: 2px 10px; border-radius: 999px;
-  background: linear-gradient(90deg, #2FB36B, #65A859); color: #fff; -webkit-text-fill-color: #fff;
+  background: #FFB000; color: #1b1b1b; -webkit-text-fill-color: #1b1b1b;
   font-size: 11px; font-weight: 800; letter-spacing: 0.06em; line-height: 1.4;
-  box-shadow: 0 4px 12px rgba(47, 179, 107, 0.35);
+  box-shadow: 0 4px 12px rgba(255, 176, 0, 0.35);
   overflow: hidden; transform-origin: center; white-space: nowrap;
   animation: free-pop 2.4s ease-in-out infinite;
 }
@@ -8256,9 +8285,9 @@ html[data-theme="dark"] .hero .hero-perk.hero-perk--coupon {
   transform: translateX(-120%); animation: free-shine 2.4s ease-in-out infinite;
 }
 @keyframes free-pop {
-  0%, 60%, 100% { transform: scale(1); box-shadow: 0 4px 12px rgba(47, 179, 107, 0.35), 0 0 0 0 rgba(47, 179, 107, 0.5); }
+  0%, 60%, 100% { transform: scale(1); box-shadow: 0 4px 12px rgba(255, 176, 0, 0.35), 0 0 0 0 rgba(255, 176, 0, 0.5); }
   70% { transform: scale(1.15) rotate(-3deg); }
-  80% { transform: scale(1.05) rotate(2deg); box-shadow: 0 4px 12px rgba(47, 179, 107, 0.35), 0 0 0 8px rgba(47, 179, 107, 0); }
+  80% { transform: scale(1.05) rotate(2deg); box-shadow: 0 4px 12px rgba(255, 176, 0, 0.35), 0 0 0 8px rgba(255, 176, 0, 0); }
 }
 @keyframes free-shine { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
 @media (prefers-reduced-motion: reduce) {

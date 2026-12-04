@@ -40,3 +40,11 @@ test('applySiteData patches dates, prices, links and keeps indexes', () => {
   content.applySiteData({ courses: [{ key: 'excel', name: 'Excel', price: 799, paymentUrl: 'https://pay.example/x', isVisible: true, category: 'bundle' }] })
   assert.deepEqual([ex().price, ex().originalPrice, content.SALE], [799, null, null])
 })
+
+test('an uploaded card icon is a link on the API host', () => {
+  content.applySiteData({ courses: [{ key: 'up', name: 'Up', price: 1, isVisible: true, category: 'single',
+    icon: '/api/public/card-icon/up/icon?v=AB', iconAfter: '/api/public/card-icon/up/after?v=CD' }] }, 'https://api.example')
+  const card = content.PRICE_LADDER.find((g) => g.id === 'single').items[0]
+  assert.deepEqual(card.logos, ['https://api.example/api/public/card-icon/up/icon?v=AB'])
+  assert.equal(card.after, 'https://api.example/api/public/card-icon/up/after?v=CD')
+})

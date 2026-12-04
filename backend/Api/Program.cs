@@ -59,6 +59,9 @@ builder.Services.AddRateLimiter(o =>
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 200, Window = TimeSpan.FromMinutes(10) }));
 });
 
+// The site JSON is fetched on every visit. Over HTTPS compression is off unless asked for.
+builder.Services.AddResponseCompression(o => o.EnableForHttps = true);
+
 var siteOrigins = builder.Configuration.GetSection("PublicSite:Origins").Get<string[]>() ?? [];
 // POST with a JSON body (checkout) needs the preflight to allow Content-Type.
 builder.Services.AddCors(o => o.AddPolicy("site", p => p.WithOrigins(siteOrigins).WithMethods("GET", "POST").WithHeaders("Content-Type")));
@@ -67,6 +70,7 @@ var app = builder.Build();
 
 app.Services.InitialiseDatabase(app.Configuration);
 
+app.UseResponseCompression();
 app.UseDefaultFiles();
 app.UseStaticFiles(); // the built admin UI in wwwroot (see admin/vite.config.js)
 app.UseCors();
