@@ -1,7 +1,6 @@
 import useReveal from '../hooks/useReveal.js'
 import { EXPERTISE, TRAINER } from '../data/content.js'
 import ReserveSeatButton from './ReserveSeatButton.jsx'
-import FeedbackStrip from './FeedbackStrip.jsx'
 import BorderBeam from './ui/BorderBeam.jsx'
 import FounderVoice from './ui/FounderVoice.jsx'
 
@@ -46,10 +45,6 @@ export default function Speaker() {
           <ReserveSeatButton className="section-cta--start" />
         </div>
       </div>
-
-      {/* Social proof sits with the person it is about, closing his section
-          rather than opening one of its own. */}
-      <FeedbackStrip />
     </section>
   )
 }

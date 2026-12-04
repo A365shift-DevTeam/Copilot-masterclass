@@ -3720,137 +3720,6 @@ html[data-theme="light"] .stairs-panel {
 }
 
 /* ============================================================
-   TESTIMONIALS
-   ============================================================ */
-/* The marquee. Two equal halves inside one track that travels exactly -50%:
-   at the end of a pass the second half sits precisely where the first began,
-   so the loop repeats with no jump. The halves stay equal because each one
-   carries its own trailing gap in padding-right rather than relying on a gap
-   between them. */
-.marquee {
-  overflow: hidden;
-  /* Fades both ends, so the row reads as running past the frame instead of
-     being chopped off at it. */
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
-
-.marquee__track {
-  display: flex;
-  width: max-content;
-  animation: marquee-scroll 52s linear infinite;
-}
-
-/* Hovering holds the row still so a card can be read. */
-.marquee:hover .marquee__track,
-.marquee:focus-within .marquee__track {
-  animation-play-state: paused;
-}
-
-/* The gap and the trailing padding must stay equal, or the two halves differ
-   in width and the -50% loop drifts. */
-.marquee__half {
-  display: flex;
-  gap: 14px;
-  padding-right: 14px;
-}
-
-@keyframes marquee-scroll {
-  to { transform: translateX(-50%); }
-}
-
-/* Stopped, the duplicate half is just repeated content, and the row needs to
-   stay reachable without the animation to bring it into view. */
-@media (prefers-reduced-motion: reduce) {
-  .marquee { overflow-x: auto; mask-image: none; -webkit-mask-image: none; }
-  .marquee__track { animation: none; width: auto; }
-  .marquee__half + .marquee__half { display: none; }
-}
-
-/* The band under the founder. Aligned to the same content width as the bio
-   grid above it, so the section reads as one column of material. */
-/* Shares the founder grid's widened rail, since it closes the same block. */
-.feedback-strip {
-  max-width: min(1320px, 100%);
-  margin: clamp(44px, 6vw, 72px) auto 0;
-}
-/* Quiet enough not to reopen as a section heading — the band needs naming,
-   not announcing. */
-.feedback-strip__label {
-  margin: 0 0 16px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: rgba(255, 255, 255, 0.52);
-}
-
-/* Strip-sized: small enough that several pass at once and the row reads as a
-   moving band rather than a queue of cards. The quote is capped at two lines
-   so every card is the same height and the band has a straight edge.
-   These cards sit on the speaker section's ground, which is dark teal by
-   default and light under the light theme, so they borrow the translucent
-   fill .speaker__pills uses here and take the pills' white treatment in the
-   light-theme block further down. */
-.testimonial-card {
-  flex: 0 0 min(258px, 74vw);
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  padding: 16px 18px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.07);
-}
-
-/* Unlit stars stay in place at low opacity, so a four-star card is the same
-   width as a five and the row keeps its rhythm. */
-.testimonial-card__stars {
-  display: flex;
-  gap: 2px;
-  font-size: 11px;
-  line-height: 1;
-  color: #6BD194;
-}
-.testimonial-card__stars span { opacity: 0.22; }
-.testimonial-card__stars .is-on { opacity: 1; }
-
-.testimonial-card__quote {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.55;
-  color: rgba(255, 255, 255, 0.82);
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-}
-
-.testimonial-card figcaption {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  min-width: 0;
-}
-
-.testimonial-card__name {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 12.5px;
-  color: #FFFFFF;
-  white-space: nowrap;
-}
-
-/* Truncates rather than wraps, so a long role can never add a third line. */
-.testimonial-card__role {
-  font-size: 11.5px;
-  color: rgba(255, 255, 255, 0.5);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* ============================================================
    REGISTER
    ============================================================ */
 .register-grid {
@@ -5432,19 +5301,6 @@ html[data-theme="light"] .speaker__pills span {
 }
 html[data-theme="light"] .speaker__pills b { color: #2B824E; }
 
-/* The feedback band closes the same block, so its cards take the pills'
-   white-on-light treatment: white card, hairline edge, navy name. */
-html[data-theme="light"] .feedback-strip__label { color: var(--ref-micro); }
-html[data-theme="light"] .testimonial-card {
-  background: #FFFFFF;
-  border: 1px solid var(--ref-card-line);
-  box-shadow: 0 6px 18px rgba(0, 32, 96, 0.06);
-}
-html[data-theme="light"] .testimonial-card__stars { color: #2B824E; }
-html[data-theme="light"] .testimonial-card__quote { color: var(--ref-body); }
-html[data-theme="light"] .testimonial-card__name { color: var(--ref-navy); }
-html[data-theme="light"] .testimonial-card__role { color: var(--ref-micro); }
-
 /* --- Ecosystem hub ---------------------------------------------- */
 /* Stays the emphasised tile among white cards, but as a green tint —
    white text on the Brand 2 gradient measures under 3:1 at this size. */
@@ -7014,8 +6870,11 @@ html[data-theme="light"] .legal-dialog.course-dialog {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  scrollbar-width: none; /* still scrolls by wheel/touch, just no visible bar */
   padding: clamp(24px, 3vw, 34px) clamp(20px, 3vw, 34px) 8px;
 }
+
+.course-dialog__body::-webkit-scrollbar { display: none; }
 
 .course-dialog__body .eyebrow {
   margin-right: 48px;
@@ -8148,7 +8007,8 @@ html[data-theme="dark"] .pl-card__stack { --hm-tile: #101828; --hm-line: #1E2939
 .pl-card:hover .pl-card__stack .hero-more__app:first-child { margin-left: 0; }
 .pl-card__tag { background-image: linear-gradient(90deg, var(--pl-a, #4A979F), var(--pl-b, #66A95A)); color: #fff; }
 .pl-card__name { font-size: 17px; }
-.pl-card__includes { display: flex; gap: 8px; align-items: flex-start; }
+.pl-card__includes { display: flex; flex-direction: column; gap: 6px; padding: 0; list-style: none; }
+.pl-card__includes li { display: flex; gap: 8px; align-items: flex-start; }
 .pl-card__includes svg { flex-shrink: 0; width: 17px; height: 17px; margin-top: 3px; color: var(--pl-a, #4A979F); }
 .pl-card__price { border-top-style: dashed; }
 .pl-card__amount {

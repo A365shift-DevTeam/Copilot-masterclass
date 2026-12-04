@@ -485,6 +485,10 @@ html.dark .offer-card__left { color: var(--green); }
 .card-set .field--wide, .card-set .toggle { grid-column: 1 / -1; }
 .card-set .field:last-child { grid-column: auto; }
 .icon-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.points-list { display: grid; gap: 6px; margin: 4px 0 8px; }
+.points-list__row { display: flex; gap: 6px; align-items: center; }
+.points-list__row input { flex: 1; min-width: 0; }
+.points-list + .btn { justify-self: start; }
 .icon-pick button { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--heading); cursor: pointer; }
 .icon-pick button:hover { border-color: var(--teal); }
 .icon-pick button[aria-pressed='true'] { border-color: transparent; box-shadow: 0 0 0 2px var(--color-primary-600); background: var(--rail-active); }

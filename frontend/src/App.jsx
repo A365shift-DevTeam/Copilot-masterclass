@@ -33,6 +33,7 @@ const Page = memo(function Page({ version }) {
           without both, the footer would show through the whole page. */}
       <div className="page-stack">
         <Hero />
+        <PriceLadder />
         <Overview />
         <CopilotStudio />
         <SeatScrollExperience />
@@ -40,7 +41,7 @@ const Page = memo(function Page({ version }) {
         {/* Feedback is no longer its own section — it runs as a strip at the
             bottom of Speaker. */}
         <Speaker />
-        <PriceLadder />
+      
       </div>
 
       {/* Outside .page-stack and any transformed ancestor, so its document

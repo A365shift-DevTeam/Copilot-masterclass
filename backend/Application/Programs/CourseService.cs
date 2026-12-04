@@ -170,7 +170,7 @@ public class CourseService(IAppDbContext db, ISettingsStore settings, ICurrentUs
         if (d.Card is { Icon: not null } ci && !Cards.IconValid(ci.Icon)) return "Choose one of the listed icons, or upload a PNG, JPG, WebP or SVG of up to 100 KB.";
         if (d.Card is { IconAfter: not null } ca && !Cards.IconAfterValid(ca.IconAfter)) return "Choose the icon after the + from the list, or upload a PNG, JPG, WebP or SVG of up to 100 KB.";
         if (d.Card is { Cta.Length: > 40 } or { CardTitle.Length: > 120 }) return "Keep the button label to 40 characters and the card title to 120.";
-        if (d.Description is { Length: > 300 } || d.Duration is { Length: > 60 }) return "Keep the card text to 300 characters and the access line to 60.";
+        if (d.Description is { Length: > 1000 } || d.Duration is { Length: > 60 }) return "Keep the card points to 1000 characters and the access line to 60.";
         if (d.ListPrice is not null && d.ListPrice < d.Price) return "The package price must be at least the selling price.";
         // Optional: empty means the website takes the registration and payment itself.
         if (!string.IsNullOrWhiteSpace(d.PaymentUrl) && !Https(d.PaymentUrl))

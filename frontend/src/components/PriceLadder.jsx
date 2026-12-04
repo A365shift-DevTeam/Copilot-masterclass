@@ -38,7 +38,10 @@ function Offer({ ckey, name, includes, price, originalPrice, offer, url, duratio
         {(offer || featured) && <span className="pl-card__tag">{offer ? offer.badge : 'Most popular'}</span>}
       </div>
       <h4 className="pl-card__name">{name}</h4>
-      <p className="pl-card__includes">{includes && <CircleCheck aria-hidden="true" />}{includes}</p>
+      {/* One ticked point per line of the admin's "What's included". */}
+      <ul className="pl-card__includes">
+        {includes.split('\n').filter(Boolean).map((p) => <li key={p}><CircleCheck aria-hidden="true" />{p}</li>)}
+      </ul>
       {stacked && <AppStack className="pl-card__stack" />}
       <div className="pl-card__price">
         <span className="pl-card__amount"><SalePrice price={price} originalPrice={originalPrice} /></span>

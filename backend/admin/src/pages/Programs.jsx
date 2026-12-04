@@ -232,6 +232,9 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
   }, [course]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }))
+  // "What's included" is stored as one point per line in description.
+  const points = form ? form.description.split('\n') : []
+  const setPoints = (list) => setForm((f) => ({ ...f, description: list.join('\n') }))
   const isWebinar = course?.key === 'webinar'
   const isLadder = course?.kind === 'ladder'
   const onPricing = form && (isLadder || form.category)
@@ -265,7 +268,7 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
       const body = {
         name: form.name, price: +form.price, listPrice: form.listPrice === '' ? null : +form.listPrice,
         paymentUrl: form.paymentUrl, formFirst: form.formFirst, razorpayId: form.razorpayId, isVisible: form.isVisible,
-        description: form.description, duration: form.duration,
+        description: points.map((p) => p.trim()).filter(Boolean).join('\n'), duration: form.duration,
         card: {
           category: form.category || null, cardTitle: form.cardTitle, cta: form.cta, icon: form.icon || null, iconAfter: form.iconAfter || null,
           isFeatured: form.isFeatured, position: form.position === '' ? null : +form.position,
@@ -343,7 +346,21 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
                   </Field>
                   {!isLadder && <Field label="Title on the card" hint="Leave empty to use the name."><input value={form.cardTitle} onChange={set('cardTitle')} maxLength={120} /></Field>}
                   <Field label="Button label"><input value={form.cta} onChange={set('cta')} maxLength={40} placeholder="Enrol" /></Field>
-                  <Field label="What's included" wide><textarea rows={2} value={form.description} onChange={set('description')} maxLength={300} /></Field>
+                  <div className="field field--wide">
+                    <span className="field__label">What's included</span>
+                    <div className="points-list">
+                      {points.map((p, i) => (
+                        <div key={i} className="points-list__row">
+                          <input value={p} onChange={(e) => setPoints(points.with(i, e.target.value))} maxLength={120}
+                            placeholder="e.g. Building Copilot agents" aria-label={`Point ${i + 1}`} />
+                          <button type="button" className="icon-btn" onClick={() => setPoints(points.filter((_, j) => j !== i))}
+                            aria-label={`Remove point ${i + 1}`} title="Remove"><Trash2 size={15} /></button>
+                        </div>
+                      ))}
+                    </div>
+                    <button type="button" className="btn btn--sm" onClick={() => setPoints([...points, ''])}><Plus size={14} aria-hidden="true" /> Add point</button>
+                    <span className="field__hint">Each point shows as its own ticked line on the card.</span>
+                  </div>
                   <Field label="Access line" hint="Under the price, e.g. 30 days access."><input value={form.duration} onChange={set('duration')} maxLength={60} /></Field>
                   <div className="field field--wide">
                     <span className="field__label">Icon</span>
