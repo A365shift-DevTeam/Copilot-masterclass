@@ -481,9 +481,14 @@ html.dark .offer-card__left { color: var(--green); }
 .programs__tab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 24px; background: var(--surface-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .programs__tab strong { color: var(--heading); font-weight: 600; }
 .programs__none { padding: 14px 24px; color: var(--muted); font-size: 13.5px; }
-.card-set { grid-template-columns: 1fr 1fr; }
-.card-set .field--wide, .card-set .toggle { grid-column: 1 / -1; }
-.card-set .field:last-child { grid-column: auto; }
+/* Program drawer: fields in titled groups (Basics, Payment, Pricing card, Preview video, Card icons). */
+.course-form { display: grid; gap: 16px; }
+.form-section { padding: 18px 20px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.form-section__head { display: flex; gap: 12px; align-items: flex-start; margin: -2px 0 16px; padding-bottom: 14px; border-bottom: 1px dashed var(--line); }
+.form-section__head h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--heading); }
+.form-section__head p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.form-section__icon { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--surface-2); color: var(--link); border: 1px solid var(--line); }
+.form-section .toggle { align-self: center; }
 .icon-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
 .points-list { display: grid; gap: 6px; margin: 4px 0 8px; }
 .points-list__row { display: flex; gap: 6px; align-items: center; }

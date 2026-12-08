@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Ban, Bot, CalendarCheck, CirclePlay, Download, ExternalLink, FileText, Gem, Image, Layers, MonitorPlay, Pencil, Plus, Trash2, Upload } from 'lucide-react'
+import { Ban, Bot, CalendarCheck, CirclePlay, CreditCard, Download, ExternalLink, FileText, Gem, Image, Layers, LayoutTemplate, MonitorPlay, Palette, Pencil, Plus, Tag, Trash2, Upload, Video } from 'lucide-react'
 import { api, fmtDateTime, money } from '../api.js'
 import { confirmAction, Drawer, ErrorNote, Field, toast } from '../ui.jsx'
 import FormBuilder from './FormBuilder.jsx'
@@ -211,6 +211,19 @@ function TabForm({ tab, onClose, onSaved }) {
   )
 }
 
+// One titled group of fields in the program drawer.
+function FormSection({ icon: Icon, title, hint, children }) {
+  return (
+    <section className="form-section">
+      <header className="form-section__head">
+        <span className="form-section__icon" aria-hidden="true"><Icon size={16} /></span>
+        <div><h3>{title}</h3>{hint && <p>{hint}</p>}</div>
+      </header>
+      <div className="form-grid">{children}</div>
+    </section>
+  )
+}
+
 function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
   const [form, setForm] = useState(null)
   const [error, setError] = useState('')
@@ -239,6 +252,7 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
   const isWebinar = course?.key === 'webinar'
   const isLadder = course?.kind === 'ladder'
   const onPricing = form && (isLadder || form.category)
+  const hasCard = isLadder || course?.kind === 'course' // coaching programs have no Pricing card
   const apps = form?.icon?.startsWith('app:') ? form.icon.slice(4).split(',').filter(Boolean) : []
   const toggleApp = (a) => {
     const next = apps.includes(a) ? apps.filter((x) => x !== a) : [...apps, a].slice(-2) // up to two logos side by side
@@ -300,36 +314,49 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
       )}
     >
       {course && form && (
-        <form id="course-form" className="form-grid" onSubmit={save}>
-          <Field label={isLadder ? 'Name' : 'Name on the site'} wide><input value={form.name} onChange={set('name')} required maxLength={120} /></Field>
-          <Field label="Price (₹)"><input type="number" min="0" step="1" value={form.price} onChange={set('price')} required /></Field>
-          {course.kind === 'coaching' && (
-            <Field label="Package price (₹)" hint="Shown struck through, with the saving worked out.">
-              <input type="number" min="0" step="1" value={form.listPrice} onChange={set('listPrice')} />
-            </Field>
-          )}
-          <Field label="Payment link (optional)" wide
-            hint={form.paymentUrl.trim()
-              ? (form.formFirst
-                ? 'The card\u2019s button opens its registration form (Form button), then this link.'
-                : 'The card\u2019s button opens this link. Clear it to take registration and payment on the website instead.')
-              : 'Empty: the button opens this card\u2019s registration form (Form button), then Razorpay.'}>
-            <input type="url" value={form.paymentUrl} onChange={set('paymentUrl')} pattern="https://.*" placeholder="https://… or leave empty" />
-          </Field>
-          {form.paymentUrl.trim() && (
+        <form id="course-form" className="course-form" onSubmit={save}>
+          <FormSection icon={Tag} title="Basics" hint="What the program is called, what it costs, and whether the site shows it.">
+            <Field label={isLadder ? 'Name' : 'Name on the site'} wide><input value={form.name} onChange={set('name')} required maxLength={120} /></Field>
+            <Field label="Price (₹)"><input type="number" min="0" step="1" value={form.price} onChange={set('price')} required /></Field>
+            {course.kind === 'coaching' && (
+              <Field label="Package price (₹)" hint="Shown struck through, with the saving worked out.">
+                <input type="number" min="0" step="1" value={form.listPrice} onChange={set('listPrice')} />
+              </Field>
+            )}
             <label className="toggle field--wide">
-              <input type="checkbox" checked={form.formFirst} onChange={set('formFirst')} />
-              <span>Show form, then go to payment link<small>Visitors fill in the form on the website, then go to the payment link. Their details show in Registrations.</small></span>
+              <input type="checkbox" checked={form.isVisible} onChange={set('isVisible')} disabled={isWebinar} />
+              <span>
+                Show on the site
+                {isWebinar && <small>The main webinar is always shown; the hero sells it.</small>}
+              </span>
             </label>
-          )}
-          {!form.paymentUrl.trim() && !keysSet && (
-            <p className="notice field--wide">With no payment link, this card takes payment through Razorpay, but no Razorpay keys are saved yet. Add them in Settings, or the button won’t work.</p>
-          )}
+          </FormSection>
 
+          <FormSection icon={CreditCard} title="Payment" hint="Where the card's button sends people to pay.">
+            <Field label="Payment link (optional)" wide
+              hint={form.paymentUrl.trim()
+                ? (form.formFirst
+                  ? 'The card\u2019s button opens its registration form (Form button), then this link.'
+                  : 'The card\u2019s button opens this link. Clear it to take registration and payment on the website instead.')
+                : 'Empty: the button opens this card\u2019s registration form (Form button), then Razorpay.'}>
+              <input type="url" value={form.paymentUrl} onChange={set('paymentUrl')} pattern="https://.*" placeholder="https://… or leave empty" />
+            </Field>
+            {form.paymentUrl.trim() && (
+              <label className="toggle field--wide">
+                <input type="checkbox" checked={form.formFirst} onChange={set('formFirst')} />
+                <span>Show form, then go to payment link<small>Visitors fill in the form on the website, then go to the payment link. Their details show in Registrations.</small></span>
+              </label>
+            )}
+            {!form.paymentUrl.trim() && !keysSet && (
+              <p className="notice field--wide">With no payment link, this card takes payment through Razorpay, but no Razorpay keys are saved yet. Add them in Settings, or the button won’t work.</p>
+            )}
+            <Field label="Razorpay page or link ID" hint="Optional, e.g. pl_N7xyz. Razorpay webhook payments carrying this ID are filed under this program; without it they match by price." wide>
+              <input value={form.razorpayId} onChange={set('razorpayId')} placeholder="pl_…" />
+            </Field>
+          </FormSection>
 
-          {(isLadder || course.kind === 'course') && (
-            <fieldset className="field--wide date-set card-set">
-              <legend>Pricing section card</legend>
+          {hasCard && (
+            <FormSection icon={LayoutTemplate} title="Pricing card" hint="Which tab the card sits in, and the words on it.">
               <Field label="Tab">
                 <select value={form.category} onChange={set('category')} required={isLadder}>
                   {!isLadder && <option value="">Not in the Pricing section</option>}
@@ -363,84 +390,83 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
                     <span className="field__hint">Each point shows as its own ticked line on the card.</span>
                   </div>
                   <Field label="Access line" hint="Under the price, e.g. 30 days access."><input value={form.duration} onChange={set('duration')} maxLength={60} /></Field>
-                  <Field label="Preview video" hint="YouTube, Vimeo or a direct .mp4 link. Shows a Preview button on the card; leave empty for none.">
-                    <input type="url" value={form.previewUrl} onChange={set('previewUrl')} maxLength={500} placeholder="https://youtu.be/…" />
-                  </Field>
-                  <div className="field field--wide">
-                    <span className="field__label">Icon</span>
-                    <div className="icon-pick">
-                      {ICONS.map(([id, Icon, label]) => (
-                        <button key={id} type="button" aria-pressed={form.icon === id} onClick={() => setForm((f) => ({ ...f, icon: id }))} title={label}>
-                          <Icon size={20} aria-hidden="true" /><span className="sr-only">{label}</span>
-                        </button>
-                      ))}
-                    </div>
-                    <span className="field__hint">Or Microsoft app logos (pick up to two):</span>
-                    <div className="icon-pick">
-                      {APPS.map((a) => (
-                        <button key={a} type="button" aria-pressed={apps.includes(a)} onClick={() => toggleApp(a)} title={a}>
-                          <img src={appLogo(a)} alt={a} width="22" height="22" />
-                        </button>
-                      ))}
-                    </div>
-                    <span className="field__hint">Or upload your own (PNG, JPG, WebP or SVG, up to 100 KB; a transparent background looks best):</span>
-                    <div className="icon-pick">
-                      {uploaded && (
-                        <button type="button" aria-pressed="true" title="Uploaded icon">
-                          <img src={uploaded} alt="Uploaded icon" width="22" height="22" />
-                        </button>
-                      )}
-                      <label className="btn btn--sm">
-                        <Upload size={14} aria-hidden="true" /> {uploaded ? 'Replace' : 'Upload icon'}
-                        <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={uploadTo('icon')} hidden />
-                      </label>
-                    </div>
-                  </div>
-                  <div className="field field--wide">
-                    <span className="field__label">After the +</span>
-                    <div className="icon-pick">
-                      <button type="button" aria-pressed={!form.iconAfter} onClick={() => setAfter('')} title="Copilot (default)">
-                        <img src={COPILOT_LOGO} alt="Copilot" width="22" height="22" />
-                      </button>
-                      <button type="button" aria-pressed={form.iconAfter === 'none'} onClick={() => setAfter('none')} title="Nothing after the icon">
-                        <Ban size={18} aria-hidden="true" /><span className="sr-only">Nothing</span>
-                      </button>
-                      {APPS.map((a) => (
-                        <button key={a} type="button" aria-pressed={form.iconAfter === `app:${a}`} onClick={() => setAfter(`app:${a}`)} title={a}>
-                          <img src={appLogo(a)} alt={a} width="22" height="22" />
-                        </button>
-                      ))}
-                      {uploadedAfter && (
-                        <button type="button" aria-pressed="true" title="Uploaded icon">
-                          <img src={uploadedAfter} alt="Uploaded icon" width="22" height="22" />
-                        </button>
-                      )}
-                      <label className="btn btn--sm">
-                        <Upload size={14} aria-hidden="true" /> {uploadedAfter ? 'Replace' : 'Upload'}
-                        <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={uploadTo('iconAfter')} hidden />
-                      </label>
-                    </div>
-                    <span className="field__hint">Shown after a “+” next to the icon. With Stacked app logos it is the only icon at the top.</span>
-                  </div>
-                  <label className="toggle field--wide">
+                  <label className="toggle">
                     <input type="checkbox" checked={form.isFeatured} onChange={set('isFeatured')} />
                     <span>Most popular<small>Highlights this card with a tag.</small></span>
                   </label>
                 </>
               )}
-            </fieldset>
+            </FormSection>
           )}
 
-          <Field label="Razorpay page or link ID" hint="Optional, e.g. pl_N7xyz. Razorpay webhook payments carrying this ID are filed under this program; without it they match by price." wide>
-            <input value={form.razorpayId} onChange={set('razorpayId')} placeholder="pl_…" />
-          </Field>
-          <label className="toggle field--wide">
-            <input type="checkbox" checked={form.isVisible} onChange={set('isVisible')} disabled={isWebinar} />
-            <span>
-              Show on the site
-              {isWebinar && <small>The main webinar is always shown; the hero sells it.</small>}
-            </span>
-          </label>
+          {hasCard && onPricing && (
+            <FormSection icon={Video} title="Preview video" hint="Adds a Preview button to the card and lists it under “Watch before you enrol”.">
+              <Field label="Video link" hint="YouTube, Vimeo or a direct .mp4 link. Leave empty for no preview." wide>
+                <input type="url" value={form.previewUrl} onChange={set('previewUrl')} maxLength={500} placeholder="https://youtu.be/…" />
+              </Field>
+            </FormSection>
+          )}
+
+          {hasCard && onPricing && (
+            <FormSection icon={Palette} title="Card icons" hint="The logos at the top left of the card: an icon, a “+”, then a second logo.">
+              <div className="field field--wide">
+                <span className="field__label">Icon</span>
+                <div className="icon-pick">
+                  {ICONS.map(([id, Icon, label]) => (
+                    <button key={id} type="button" aria-pressed={form.icon === id} onClick={() => setForm((f) => ({ ...f, icon: id }))} title={label}>
+                      <Icon size={20} aria-hidden="true" /><span className="sr-only">{label}</span>
+                    </button>
+                  ))}
+                </div>
+                <span className="field__hint">Or Microsoft app logos (pick up to two):</span>
+                <div className="icon-pick">
+                  {APPS.map((a) => (
+                    <button key={a} type="button" aria-pressed={apps.includes(a)} onClick={() => toggleApp(a)} title={a}>
+                      <img src={appLogo(a)} alt={a} width="22" height="22" />
+                    </button>
+                  ))}
+                </div>
+                <span className="field__hint">Or upload your own (PNG, JPG, WebP or SVG, up to 100 KB; a transparent background looks best):</span>
+                <div className="icon-pick">
+                  {uploaded && (
+                    <button type="button" aria-pressed="true" title="Uploaded icon">
+                      <img src={uploaded} alt="Uploaded icon" width="22" height="22" />
+                    </button>
+                  )}
+                  <label className="btn btn--sm">
+                    <Upload size={14} aria-hidden="true" /> {uploaded ? 'Replace' : 'Upload icon'}
+                    <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={uploadTo('icon')} hidden />
+                  </label>
+                </div>
+              </div>
+              <div className="field field--wide">
+                <span className="field__label">After the +</span>
+                <div className="icon-pick">
+                  <button type="button" aria-pressed={!form.iconAfter} onClick={() => setAfter('')} title="Copilot (default)">
+                    <img src={COPILOT_LOGO} alt="Copilot" width="22" height="22" />
+                  </button>
+                  <button type="button" aria-pressed={form.iconAfter === 'none'} onClick={() => setAfter('none')} title="Nothing after the icon">
+                    <Ban size={18} aria-hidden="true" /><span className="sr-only">Nothing</span>
+                  </button>
+                  {APPS.map((a) => (
+                    <button key={a} type="button" aria-pressed={form.iconAfter === `app:${a}`} onClick={() => setAfter(`app:${a}`)} title={a}>
+                      <img src={appLogo(a)} alt={a} width="22" height="22" />
+                    </button>
+                  ))}
+                  {uploadedAfter && (
+                    <button type="button" aria-pressed="true" title="Uploaded icon">
+                      <img src={uploadedAfter} alt="Uploaded icon" width="22" height="22" />
+                    </button>
+                  )}
+                  <label className="btn btn--sm">
+                    <Upload size={14} aria-hidden="true" /> {uploadedAfter ? 'Replace' : 'Upload'}
+                    <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={uploadTo('iconAfter')} hidden />
+                  </label>
+                </div>
+                <span className="field__hint">Shown after a “+” next to the icon. With Stacked app logos it is the only icon at the top.</span>
+              </div>
+            </FormSection>
+          )}
           <ErrorNote>{error}</ErrorNote>
         </form>
       )}

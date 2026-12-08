@@ -11,7 +11,7 @@ const ICONS = {
   'monitor-play': MonitorPlay, 'circle-play': CirclePlay, image: Image,
   'calendar-check': CalendarCheck, bot: Bot, layers: Layers, gem: Gem,
 }
-const TAB_ICONS = { once: Ticket, single: AppWindow, bundle: Layers, master: Crown }
+export const TAB_ICONS = { once: Ticket, single: AppWindow, bundle: Layers, master: Crown }
 function TabIcon({ id }) {
   const Icon = TAB_ICONS[id]
   return <Icon className="pl-tab__icon" aria-hidden="true" />
@@ -19,7 +19,7 @@ function TabIcon({ id }) {
 
 // Opens the connections to the video's hosts once, on hover/focus, so the player starts faster on click.
 const warmed = new Set()
-function warmUp(link) {
+export function warmUp(link) {
   for (const href of videoOrigins(link)) {
     if (warmed.has(href)) continue
     warmed.add(href)
@@ -28,7 +28,7 @@ function warmUp(link) {
 }
 
 // Inside Dialog.Content, so it mounts fresh (spinner back on) each time the popup opens.
-function PreviewPlayer({ name, link }) {
+export function PreviewPlayer({ name, link }) {
   const [ready, setReady] = useState(false)
   const embed = embedUrl(link)
   const poster = posterUrl(link)

@@ -5,6 +5,7 @@ import CopilotStudio from './components/CopilotStudio.jsx'
 import Benefits from './components/Benefits.jsx'
 import Speaker from './components/Speaker.jsx'
 import PriceLadder from './components/PriceLadder.jsx'
+import TabPreviews from './components/TabPreviews.jsx'
 import Footer from './components/Footer.jsx'
 import StickyRevealFooter from './components/ui/StickyRevealFooter.jsx'
 import SeatScrollExperience from './components/SeatScrollExperience.jsx'
@@ -34,6 +35,7 @@ const Page = memo(function Page({ version }) {
       <div className="page-stack">
         <Hero />
         <PriceLadder />
+        <TabPreviews />
         <Overview />
         <CopilotStudio />
         <SeatScrollExperience />

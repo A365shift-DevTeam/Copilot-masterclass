@@ -157,7 +157,7 @@ export const FOOTER = {
   company: 'Ambot365 RPA & IT Solutions OPC Pvt Ltd',
   tagline: 'AI • Automation • Microsoft 365 Solutions',
   regions: 'UAE | India',
-  email: 'Connect@ambot365.in',
+  email: 'connect@ambot365.in',
   phone: '+91 88707 77365',
   location: 'Coimbatore | Tamil Nadu',
   // Real, working anchors on this page, plus the checkout link.
