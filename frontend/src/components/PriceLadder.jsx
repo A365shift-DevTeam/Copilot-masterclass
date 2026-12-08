@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react'
-import { AppWindow, Bot, CalendarCheck, CircleCheck, CirclePlay, Clock, Crown, Gem, Image, Layers, Lock, MonitorPlay, Ticket } from 'lucide-react'
+import * as Dialog from '@radix-ui/react-dialog'
+import { AppWindow, Bot, CalendarCheck, CircleCheck, CirclePlay, Clock, Crown, Gem, Image, Layers, Lock, MonitorPlay, Play, Ticket, X } from 'lucide-react'
 import { PRICE_LADDER } from '../data/content.js'
 import { OfferCountdown, SalePrice } from './ui/SaleBanner.jsx'
 import AppStack from './ui/AppStack.jsx'
 import { startCheckout } from './CheckoutDialog.jsx'
+import { embedUrl, posterUrl, videoOrigins } from '../utils/videoEmbed.js'
 
 const ICONS = {
   'monitor-play': MonitorPlay, 'circle-play': CirclePlay, image: Image,
@@ -15,7 +17,50 @@ function TabIcon({ id }) {
   return <Icon className="pl-tab__icon" aria-hidden="true" />
 }
 
-function Offer({ ckey, name, includes, price, originalPrice, offer, url, duration, icon, logos, after, cta, featured }) {
+// Opens the connections to the video's hosts once, on hover/focus, so the player starts faster on click.
+const warmed = new Set()
+function warmUp(link) {
+  for (const href of videoOrigins(link)) {
+    if (warmed.has(href)) continue
+    warmed.add(href)
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'preconnect', href }))
+  }
+}
+
+// Inside Dialog.Content, so it mounts fresh (spinner back on) each time the popup opens.
+function PreviewPlayer({ name, link }) {
+  const [ready, setReady] = useState(false)
+  const embed = embedUrl(link)
+  const poster = posterUrl(link)
+  return (
+    <div className={`pl-preview__video${ready ? ' is-ready' : ''}`} style={poster ? { backgroundImage: `url(${poster})` } : undefined}>
+      {!ready && <span className="pl-preview__spinner" role="status" aria-label="Loading video" />}
+      {embed
+        ? <iframe src={embed} title={`${name} preview video`} onLoad={() => setReady(true)} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+        : <video src={link} controls autoPlay playsInline preload="auto" onCanPlay={() => setReady(true)} onError={() => setReady(true)} />}
+    </div>
+  )
+}
+
+function PreviewDialog({ name, link, open, onOpenChange }) {
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="legal-dialog__overlay" />
+        <Dialog.Content className="legal-dialog pl-preview" aria-describedby={undefined}>
+          <header className="legal-dialog__header">
+            <Dialog.Title className="legal-dialog__title">{name}: preview</Dialog.Title>
+            <Dialog.Close className="legal-dialog__close" aria-label="Close"><X size={16} aria-hidden /></Dialog.Close>
+          </header>
+          <PreviewPlayer name={name} link={link} />
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}
+
+function Offer({ ckey, name, includes, price, originalPrice, offer, url, duration, icon, logos, after, cta, featured, preview }) {
+  const [playing, setPlaying] = useState(false)
   const Icon = ICONS[icon]
   // "stack" (chosen in the admin): the hero's stacked app logos, under the card text instead of on top.
   const stacked = icon === 'stack'
@@ -35,8 +80,17 @@ function Offer({ ckey, name, includes, price, originalPrice, offer, url, duratio
             </>
           )}
         </span>
-        {(offer || featured) && <span className="pl-card__tag">{offer ? offer.badge : 'Most popular'}</span>}
+        <span className="pl-card__corner">
+          {(offer || featured) && <span className="pl-card__tag">{offer ? offer.badge : 'Most popular'}</span>}
+          {preview && (
+            <button type="button" className="pl-card__preview" onClick={() => setPlaying(true)}
+              onPointerEnter={() => warmUp(preview)} onFocus={() => warmUp(preview)} onTouchStart={() => warmUp(preview)} aria-label={`Preview: ${name}`}>
+              <span className="pl-card__preview-dot" aria-hidden="true"><Play /></span>Preview
+            </button>
+          )}
+        </span>
       </div>
+      {preview && <PreviewDialog name={name} link={preview} open={playing} onOpenChange={setPlaying} />}
       <h4 className="pl-card__name">{name}</h4>
       {/* One ticked point per line of the admin's "What's included". */}
       <ul className="pl-card__includes">

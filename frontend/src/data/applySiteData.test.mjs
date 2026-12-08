@@ -48,3 +48,21 @@ test('an uploaded card icon is a link on the API host', () => {
   assert.deepEqual(card.logos, ['https://api.example/api/public/card-icon/up/icon?v=AB'])
   assert.equal(card.after, 'https://api.example/api/public/card-icon/up/after?v=CD')
 })
+
+test('a card preview link becomes a player URL, or plays as a file', async () => {
+  const { embedUrl } = await import('../utils/videoEmbed.js')
+  const yt = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0'
+  for (const l of ['https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://youtu.be/dQw4w9WgXcQ?t=3', 'https://youtube.com/shorts/dQw4w9WgXcQ', 'https://www.youtube.com/watch?list=x&v=dQw4w9WgXcQ'])
+    assert.equal(embedUrl(l), yt, l)
+  assert.equal(embedUrl('https://vimeo.com/76979871'), 'https://player.vimeo.com/video/76979871?autoplay=1')
+  assert.equal(embedUrl('https://cdn.example.com/intro.mp4'), null)
+})
+
+test('a preview link gives a loading still and the hosts to warm up', async () => {
+  const { posterUrl, videoOrigins } = await import('../utils/videoEmbed.js')
+  assert.equal(posterUrl('https://youtu.be/dQw4w9WgXcQ'), 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg')
+  assert.equal(posterUrl('https://vimeo.com/76979871'), null)
+  assert.ok(videoOrigins('https://youtu.be/dQw4w9WgXcQ').includes('https://www.youtube-nocookie.com'))
+  assert.deepEqual(videoOrigins('https://cdn.example.com/a/intro.mp4'), ['https://cdn.example.com'])
+  assert.deepEqual(videoOrigins('not a url'), [])
+})

@@ -29,6 +29,7 @@ public class Course
     // Shown after a "+" next to Icon: null = the Copilot logo, "none" = nothing, or any Icon value except "stack".
     public string? IconAfter { get; set; }
     public bool IsFeatured { get; set; } // the "Most popular" tag
+    public string? PreviewUrl { get; set; } // video for the card's Preview button (YouTube, Vimeo or a video file); empty = no button
     // Registration form, one row per field (see FormField). Used when the program has no payment link, or FormFirst is on.
     public List<FormField> FormFields { get; set; } = [];
     public bool IsVisible { get; set; } = true;

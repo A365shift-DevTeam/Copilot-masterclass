@@ -148,6 +148,7 @@ public class CourseService(IAppDbContext db, ISettingsStore settings, ICurrentUs
         c.Icon = Text.Clean(card.Icon);
         c.IconAfter = Text.Clean(card.IconAfter);
         c.IsFeatured = card.IsFeatured;
+        c.PreviewUrl = Text.Clean(card.PreviewUrl);
     }
 
     // Places the card in its tab and renumbers that tab 1..n from its lowest number, so positions stay whole.
@@ -169,6 +170,8 @@ public class CourseService(IAppDbContext db, ISettingsStore settings, ICurrentUs
         if (d.Card is { Category: not null } card && !Cards.Categories.Contains(card.Category)) return "Choose which Pricing tab the card goes in.";
         if (d.Card is { Icon: not null } ci && !Cards.IconValid(ci.Icon)) return "Choose one of the listed icons, or upload a PNG, JPG, WebP or SVG of up to 100 KB.";
         if (d.Card is { IconAfter: not null } ca && !Cards.IconAfterValid(ca.IconAfter)) return "Choose the icon after the + from the list, or upload a PNG, JPG, WebP or SVG of up to 100 KB.";
+        if (!string.IsNullOrWhiteSpace(d.Card?.PreviewUrl) && (d.Card.PreviewUrl.Length > 500 || !Https(d.Card.PreviewUrl)))
+            return "The preview video must be a full https:// link of up to 500 characters, or left empty.";
         if (d.Card is { Cta.Length: > 40 } or { CardTitle.Length: > 120 }) return "Keep the button label to 40 characters and the card title to 120.";
         if (d.Description is { Length: > 1000 } || d.Duration is { Length: > 60 }) return "Keep the card points to 1000 characters and the access line to 60.";
         if (d.ListPrice is not null && d.ListPrice < d.Price) return "The package price must be at least the selling price.";
@@ -191,6 +194,6 @@ public record CourseDto(string? Name, decimal Price, decimal? ListPrice, string?
 public record SessionDto(DateTimeOffset StartsAt, DateTimeOffset? EndsAt, string? Language);
 // How a program appears as a Pricing section card. Null Category takes it off the Pricing section.
 // Position: where in its tab, as a sort value (e.g. another card's SortOrder + 0.5 for "after it"); null keeps it.
-public record CardDto(string? Category, string? CardTitle, string? Cta, string? Icon, bool IsFeatured, double? Position, string? IconAfter = null);
+public record CardDto(string? Category, string? CardTitle, string? Cta, string? Icon, bool IsFeatured, double? Position, string? IconAfter = null, string? PreviewUrl = null);
 public record FormDto(List<FieldDto>? Fields);
 public record PricingTabDto(string? Name, string? Blurb);

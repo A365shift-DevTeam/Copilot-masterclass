@@ -219,6 +219,9 @@ namespace Infrastructure.Migrations
                     b.Property<string>("PaymentUrl")
                         .HasColumnType("text");
 
+                    b.Property<string>("PreviewUrl")
+                        .HasColumnType("text");
+
                     b.Property<decimal>("Price")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");

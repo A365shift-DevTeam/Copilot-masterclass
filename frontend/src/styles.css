@@ -8065,6 +8065,55 @@ html[data-theme="dark"] .pl-card__countdown { color: #f8c76a; }
    icon on narrow cards) and the old price steps back so the sale price leads. */
 .pl-card__top { flex-wrap: wrap; gap: 8px; }
 .pl-card__tag { white-space: nowrap; }
+
+/* Preview button (top right, next to any tag) and its video popup. */
+.pl-card__corner { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+/* Gradient pill with a light sweep; the play dot sends out a pulsing ring so the eye finds it. */
+.pl-card__preview {
+  position: relative; display: inline-flex; align-items: center; gap: 7px;
+  padding: 4px 13px 4px 4px; border: 0; border-radius: 999px;
+  background: linear-gradient(90deg, var(--pl-a, #4A979F), var(--pl-b, #66A95A));
+  color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; cursor: pointer;
+  box-shadow: 0 6px 16px -8px var(--pl-a, #4A979F);
+  transition: transform 200ms var(--ease, ease), box-shadow 200ms var(--ease, ease);
+}
+.pl-card__preview::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  /* The sweep moves via background-position, so it stays inside the pill without clipping the ring. */
+  background: linear-gradient(110deg, transparent 40%, rgba(255, 255, 255, 0.45) 50%, transparent 60%) no-repeat;
+  background-size: 250% 100%; background-position: 150% 0; animation: pl-preview-shine 3.2s ease-in-out infinite;
+}
+.pl-card__preview-dot {
+  position: relative; display: grid; place-items: center; width: 22px; height: 22px;
+  border-radius: 50%; background: #fff; color: var(--pl-a, #4A979F);
+}
+.pl-card__preview-dot::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  border: 2px solid #fff; animation: pl-preview-ring 1.8s ease-out infinite;
+}
+.pl-card__preview-dot svg { width: 11px; height: 11px; margin-left: 1px; fill: currentColor; stroke: currentColor; transition: transform 200ms var(--ease, ease); }
+.pl-card__preview:hover, .pl-card__preview:focus-visible { transform: translateY(-1px); box-shadow: 0 10px 22px -8px var(--pl-a, #4A979F); }
+.pl-card__preview:hover .pl-card__preview-dot svg { transform: scale(1.2); }
+.pl-card__preview:focus-visible { outline: 2px solid var(--pl-a, #4A979F); outline-offset: 2px; }
+@keyframes pl-preview-ring { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.9); opacity: 0; } }
+@keyframes pl-preview-shine { 0%, 55% { background-position: 150% 0; } 85%, 100% { background-position: -50% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .pl-card__preview::after, .pl-card__preview-dot::before { animation: none; }
+}
+/* As wide as fits, but short enough that the 16:9 video plus the header stays on screen. */
+.legal-dialog.pl-preview { width: min(960px, 100vw - 32px, (100vh - 120px) * 16 / 9); max-height: none; overflow: hidden; }
+.pl-preview__video { position: relative; aspect-ratio: 16 / 9; background: #000 center / cover no-repeat; }
+.pl-preview__video iframe, .pl-preview__video video { display: block; width: 100%; height: 100%; border: 0; }
+/* While loading: the thumbnail (YouTube) shows through the still-blank player, under a spinner. */
+.pl-preview__video:not(.is-ready) iframe, .pl-preview__video:not(.is-ready) video { opacity: 0; }
+.pl-preview__video iframe, .pl-preview__video video { transition: opacity 250ms ease; }
+.pl-preview__spinner {
+  position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; z-index: 1;
+  border: 3px solid rgba(255, 255, 255, 0.3); border-top-color: #fff; border-radius: 50%;
+  animation: pl-preview-spin 0.8s linear infinite;
+}
+@keyframes pl-preview-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .pl-preview__spinner { animation-duration: 2s; } }
 .pl-card__amount .sale-was { display: inline-block; margin-right: 6px; font-size: 0.6em; font-weight: 500; letter-spacing: 0; color: var(--pl-muted, #6a7282); opacity: 1; vertical-align: 0.25em; }
 
 /* ── Registration form + payment (components/CheckoutDialog.jsx) ───────── */

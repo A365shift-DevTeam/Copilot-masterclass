@@ -227,6 +227,7 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
       description: course.description ?? '', duration: course.duration ?? (isNew ? '30 days access' : ''),
       category: course.category ?? (isNew ? 'single' : ''), cardTitle: course.cardTitle ?? '', cta: course.cta ?? (isNew ? 'Enrol' : ''),
       icon: course.icon ?? (isNew ? 'bot' : ''), iconAfter: course.iconAfter ?? '', isFeatured: course.isFeatured ?? false, position: '',
+      previewUrl: course.previewUrl ?? '',
     })
     setError('')
   }, [course]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -271,7 +272,7 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
         description: points.map((p) => p.trim()).filter(Boolean).join('\n'), duration: form.duration,
         card: {
           category: form.category || null, cardTitle: form.cardTitle, cta: form.cta, icon: form.icon || null, iconAfter: form.iconAfter || null,
-          isFeatured: form.isFeatured, position: form.position === '' ? null : +form.position,
+          isFeatured: form.isFeatured, position: form.position === '' ? null : +form.position, previewUrl: form.previewUrl,
         },
       }
       await api(isNew ? '/courses' : `/courses/${course.id}`, { method: isNew ? 'POST' : 'PUT', body })
@@ -362,6 +363,9 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
                     <span className="field__hint">Each point shows as its own ticked line on the card.</span>
                   </div>
                   <Field label="Access line" hint="Under the price, e.g. 30 days access."><input value={form.duration} onChange={set('duration')} maxLength={60} /></Field>
+                  <Field label="Preview video" hint="YouTube, Vimeo or a direct .mp4 link. Shows a Preview button on the card; leave empty for none.">
+                    <input type="url" value={form.previewUrl} onChange={set('previewUrl')} maxLength={500} placeholder="https://youtu.be/…" />
+                  </Field>
                   <div className="field field--wide">
                     <span className="field__label">Icon</span>
                     <div className="icon-pick">
