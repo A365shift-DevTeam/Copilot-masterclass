@@ -7765,8 +7765,12 @@ html[data-theme="dark"] .pcard--workshop { --pc-price: #F5A35C; }
   --pl-card: #FFFFFF;
   --pl-track: #EEF2F6;
   --pl-tile: #F3F6FA;
+  /* Soft brand tint, so the section reads apart from the dark hero and the white cards stand out. */
+  /* border-image paints the gradient edge to edge although .section caps the box at 1240px. */
+  border-image: linear-gradient(180deg, #EAF5F4 0%, #F2F9EF 100%) fill 0 // 0 100vw;
 }
 html[data-theme="dark"] .pl {
+  border-image: linear-gradient(180deg, #0C1B22 0%, #0E1D1A 100%) fill 0 // 0 100vw;
   --pl-ink: #FFFFFF;
   --pl-body: rgba(255, 255, 255, 0.74);
   --pl-muted: rgba(255, 255, 255, 0.56);
@@ -8520,3 +8524,4 @@ html[data-theme="dark"] .hero-quote blockquote { color: #D1D5DB; }
 html[data-theme="dark"] .hero-quote figcaption { color: #9CA3AF; }
 html[data-theme="dark"] .hero-quote figcaption strong { color: #F3F4F6; }
 html[data-theme="dark"] .hero-quote__photo { border-color: #1E2939; }
+
