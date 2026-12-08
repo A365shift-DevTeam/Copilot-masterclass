@@ -336,7 +336,9 @@ export function applySiteData({ courses = [], whatsappUrl, pricingTabs = [], tes
   for (const g of PRICE_LADDER) {
     g.items = courses.filter((c) => c.category === g.id).map((c) => ({
       key: c.key, name: c.cardTitle || c.name, includes: c.description ?? '', duration: c.duration ?? '',
-      price: Number(c.price), originalPrice: c.originalPrice != null ? Number(c.originalPrice) : null, offer: c.offer ?? null,
+      price: Number(c.price), offer: c.offer ?? null,
+      // Struck through: the normal price during an offer, else the admin's strike price when switched on.
+      originalPrice: c.originalPrice != null ? Number(c.originalPrice) : c.showListPrice && c.listPrice != null ? Number(c.listPrice) : null,
       url: c.paymentUrl, hidden: !c.isVisible, cta: c.cta || 'Enrol', featured: !!c.isFeatured, preview: c.previewUrl || null,
       // The logo after the "+" (set in the admin): Copilot unless another app, an upload or none was chosen.
       after: c.iconAfter === 'none' ? null

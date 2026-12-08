@@ -435,10 +435,9 @@ html[data-theme="light"] .nav-over-pass .nav.solid .theme-toggle {
 
 .nav.solid {
   --nav-fg: var(--ref-navlink);
-  background: rgba(255, 255, 255, 0.92);
+  /* Near-opaque plate, no backdrop blur: the blur barely showed through 92% white and re-ran every scroll frame. */
+  background: rgba(255, 255, 255, 0.95);
   border-bottom-color: #EDF4EB;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 2px 8px rgba(26, 62, 76, 0.08);
   padding: 12px clamp(20px, 4vw, 56px);
 }
@@ -1459,6 +1458,8 @@ html[data-theme="light"] .nav-over-pass .nav.solid .theme-toggle {
   height: 100%;
   min-height: inherit;
   transform-origin: center center;
+  /* Hero.jsx rewrites transform/opacity on every scroll; its own layer keeps that off the paint path. */
+  will-change: transform, opacity;
 }
 
 /* ============================================================
@@ -5710,6 +5711,9 @@ html[data-theme="dark"] .cf__meta-row dd {
 /* Opaque and above the footer, so the footer only appears once the page
    has scrolled past it. Both properties are required: drop the
    background and the footer shows through every section. */
+/* App.jsx flags sections well off screen; their looping CSS animations stop costing frames. */
+[data-offscreen] *, [data-offscreen] *::before, [data-offscreen] *::after { animation-play-state: paused !important; }
+
 .page-stack {
   position: relative;
   z-index: 1;
@@ -8318,7 +8322,8 @@ html[data-theme="dark"] .hero-more__go { --hm-go-bg: #12302c; --hm-go-ink: #8fd3
   -webkit-mask-composite: xor; mask-composite: exclude;
 }
 /* the glow that follows it, behind the card */
-.hero-more::after { z-index: -1; filter: blur(14px); opacity: 0.55; }
+/* Static: a spinning gradient under blur(14px) re-rasterised the glow every frame on the main thread. */
+.hero-more::after { z-index: -1; filter: blur(14px); opacity: 0.55; animation: none; }
 .hero-more { isolation: isolate; }
 @keyframes hero-more-spin { to { --hm-angle: 360deg; } }
 .hero-more:hover, .hero-more:focus-visible {

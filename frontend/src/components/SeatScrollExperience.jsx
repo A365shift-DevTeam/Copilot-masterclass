@@ -251,8 +251,8 @@ export default function SeatScrollExperience({ onBook }) {
 
     const handleScroll = () => {
       if (isNearViewport()) {
+        // Once running, the rAF loop already ticks every frame; ticking here too doubled the work.
         if (!running) start()
-        else tick()
       } else if (running) {
         stop()
       }

@@ -44,7 +44,7 @@ function Row({ c, onEdit, onDelete, onForm, showDate = true }) {
       <div className="programs__when"><span>{c.duration}</span></div>
       <div className="programs__price">
         <strong>{money(c.price)}</strong>
-        {c.listPrice && <s>{money(c.listPrice)}</s>}
+        {c.listPrice != null && (c.kind === 'coaching' || c.showListPrice) && <s>{money(c.listPrice)}</s>}
       </div>
       {c.paymentUrl ? (
         <a className="programs__link" href={c.paymentUrl} target="_blank" rel="noopener noreferrer" title={c.paymentUrl}>
@@ -236,7 +236,7 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
       ...course,
       name: course.name ?? '', price: course.price ?? '', paymentUrl: course.paymentUrl ?? '', formFirst: course.formFirst ?? false,
       isVisible: course.isVisible ?? true,
-      listPrice: course.listPrice ?? '', language: course.language ?? '', razorpayId: course.razorpayId ?? '',
+      listPrice: course.listPrice ?? '', showListPrice: course.showListPrice ?? false, language: course.language ?? '', razorpayId: course.razorpayId ?? '',
       description: course.description ?? '', duration: course.duration ?? (isNew ? '30 days access' : ''),
       category: course.category ?? (isNew ? 'single' : ''), cardTitle: course.cardTitle ?? '', cta: course.cta ?? (isNew ? 'Enrol' : ''),
       icon: course.icon ?? (isNew ? 'bot' : ''), iconAfter: course.iconAfter ?? '', isFeatured: course.isFeatured ?? false, position: '',
@@ -281,7 +281,7 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
     setError('')
     try {
       const body = {
-        name: form.name, price: +form.price, listPrice: form.listPrice === '' ? null : +form.listPrice,
+        name: form.name, price: +form.price, listPrice: form.listPrice === '' ? null : +form.listPrice, showListPrice: form.showListPrice,
         paymentUrl: form.paymentUrl, formFirst: form.formFirst, razorpayId: form.razorpayId, isVisible: form.isVisible,
         description: points.map((p) => p.trim()).filter(Boolean).join('\n'), duration: form.duration,
         card: {
@@ -322,6 +322,17 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
               <Field label="Package price (₹)" hint="Shown struck through, with the saving worked out.">
                 <input type="number" min="0" step="1" value={form.listPrice} onChange={set('listPrice')} />
               </Field>
+            )}
+            {hasCard && (
+              <>
+                <Field label="Strike price (₹)" hint="The higher price shown struck through on the Pricing card. A running offer's price takes its place.">
+                  <input type="number" min="0" step="1" value={form.listPrice} onChange={set('listPrice')} required={form.showListPrice} />
+                </Field>
+                <label className="toggle">
+                  <input type="checkbox" checked={form.showListPrice} onChange={set('showListPrice')} />
+                  <span>Show strike price<small>Off keeps the amount saved but hides it on the site.</small></span>
+                </label>
+              </>
             )}
             <label className="toggle field--wide">
               <input type="checkbox" checked={form.isVisible} onChange={set('isVisible')} disabled={isWebinar} />

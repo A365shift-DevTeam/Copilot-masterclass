@@ -334,15 +334,17 @@ class OrbitEngine {
 
   frame(dt) {
     const damp = 0.055
+    // Every intro ramp below has reached 1 by ~2s; after that their writes would repeat the same values each frame.
+    const settled = !this.reduced && performance.now() - this.t0 > 2100
     const stageIn = this.ramp(60, 620)
     this.tilt.x += (this.mouse.y * -3.6 - this.tilt.x) * damp
     this.tilt.y += (this.mouse.x * 4 - this.tilt.y) * damp
     if (this.stage) {
       const sc = 0.9 + 0.1 * stageIn
-      this.stage.style.opacity = stageIn.toFixed(3)
+      if (!settled) this.stage.style.opacity = stageIn.toFixed(3)
       this.stage.style.transform = `rotateX(${this.tilt.x.toFixed(2)}deg) rotateY(${this.tilt.y.toFixed(2)}deg) scale(${sc.toFixed(3)})`
     }
-    ;[0, 1, 2].forEach((i) => {
+    if (!settled) [0, 1, 2].forEach((i) => {
       const ring = this.q(`[data-ring="${i}"]`)
       if (!ring || ring.style.display === 'none') return
       const r = this.ramp(240 + i * 170, 640)
@@ -391,7 +393,7 @@ class OrbitEngine {
       // Every app stays fully opaque and sharp; scale and z-index carry the
       // depth on their own. Dimming and blurring the far half made the icons
       // on the back of each ring hard to read.
-      el.style.opacity = appIn.toFixed(3)
+      if (!settled) el.style.opacity = appIn.toFixed(3)
       if (this.hover === app.id) this.placeTip(p)
     })
   }
@@ -402,7 +404,8 @@ class OrbitEngine {
     if (!this.raf) this.tick()
     // rAF is starved while the document is hidden (previews, background tabs);
     // a low-rate timer keeps the composition advancing either way.
-    if (!this.timer) this.timer = setInterval(() => { if (this.visible) this.step() }, 40)
+    // Steps only when rAF has stalled; stepping alongside it ran every frame twice.
+    if (!this.timer) this.timer = setInterval(() => { if (this.visible && performance.now() - this.last > 100) this.step() }, 40)
   }
 
   step() {

@@ -43,7 +43,7 @@ public class PublicSiteService(IAppDbContext db, ISettingsStore settings, IMemor
                 var best = OfferPricing.Best(c, offers, now);
                 return new
                 {
-                    c.Key, c.Name, c.ListPrice, c.IsVisible, c.Description, c.Duration,
+                    c.Key, c.Name, c.ListPrice, c.ShowListPrice, c.IsVisible, c.Description, c.Duration,
                     // The next date (what the site shows today) and every date still to come.
                     StartsAt = CourseSession.Upcoming(c.Sessions, now).FirstOrDefault()?.StartsAt,
                     EndsAt = CourseSession.Upcoming(c.Sessions, now).FirstOrDefault()?.EndsAt,

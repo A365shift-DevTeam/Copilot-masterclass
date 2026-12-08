@@ -60,7 +60,9 @@ export default function useLenis() {
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
-      smoothWheel: true,
+      // Native wheel scrolling runs on the compositor and stays smooth while the main thread is busy
+      // with the page's animations; Lenis's JS-driven wheel stuttered whenever it was. Anchor scrolls still glide.
+      smoothWheel: false,
       touchMultiplier: 1.5,
     })
 

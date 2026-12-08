@@ -66,3 +66,15 @@ test('a preview link gives a loading still and the hosts to warm up', async () =
   assert.deepEqual(videoOrigins('https://cdn.example.com/a/intro.mp4'), ['https://cdn.example.com'])
   assert.deepEqual(videoOrigins('not a url'), [])
 })
+
+test('a card strike price shows only when switched on, and an offer takes its place', () => {
+  content.applySiteData({ courses: [
+    { key: 'on', name: 'On', price: 999, listPrice: 1999, showListPrice: true, isVisible: true, category: 'single' },
+    { key: 'off', name: 'Off', price: 999, listPrice: 1999, showListPrice: false, isVisible: true, category: 'single' },
+    { key: 'sale', name: 'Sale', price: 599, originalPrice: 999, listPrice: 1999, showListPrice: true, isVisible: true, category: 'single' },
+  ] })
+  const card = (k) => content.PRICE_LADDER.flatMap((g) => g.items).find((i) => i.key === k)
+  assert.equal(card('on').originalPrice, 1999)
+  assert.equal(card('off').originalPrice, null)
+  assert.equal(card('sale').originalPrice, 999)
+})

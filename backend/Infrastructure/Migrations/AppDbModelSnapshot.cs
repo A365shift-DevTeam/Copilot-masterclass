@@ -229,6 +229,9 @@ namespace Infrastructure.Migrations
                     b.Property<string>("RazorpayId")
                         .HasColumnType("text");
 
+                    b.Property<bool>("ShowListPrice")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("SortOrder")
                         .HasColumnType("integer");
 

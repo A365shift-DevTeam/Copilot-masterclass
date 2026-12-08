@@ -12,7 +12,8 @@ public class Course
     public required string Kind { get; set; } // "course" (hero price table), "coaching" (1:1 cards) or "ladder" (Pricing section cards)
     public required string Name { get; set; }
     public decimal Price { get; set; }
-    public decimal? ListPrice { get; set; } // the struck-through package price on coaching cards
+    public decimal? ListPrice { get; set; } // the struck-through package price on coaching cards; the strike price on Pricing cards
+    public bool ShowListPrice { get; set; } // Pricing card: show ListPrice struck through next to the price
     // Register goes to this link when set; when empty, the website takes registration and payment itself (form + Razorpay).
     public string? PaymentUrl { get; set; }
     public bool FormFirst { get; set; } // with a payment link: show the registration form first, then open the link

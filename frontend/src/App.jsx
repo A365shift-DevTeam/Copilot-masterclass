@@ -11,7 +11,7 @@ import StickyRevealFooter from './components/ui/StickyRevealFooter.jsx'
 import SeatScrollExperience from './components/SeatScrollExperience.jsx'
 import Preloader from './components/Preloader.jsx'
 import LogoTraveller from './components/LogoTraveller.jsx'
-import { memo } from 'react'
+import { memo, useEffect } from 'react'
 import useLenis from './hooks/useLenis.js'
 import useSitePreload from './hooks/useSitePreload.js'
 import { version, failed } from './data/siteData.js'
@@ -24,8 +24,17 @@ import { OfferPopup, PromoStrip } from './components/ui/OfferPromo.jsx'
    re-rendered the whole page, which showed up as a 1s main-thread task on
    mobile. Nothing in here reads that state. `version` changes only when the
    admin's prices, dates and offers (re)load, which must re-render every section. */
-// eslint-disable-next-line no-unused-vars
 const Page = memo(function Page({ version }) {
+  // Flags each section while it is well off screen, so styles.css pauses its looping animations.
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.target.toggleAttribute('data-offscreen', !e.isIntersecting)),
+      { rootMargin: '300px 0px' }
+    )
+    document.querySelectorAll('.page-stack > *').forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [version])
+
   return (
     <>
       <Navbar />

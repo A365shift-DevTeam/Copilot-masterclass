@@ -21,6 +21,7 @@ public class CourseService(IAppDbContext db, ISettingsStore settings, ICurrentUs
         Track("name", c.Name, dto.Name!.Trim());
         Track($"price to {dto.Price:0.##}", c.Price, dto.Price);
         Track("package price", c.ListPrice, dto.ListPrice);
+        Track(dto.ShowListPrice ? "strike price shown" : "strike price hidden", c.ShowListPrice, dto.ShowListPrice);
         var link = Text.Clean(dto.PaymentUrl);
         Track(link is null ? "payment on the website" : "payment link", c.PaymentUrl, link);
         Track(dto.FormFirst ? "form before the link" : "no form before the link", c.FormFirst, dto.FormFirst);
@@ -29,6 +30,7 @@ public class CourseService(IAppDbContext db, ISettingsStore settings, ICurrentUs
         c.Name = dto.Name!.Trim();
         c.Price = dto.Price;
         c.ListPrice = dto.ListPrice;
+        c.ShowListPrice = dto.ShowListPrice;
         c.PaymentUrl = link;
         c.FormFirst = dto.FormFirst;
         c.RazorpayId = Text.Clean(dto.RazorpayId);
@@ -69,6 +71,8 @@ public class CourseService(IAppDbContext db, ISettingsStore settings, ICurrentUs
         var c = new Course { Key = key, Kind = "ladder", Name = dto.Name!.Trim(), PaymentUrl = Text.Clean(dto.PaymentUrl),
             SortOrder = (await db.Courses.MaxAsync(x => (int?)x.SortOrder) ?? 0) + 1 };
         c.Price = dto.Price;
+        c.ListPrice = dto.ListPrice;
+        c.ShowListPrice = dto.ShowListPrice;
         c.FormFirst = dto.FormFirst;
         c.RazorpayId = Text.Clean(dto.RazorpayId);
         c.Description = dto.Description?.Trim() ?? "";
@@ -174,7 +178,7 @@ public class CourseService(IAppDbContext db, ISettingsStore settings, ICurrentUs
             return "The preview video must be a full https:// link of up to 500 characters, or left empty.";
         if (d.Card is { Cta.Length: > 40 } or { CardTitle.Length: > 120 }) return "Keep the button label to 40 characters and the card title to 120.";
         if (d.Description is { Length: > 1000 } || d.Duration is { Length: > 60 }) return "Keep the card points to 1000 characters and the access line to 60.";
-        if (d.ListPrice is not null && d.ListPrice < d.Price) return "The package price must be at least the selling price.";
+        if (d.ListPrice is not null && d.ListPrice < d.Price) return "The strike price must be at least the selling price.";
         // Optional: empty means the website takes the registration and payment itself.
         if (!string.IsNullOrWhiteSpace(d.PaymentUrl) && !Https(d.PaymentUrl))
             return "The payment link must be a full https:// address, or left empty to take payment on the website.";
@@ -190,7 +194,7 @@ public class CourseService(IAppDbContext db, ISettingsStore settings, ICurrentUs
     internal static bool Https(string url) => Uri.TryCreate(url.Trim(), UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps;
 }
 
-public record CourseDto(string? Name, decimal Price, decimal? ListPrice, string? PaymentUrl, string? RazorpayId, bool IsVisible, string? Description = null, string? Duration = null, CardDto? Card = null, List<SessionDto>? Sessions = null, bool FormFirst = false);
+public record CourseDto(string? Name, decimal Price, decimal? ListPrice, string? PaymentUrl, string? RazorpayId, bool IsVisible, string? Description = null, string? Duration = null, CardDto? Card = null, List<SessionDto>? Sessions = null, bool FormFirst = false, bool ShowListPrice = false);
 public record SessionDto(DateTimeOffset StartsAt, DateTimeOffset? EndsAt, string? Language);
 // How a program appears as a Pricing section card. Null Category takes it off the Pricing section.
 // Position: where in its tab, as a sort value (e.g. another card's SortOrder + 0.5 for "after it"); null keeps it.
