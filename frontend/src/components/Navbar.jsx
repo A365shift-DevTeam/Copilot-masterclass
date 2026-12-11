@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { FOOTER, NAV_LINKS } from '../data/content.js'
+import { NAV_LINKS, WHATSAPP_CHAT } from '../data/content.js'
+import WhatsAppIcon from './ui/WhatsAppIcon.jsx'
 
 function SunIcon() {
   return (
@@ -84,7 +85,7 @@ export default function Navbar() {
           >
             <span className="nav__burger"><span /><span /><span /></span>
           </button>
-          <a href={`mailto:${FOOTER.email}`} className="nav__cta">Contact Us</a>
+          <a href={WHATSAPP_CHAT} target="_blank" rel="noopener noreferrer" className="nav__cta"><WhatsAppIcon />Contact Us</a>
         </div>
       </nav>
 
@@ -92,7 +93,7 @@ export default function Navbar() {
         {NAV_LINKS.map((l) => (
           <a key={l.href} href={l.href} onClick={close}>{l.label}</a>
         ))}
-        <a href={`mailto:${FOOTER.email}`} className="menu-panel__cta" onClick={close}>Contact Us</a>
+        <a href={WHATSAPP_CHAT} target="_blank" rel="noopener noreferrer" className="menu-panel__cta" onClick={close}><WhatsAppIcon />Contact Us</a>
       </div>
     </>
   )

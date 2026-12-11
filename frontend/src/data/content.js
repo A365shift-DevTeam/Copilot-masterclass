@@ -191,6 +191,8 @@ export const FOOTER = {
     { href: '#', label: 'Facebook', icon: 'facebook' },
   ],
 }
+// A WhatsApp chat with the footer's phone number: Contact Us and the floating button.
+export const WHATSAPP_CHAT = `https://wa.me/${FOOTER.phone.replace(/\D/g, '')}`
 
 // Who the masterclass is for. The first two are the core audience: the page is
 // built around Microsoft 365 and Copilot, so they carry the product marks.

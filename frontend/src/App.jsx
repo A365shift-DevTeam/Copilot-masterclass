@@ -18,6 +18,7 @@ import { version, failed } from './data/siteData.js'
 import SiteUnavailable from './components/SiteUnavailable.jsx'
 import CheckoutDialog from './components/CheckoutDialog.jsx'
 import { OfferPopup, PromoStrip } from './components/ui/OfferPromo.jsx'
+import WhatsAppFloat from './components/ui/WhatsAppFloat.jsx'
 
 /* Everything except the preloader. useSitePreload updates `progress` on each
    loaded asset and flips `done` at release; without memo every one of those
@@ -85,6 +86,7 @@ export default function App() {
           {/* A running offer: the strip above the navbar, and the popup once the page is ready. */}
           <PromoStrip />
           <OfferPopup ready={done} />
+          <WhatsAppFloat />
         </>
       )}
     </div>

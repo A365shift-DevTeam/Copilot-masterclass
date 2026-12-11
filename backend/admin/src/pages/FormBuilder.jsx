@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
-  AlignLeft, ArrowDown, ArrowUp, Calendar, CheckSquare, ChevronDownSquare, CircleDot, Hash, Lock, Mail, Phone, Plus, Trash2, Type,
+  AlignLeft, ArrowDown, ArrowUp, Calendar, CheckSquare, ChevronDown, ChevronDownSquare, CircleDot, Hash, Lock, Mail, Phone, Plus, Trash2, Type,
 } from 'lucide-react'
 import { api } from '../api.js'
 import { Drawer, ErrorNote, toast } from '../ui.jsx'
@@ -24,6 +24,33 @@ const LOCKED = ['name', 'email']
 // A field's key is made once and never changes, so its answers stay together if it's renamed.
 const newKey = () => `f_${Math.random().toString(36).slice(2, 8)}`
 
+/* The form as a visitor sees it, from the unsaved fields. Look only: the controls can't be used,
+   and clicking a question opens it in the editor (the editor is the keyboard path, so this is aria-hidden). */
+function FormPreview({ fields, open, onPick }) {
+  return (
+    <div className="fbp" aria-hidden="true">
+      {fields.map((f) => {
+        const options = f.optionsText.split('\n').map((o) => o.trim()).filter(Boolean)
+        const label = <span className="fbp__label">{f.label.trim() || 'Untitled question'}{f.required && <b> *</b>}</span>
+        return (
+          <div key={f.key} className={`fbp__q${open === f.key ? ' is-open' : ''}`} onClick={() => onPick(f.key)}>
+            {label}
+            {f.type === 'textarea' ? <textarea rows={3} placeholder={f.placeholder} tabIndex={-1} readOnly />
+              : f.type === 'select' ? <select tabIndex={-1}><option>{f.placeholder || 'Choose…'}</option></select>
+              : hasOptions(f.type) ? (
+                <span className="fbp__options">
+                  {options.map((o, i) => <span key={i}><input type={f.type} tabIndex={-1} readOnly />{o}</span>)}
+                </span>
+              )
+              : <input type={{ phone: 'tel' }[f.type] ?? f.type} placeholder={f.placeholder} tabIndex={-1} readOnly />}
+          </div>
+        )
+      })}
+      <span className="fbp__submit">Continue to payment</span>
+    </div>
+  )
+}
+
 export default function FormBuilder({ course, onClose }) {
   const [fields, setFields] = useState(null)
   const [error, setError] = useState('')
@@ -41,10 +68,14 @@ export default function FormBuilder({ course, onClose }) {
   const update = (i, patch) => setFields((fs) => fs.map((f, j) => (j === i ? { ...f, ...patch } : f)))
   const move = (i, d) => setFields((fs) => { const n = [...fs]; [n[i], n[i + d]] = [n[i + d], n[i]]; return n })
   const remove = (i) => setFields((fs) => fs.filter((_, j) => j !== i))
-  const add = (type) => setFields((fs) => [...fs, {
-    key: newKey(), label: typeOf(type).label, type, required: false, placeholder: '',
-    optionsText: hasOptions(type) ? 'Option 1\nOption 2' : '',
-  }])
+  const add = (type) => {
+    const key = newKey()
+    setFields((fs) => [...fs, { key, label: typeOf(type).label, type, required: false, placeholder: '', optionsText: hasOptions(type) ? 'Option 1\nOption 2' : '' }])
+    setOpen(key)
+  }
+  // One question open for editing at a time; the rest stay one line each.
+  const [open, setOpen] = useState(null)
+  useEffect(() => { setOpen(null) }, [course])
 
   async function save() {
     setBusy(true)
@@ -69,6 +100,7 @@ export default function FormBuilder({ course, onClose }) {
   return (
     <Drawer
       open={!!course && !!fields}
+      wide
       title={`Registration form: ${course?.cardTitle || course?.name || ''}`}
       subtitle="What visitors fill in before paying. Every answer is saved with their payment."
       onClose={onClose}
@@ -81,6 +113,7 @@ export default function FormBuilder({ course, onClose }) {
       )}
     >
       {fields && (
+        <div className="course-editor">
         <div className="fb">
           <p className={course?.paymentUrl && !course.formFirst ? 'notice' : 'muted'}>
             {!course?.paymentUrl
@@ -95,17 +128,27 @@ export default function FormBuilder({ course, onClose }) {
               const T = typeOf(f.type)
               const locked = LOCKED.includes(f.key)
               const builtIn = locked || f.key === 'phone'
+              const isOpen = open === f.key
               return (
-                <li key={f.key} className="fb__field">
+                <li key={f.key} className={`fb__field${isOpen ? ' is-open' : ''}`}>
                   <div className="fb__head">
-                    <span className="fb__type"><T.icon size={15} aria-hidden="true" />{T.label}{builtIn && <Lock size={12} aria-label="Built-in field" />}</span>
+                    <button type="button" className="fb__summary" onClick={() => setOpen(isOpen ? null : f.key)} aria-expanded={isOpen}>
+                      <span className="fb__num">{i + 1}</span>
+                      <span className="fb__icon" title={T.label}><T.icon size={16} aria-hidden="true" /></span>
+                      <span className="fb__title">
+                        <strong>{f.label.trim() || 'Untitled question'}</strong>
+                        <small>{T.label}{f.required ? ', required' : ''}{builtIn ? ', built in' : ''}</small>
+                      </span>
+                      {builtIn && <Lock size={13} className="fb__lock" aria-label="Built-in field" />}
+                      <ChevronDown size={16} className="fb__chev" aria-hidden="true" />
+                    </button>
                     <span className="programs__actions">
                       <button type="button" className="icon-btn" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move ${f.label} up`}><ArrowUp size={16} /></button>
                       <button type="button" className="icon-btn" onClick={() => move(i, 1)} disabled={i === fields.length - 1} aria-label={`Move ${f.label} down`}><ArrowDown size={16} /></button>
                       <button type="button" className="icon-btn" onClick={() => remove(i)} disabled={locked} aria-label={`Remove ${f.label}`} title={locked ? 'Name and email are always asked' : 'Remove'}><Trash2 size={16} /></button>
                     </span>
                   </div>
-                  <div className="fb__grid">
+                  {isOpen && <div className="fb__grid">
                     <label className="field">
                       <span className="field__label">Question</span>
                       <input value={f.label} onChange={(e) => update(i, { label: e.target.value })} maxLength={120} required />
@@ -131,7 +174,7 @@ export default function FormBuilder({ course, onClose }) {
                       <input type="checkbox" checked={f.required} onChange={(e) => update(i, { required: e.target.checked })} disabled={locked} />
                       <span>Required</span>
                     </label>
-                  </div>
+                  </div>}
                 </li>
               )
             })}
@@ -146,6 +189,11 @@ export default function FormBuilder({ course, onClose }) {
             </div>
           </div>
           <ErrorNote>{error}</ErrorNote>
+        </div>
+        <aside className="course-editor__aside" aria-label="Form preview">
+          <div className="course-editor__label"><span>What visitors see</span><small>Click a question to edit it</small></div>
+          <FormPreview fields={fields} open={open} onPick={setOpen} />
+        </aside>
         </div>
       )}
     </Drawer>

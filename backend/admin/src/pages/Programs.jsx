@@ -80,48 +80,55 @@ function CardPreview({ form }) {
   )
 }
 
-function Row({ c, onEdit, onDelete, onForm, onToggle, showDate = true }) {
+// The row data in the shape CardPreview reads (the drawer's form).
+const asForm = (c) => ({ ...c, description: c.description ?? '', duration: c.duration ?? '', cta: c.cta ?? '', cardTitle: c.cardTitle ?? '',
+  previewUrl: c.previewUrl ?? '', listPrice: c.listPrice ?? '', icon: c.icon ?? '', iconAfter: c.iconAfter ?? '' })
+
+// One card in a tab: the card as the site shows it (click to edit), then how it pays and its actions.
+function Tile({ c, ...on }) {
   return (
-    <li className={c.isVisible ? '' : 'is-hidden'}>
-      <div className="programs__name">
-        <strong>{c.cardTitle && !showDate ? c.cardTitle : c.name}</strong>
-        <span>{c.isVisible ? 'Shown on site' : 'Hidden from site'}{c.isFeatured && !showDate ? ', Most popular' : ''}</span>
-      </div>
-      <div className="programs__when"><span>{c.duration}</span></div>
-      <div className="programs__price">
-        <strong>{money(c.price)}</strong>
-        {c.listPrice != null && (c.kind === 'coaching' || c.showListPrice) && <s>{money(c.listPrice)}</s>}
-      </div>
-      {c.paymentUrl ? (
-        <a className="programs__link" href={c.paymentUrl} target="_blank" rel="noopener noreferrer" title={c.paymentUrl}>
-          {new URL(c.paymentUrl).host} <ExternalLink size={14} aria-hidden="true" />
-        </a>
-      ) : (
-        // No link: the website takes the registration and payment itself.
-        <span className="pill pill--paid" title="Register opens this card's form, then Razorpay">Form + Razorpay</span>
-      )}
-      <div className="programs__actions">
-        {onToggle && (
-          // The API refuses to hide the main webinar; the hero sells it.
-          <button type="button" className="icon-btn" onClick={() => onToggle(c)} disabled={c.key === 'webinar'}
-            aria-label={`${c.isVisible ? 'Hide' : 'Show'} ${c.name} on the site`}
-            title={c.key === 'webinar' ? 'The main webinar is always shown' : c.isVisible ? 'Shown on site: click to hide' : 'Hidden: click to show on site'}>
-            {c.isVisible ? <Eye size={16} /> : <EyeOff size={16} />}
-          </button>
+    <li className={`pcard${c.isVisible ? '' : ' is-hidden'}`}>
+      <button type="button" className="pcard__card" onClick={() => on.onEdit(c)} aria-label={`Edit ${c.cardTitle || c.name}`}>
+        <CardPreview form={asForm(c)} />
+      </button>
+      <div className="pcard__foot">
+        {c.paymentUrl ? (
+          <a className="programs__link" href={c.paymentUrl} target="_blank" rel="noopener noreferrer" title={c.paymentUrl}>
+            {new URL(c.paymentUrl).host} <ExternalLink size={13} aria-hidden="true" />
+          </a>
+        ) : (
+          <span className="pill pill--paid" title="Register opens this card's form, then Razorpay">Form + Razorpay</span>
         )}
-        {/* Everyone who paid for this program, e.g. to send the joining link. */}
-        <a className="icon-btn" href={`/api/payments/export?courseId=${c.id}&status=Paid`} download aria-label={`Download everyone who paid for ${c.name}`} title="Paid list">
-          <Download size={16} />
-        </a>
-        {onForm && (
-          <button type="button" className="icon-btn" onClick={() => onForm(c)} aria-label={`Registration form for ${c.name}`} title="Form"><FileText size={16} /></button>
-        )}
-        <button type="button" className="icon-btn" onClick={() => onEdit(c)} aria-label={`Edit ${c.name}`} title="Edit"><Pencil size={16} /></button>
-        {onDelete && (
-          <button type="button" className="icon-btn" onClick={() => onDelete(c)} aria-label={`Delete ${c.name}`} title="Delete"><Trash2 size={16} /></button>
-        )}
+        <Actions c={c} {...on} />
       </div>
     </li>
+  )
+}
+
+// Show/hide, paid list, form, edit, delete: the same buttons on a card tile and on a row.
+function Actions({ c, onEdit, onDelete, onForm, onToggle }) {
+  return (
+    <div className="programs__actions">
+      {onToggle && (
+        // The API refuses to hide the main webinar; the hero sells it.
+        <button type="button" className="icon-btn" onClick={() => onToggle(c)} disabled={c.key === 'webinar'}
+          aria-label={`${c.isVisible ? 'Hide' : 'Show'} ${c.name} on the site`}
+          title={c.key === 'webinar' ? 'The main webinar is always shown' : c.isVisible ? 'Shown on site: click to hide' : 'Hidden: click to show on site'}>
+          {c.isVisible ? <Eye size={16} /> : <EyeOff size={16} />}
+        </button>
+      )}
+      {/* Everyone who paid for this program, e.g. to send the joining link. */}
+      <a className="icon-btn" href={`/api/payments/export?courseId=${c.id}&status=Paid`} download aria-label={`Download everyone who paid for ${c.name}`} title="Paid list">
+        <Download size={16} />
+      </a>
+      {onForm && (
+        <button type="button" className="icon-btn" onClick={() => onForm(c)} aria-label={`Registration form for ${c.name}`} title="Form"><FileText size={16} /></button>
+      )}
+      <button type="button" className="icon-btn" onClick={() => onEdit(c)} aria-label={`Edit ${c.name}`} title="Edit"><Pencil size={16} /></button>
+      {onDelete && (
+        <button type="button" className="icon-btn" onClick={() => onDelete(c)} aria-label={`Delete ${c.name}`} title="Delete"><Trash2 size={16} /></button>
+      )}
+    </div>
   )
 }
 
@@ -145,7 +152,7 @@ export default function Programs() {
   async function remove(c) {
     const builtIn = c.kind !== 'ladder' // the API keeps the program and only takes its card out of Pricing
     const text = builtIn
-      ? `The card leaves the Pricing section. The program, its payments and registrations stay${c.key === 'webinar' ? ', and the hero’s Register button keeps working' : ''}. Put it back any time under "Not in the Pricing section" below.`
+      ? `The card leaves the Pricing section. The program, its payments and registrations stay${c.key === 'webinar' ? ', and the hero’s Register button keeps working' : ''}.`
       : 'The card is removed from the Pricing section on the website.'
     if (!await confirmAction({ title: `Delete "${c.cardTitle || c.name}"?`, text, confirmText: 'Delete card' })) return
     try { await api(`/courses/${c.id}`, { method: 'DELETE' }); toast(`${c.cardTitle || c.name} deleted`); load() }
@@ -186,7 +193,7 @@ export default function Programs() {
               const cards = courses.filter((c) => c.category === t.id).sort((a, b) => a.sortOrder - b.sortOrder)
               return (
                 <div key={t.id}>
-                  <div className="programs__tab">
+                  <div className="programs__tab" style={{ '--accent-primary': ACCENTS[t.id]?.[0] }}>
                     <span>
                       <strong>{t.name} <span className="programs__tab-count">{cards.length} {cards.length === 1 ? 'card' : 'cards'}</span></strong>
                       <small>{t.blurb}</small>
@@ -195,32 +202,22 @@ export default function Programs() {
                       <button type="button" className="btn btn--sm" onClick={() => setEditingTab(t)}>
                         <Pencil size={14} aria-hidden="true" /> Edit tab
                       </button>
-                      <button type="button" className="btn btn--sm" onClick={() => setEditing({ kind: 'ladder', isNew: true, category: t.id })}>
-                        <Plus size={14} aria-hidden="true" /> Add card
-                      </button>
                     </span>
                   </div>
-                  {cards.length === 0 ? <p className="programs__none">No cards; this tab is hidden on the site.</p> : (
-                    <ul className="programs">
-                      {cards.map((c) => <Row key={c.id} c={c} onEdit={setEditing} onDelete={remove} onForm={setFormFor} onToggle={toggle} showDate={false} />)}
-                    </ul>
-                  )}
+                  <ul className="pcards">
+                    {cards.map((c) => <Tile key={c.id} c={c} onEdit={setEditing} onDelete={remove} onForm={setFormFor} onToggle={toggle} />)}
+                    <li>
+                      <button type="button" className="pcards__add" onClick={() => setEditing({ kind: 'ladder', isNew: true, category: t.id })}>
+                        <Plus size={22} aria-hidden="true" />
+                        <span>Add card to {t.name}</span>
+                        {cards.length === 0 && <small>No cards yet, so this tab is hidden on the site.</small>}
+                      </button>
+                    </li>
+                  </ul>
                 </div>
               )
             })}
           </section>
-          {/* Built-in programs taken out of Pricing; Edit → Tab puts one back. */}
-          {courses.some((c) => c.kind === 'course' && !c.category) && (
-            <section className="panel panel--flush">
-              <div className="panel__head panel__head--pad">
-                <h2>Not in the Pricing section</h2>
-                <span className="muted">To show one again, Edit it and choose a Tab.</span>
-              </div>
-              <ul className="programs">
-                {courses.filter((c) => c.kind === 'course' && !c.category).map((c) => <Row key={c.id} c={c} onEdit={setEditing} onToggle={toggle} showDate={false} />)}
-              </ul>
-            </section>
-          )}
         </>
       )}
       <FormBuilder course={formFor} onClose={() => { setFormFor(null); load() }} />
@@ -411,8 +408,7 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
           {hasCard && (
             <FormSection icon={LayoutTemplate} title="Pricing card" hint="Which tab the card sits in, and the words on it.">
               <Field label="Tab">
-                <select value={form.category} onChange={set('category')} required={isLadder}>
-                  {!isLadder && <option value="">Not in the Pricing section</option>}
+                <select value={form.category} onChange={set('category')} required>
                   {tabs.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
                 </select>
               </Field>

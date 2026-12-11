@@ -6694,7 +6694,7 @@ html:has(.ty) body {
   place-items: center;
 }
 
-.ty__wa-icon svg {
+.ty__wa-icon img {
   width: 34px;
   height: 34px;
 }
@@ -6776,7 +6776,7 @@ html:has(.ty) body {
   .ty__lead { margin-bottom: 10px; }
   .ty__wa { width: min(100%, 300px); min-height: 70px; gap: 10px; padding: 10px 14px; }
   .ty__wa-icon { width: 32px; height: 32px; }
-  .ty__wa-icon svg { width: 30px; height: 30px; }
+  .ty__wa-icon img { width: 30px; height: 30px; }
   .ty__wa-text { font-size: 15px; }
   .ty__support { gap: 10px; font-size: 12px; }
 }
@@ -8666,4 +8666,41 @@ html[data-theme="dark"] .hero-quote__photo { border-color: #1E2939; }
   .tp__grid { grid-template-columns: 1fr; gap: 16px; }
   .tp__window { order: -1; } /* video first on phones, the list under it */
   .tp__list { position: static; padding: 0; overflow: visible; mask-image: none; }
+}
+
+/* WhatsApp logo (ui/WhatsAppIcon.jsx): a white disc behind the green mark, so it reads on green buttons. */
+.wa-icon { box-sizing: border-box; padding: 2px; border-radius: 50%; background: #fff; object-fit: contain; }
+/* In the Contact Us buttons (navbar and mobile menu). */
+.nav__cta, .menu-panel .menu-panel__cta { gap: 8px; }
+.nav__cta .wa-icon, .menu-panel__cta .wa-icon { flex: none; width: 20px; height: 20px; }
+.menu-panel .menu-panel__cta { display: flex; align-items: center; justify-content: center; }
+
+/* Floating WhatsApp button (ui/WhatsAppFloat.jsx): two waves ripple out, and the logo rings every 4s.
+   Under the dialogs (z-index 300) so a popup covers it. */
+.wa-float {
+  position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); z-index: 250;
+  display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 10px 24px -6px rgba(37, 211, 102, 0.6), 0 2px 6px rgba(0, 0, 0, 0.15);
+  transition: transform 200ms var(--ease, ease), box-shadow 200ms var(--ease, ease);
+}
+.wa-float:hover { transform: scale(1.08); box-shadow: 0 14px 30px -6px rgba(37, 211, 102, 0.7), 0 2px 6px rgba(0, 0, 0, 0.15); }
+.wa-float:focus-visible { outline: 3px solid #128C7E; outline-offset: 3px; }
+.wa-float img { position: relative; width: 30px; height: 30px; transform-origin: 50% 60%; animation: wa-ring 4s ease-in-out infinite; }
+.wa-float__wave { position: absolute; inset: 0; border-radius: 50%; background: #25D366; opacity: 0.55; animation: wa-wave 2s ease-out infinite; pointer-events: none; }
+.wa-float__wave + .wa-float__wave { animation-delay: 1s; }
+@keyframes wa-wave { to { transform: scale(1.9); opacity: 0; } }
+/* A quick phone-ring shake, then a rest for the rest of the 4s. */
+@keyframes wa-ring {
+  0%, 22%, 100% { transform: rotate(0); }
+  2%, 10%, 18% { transform: rotate(-16deg); }
+  6%, 14% { transform: rotate(16deg); }
+}
+@media (max-width: 600px) {
+  .wa-float { width: 52px; height: 52px; }
+  .wa-float img { width: 27px; height: 27px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wa-float img, .wa-float__wave { animation: none; }
+  .wa-float__wave { display: none; }
 }
