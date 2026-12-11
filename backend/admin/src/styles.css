@@ -535,3 +535,52 @@ img.tm-card__avatar { object-fit: cover; border: 1px solid var(--line); }
 .tm-photo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .tm-photo .tm-card__avatar { width: 52px; height: 52px; font-size: 16px; }
 .tm-photo label.btn { cursor: pointer; }
+
+/* ── Pricing card editor: form left, live card preview right (CardPreview in Programs.jsx) ── */
+.drawer.drawer--wide { width: min(1120px, calc(100vw - 32px)); }
+.course-editor { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+.course-editor__aside { position: sticky; top: 0; display: grid; gap: 12px; }
+.course-editor__label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.course-editor__label span { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.course-editor__label small { font-size: 12.5px; color: var(--muted); }
+.course-editor__meta { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.course-editor__meta p { margin: 0; font-size: 12.5px; line-height: 1.5; }
+@media (max-width: 900px) {
+  .course-editor { grid-template-columns: 1fr; }
+  .course-editor__aside { position: static; order: -1; }
+}
+
+/* The site's Pricing card, light theme (.pl-card in frontend/src/styles.css). Keep the two in step. */
+.cp {
+  --cp-ink: #002060; --cp-body: #4B5565; --cp-muted: #6B7385; --cp-line: #E3E8EF;
+  position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 400px;
+  padding: 26px 22px 22px; border: 1px solid var(--cp-line); border-radius: 18px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--cp-a) 7%, #fff) 0, #fff 140px);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 30px -18px rgba(0, 32, 96, 0.25);
+  transition: opacity 0.2s, filter 0.2s;
+}
+.cp::before { content: ''; position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, var(--cp-a), var(--cp-b)); }
+.cp.is-featured { border-color: var(--cp-a); }
+.cp.is-off { opacity: 0.55; filter: grayscale(0.6); }
+.cp__top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+.cp__icon { display: inline-flex; align-items: center; gap: 8px; height: 44px; color: var(--cp-a); }
+.cp__icon img { width: 38px; height: 38px; object-fit: contain; }
+.cp__plus { font-size: 18px; font-weight: 600; color: var(--cp-muted); }
+.cp__corner { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.cp__tag, .cp__preview { border-radius: 999px; background: linear-gradient(90deg, var(--cp-a), var(--cp-b)); color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.cp__tag { padding: 3px 10px; }
+.cp__preview { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 3px; font-weight: 700; }
+.cp__preview > span { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #fff; color: var(--cp-a); }
+.cp__name { margin: 0 0 6px; font-family: var(--font-display); font-size: 17px; font-weight: 700; line-height: 1.35; color: var(--cp-ink); overflow-wrap: anywhere; }
+.cp__includes { flex: 1; display: flex; flex-direction: column; gap: 6px; margin: 0 0 20px; padding: 0; list-style: none; font-size: 14px; line-height: 1.55; color: var(--cp-body); }
+.cp__includes li { display: flex; gap: 8px; align-items: flex-start; overflow-wrap: anywhere; }
+.cp__includes svg { flex-shrink: 0; margin-top: 3px; color: var(--cp-a); }
+.cp__includes .cp__empty { color: var(--cp-muted); font-style: italic; }
+.cp__stack { margin-bottom: auto; padding-bottom: 20px; }
+.cp:has(.cp__stack) .cp__includes { flex: none; margin-bottom: 14px; }
+.cp__price { display: flex; flex-direction: column; gap: 2px; padding-top: 16px; margin-bottom: 18px; border-top: 1px dashed var(--cp-line); }
+.cp__amount { font-family: var(--font-display); font-size: 30px; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--cp-ink); }
+.cp__amount s { margin-right: 6px; font-size: 0.6em; font-weight: 500; letter-spacing: 0; color: var(--cp-muted); vertical-align: 0.25em; }
+.cp__duration { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--cp-muted); }
+.cp__duration svg { color: var(--cp-a); }
+.cp__cta { display: block; padding: 12px 16px; border-radius: 12px; background-image: linear-gradient(to right, #4A979F, #66A95A); color: #fff; font-size: 14.5px; font-weight: 600; text-align: center; }

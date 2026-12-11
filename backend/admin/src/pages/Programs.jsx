@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Ban, Bot, CalendarCheck, CirclePlay, CreditCard, Download, ExternalLink, FileText, Gem, Image, Layers, LayoutTemplate, MonitorPlay, Palette, Pencil, Plus, Tag, Trash2, Upload, Video } from 'lucide-react'
+import { Ban, Bot, CalendarCheck, CircleCheck, CirclePlay, Clock, CreditCard, Download, ExternalLink, Eye, EyeOff, FileText, Gem, Image, Layers, LayoutTemplate, MonitorPlay, Palette, Pencil, Play, Plus, Tag, Trash2, Upload, Video } from 'lucide-react'
 import { api, fmtDateTime, money } from '../api.js'
 import { confirmAction, Drawer, ErrorNote, Field, toast } from '../ui.jsx'
 import FormBuilder from './FormBuilder.jsx'
@@ -33,8 +33,54 @@ function StackIcon() {
   )
 }
 
+// Each tab's accent on the site (.pl-panel--* in frontend/src/styles.css).
+const ACCENTS = { once: ['#4A979F', '#66A95A'], single: ['#2563EB', '#38BDF8'], bundle: ['#7C3AED', '#C084FC'], master: ['#D97706', '#FBBF24'] }
 
-function Row({ c, onEdit, onDelete, onForm, showDate = true }) {
+/* The card as the site draws it (Offer in frontend/src/components/PriceLadder.jsx, mapped in
+   data/content.js), redrawn from the unsaved form so every change shows as it is typed. */
+function CardPreview({ form }) {
+  const [a, b] = ACCENTS[form.category] ?? ACCENTS.once
+  const icon = form.icon || 'bot'
+  const stacked = icon === 'stack'
+  const logos = icon.startsWith('app:') ? icon.slice(4).split(',').filter(Boolean).map(appLogo) : icon.startsWith('data:image/') ? [icon] : null
+  const Icon = ICONS.find(([id]) => id === icon)?.[1]
+  const after = form.iconAfter === 'none' ? null
+    : form.iconAfter?.startsWith('app:') ? appLogo(form.iconAfter.slice(4))
+    : form.iconAfter?.startsWith('data:image/') ? form.iconAfter : COPILOT_LOGO
+  const second = after && <img src={after} alt="" width="38" height="38" />
+  const points = form.description.split('\n').map((p) => p.trim()).filter(Boolean)
+  const was = form.showListPrice && form.listPrice !== '' && +form.listPrice > +form.price ? +form.listPrice : null
+  return (
+    <div className={`cp${form.isFeatured ? ' is-featured' : ''}${form.isVisible ? '' : ' is-off'}`} style={{ '--cp-a': a, '--cp-b': b }} aria-hidden="true">
+      <div className="cp__top">
+        <span className="cp__icon">
+          {stacked ? second : (
+            <>
+              {logos ? logos.map((src) => <img key={src} src={src} alt="" width="38" height="38" />) : Icon && <Icon size={34} strokeWidth={1.7} />}
+              {second && <><span className="cp__plus">+</span>{second}</>}
+            </>
+          )}
+        </span>
+        <span className="cp__corner">
+          {form.isFeatured && <span className="cp__tag">Most popular</span>}
+          {form.previewUrl.trim() && <span className="cp__preview"><span><Play size={10} fill="currentColor" /></span>Preview</span>}
+        </span>
+      </div>
+      <h4 className="cp__name">{(form.cardTitle || form.name).trim() || 'Card name'}</h4>
+      <ul className="cp__includes">
+        {points.length ? points.map((p, i) => <li key={i}><CircleCheck size={17} />{p}</li>) : <li className="cp__empty">Add points under “What’s included”.</li>}
+      </ul>
+      {stacked && <span className="cp__stack"><StackIcon /></span>}
+      <div className="cp__price">
+        <span className="cp__amount">{was != null && <s>{money(was)}</s>}{money(+form.price || 0)}</span>
+        {form.duration.trim() && <span className="cp__duration"><Clock size={14} />{form.duration}</span>}
+      </div>
+      <span className="cp__cta">{form.cta.trim() || 'Enrol'}</span>
+    </div>
+  )
+}
+
+function Row({ c, onEdit, onDelete, onForm, onToggle, showDate = true }) {
   return (
     <li className={c.isVisible ? '' : 'is-hidden'}>
       <div className="programs__name">
@@ -55,18 +101,22 @@ function Row({ c, onEdit, onDelete, onForm, showDate = true }) {
         <span className="pill pill--paid" title="Register opens this card's form, then Razorpay">Form + Razorpay</span>
       )}
       <div className="programs__actions">
-        {/* Everyone who paid for this program, e.g. to send the joining link. */}
-        <a className="btn btn--sm" href={`/api/payments/export?courseId=${c.id}&status=Paid`} download title={`Download everyone who paid for ${c.name}`}>
-          <Download size={14} aria-hidden="true" /> Paid list
-        </a>
-        {onForm && (
-          <button type="button" className="btn btn--sm" onClick={() => onForm(c)} aria-label={`Registration form for ${c.name}`}>
-            <FileText size={14} aria-hidden="true" /> Form
+        {onToggle && (
+          // The API refuses to hide the main webinar; the hero sells it.
+          <button type="button" className="icon-btn" onClick={() => onToggle(c)} disabled={c.key === 'webinar'}
+            aria-label={`${c.isVisible ? 'Hide' : 'Show'} ${c.name} on the site`}
+            title={c.key === 'webinar' ? 'The main webinar is always shown' : c.isVisible ? 'Shown on site: click to hide' : 'Hidden: click to show on site'}>
+            {c.isVisible ? <Eye size={16} /> : <EyeOff size={16} />}
           </button>
         )}
-        <button type="button" className="btn btn--sm" onClick={() => onEdit(c)} aria-label={`Edit ${c.name}`}>
-          <Pencil size={14} aria-hidden="true" /> Edit
-        </button>
+        {/* Everyone who paid for this program, e.g. to send the joining link. */}
+        <a className="icon-btn" href={`/api/payments/export?courseId=${c.id}&status=Paid`} download aria-label={`Download everyone who paid for ${c.name}`} title="Paid list">
+          <Download size={16} />
+        </a>
+        {onForm && (
+          <button type="button" className="icon-btn" onClick={() => onForm(c)} aria-label={`Registration form for ${c.name}`} title="Form"><FileText size={16} /></button>
+        )}
+        <button type="button" className="icon-btn" onClick={() => onEdit(c)} aria-label={`Edit ${c.name}`} title="Edit"><Pencil size={16} /></button>
         {onDelete && (
           <button type="button" className="icon-btn" onClick={() => onDelete(c)} aria-label={`Delete ${c.name}`} title="Delete"><Trash2 size={16} /></button>
         )}
@@ -99,6 +149,14 @@ export default function Programs() {
       : 'The card is removed from the Pricing section on the website.'
     if (!await confirmAction({ title: `Delete "${c.cardTitle || c.name}"?`, text, confirmText: 'Delete card' })) return
     try { await api(`/courses/${c.id}`, { method: 'DELETE' }); toast(`${c.cardTitle || c.name} deleted`); load() }
+    catch (e) { toast(e.message, 'bad') }
+  }
+
+  // Card, sessions and text left out: the API keeps them as they are.
+  async function toggle(c) {
+    const body = { name: c.name, price: c.price, listPrice: c.listPrice, showListPrice: c.showListPrice, paymentUrl: c.paymentUrl,
+      formFirst: c.formFirst, razorpayId: c.razorpayId, isVisible: !c.isVisible }
+    try { await api(`/courses/${c.id}`, { method: 'PUT', body }); toast(`${c.cardTitle || c.name} ${c.isVisible ? 'hidden from' : 'shown on'} the site`); load() }
     catch (e) { toast(e.message, 'bad') }
   }
 
@@ -144,7 +202,7 @@ export default function Programs() {
                   </div>
                   {cards.length === 0 ? <p className="programs__none">No cards; this tab is hidden on the site.</p> : (
                     <ul className="programs">
-                      {cards.map((c) => <Row key={c.id} c={c} onEdit={setEditing} onDelete={remove} onForm={setFormFor} showDate={false} />)}
+                      {cards.map((c) => <Row key={c.id} c={c} onEdit={setEditing} onDelete={remove} onForm={setFormFor} onToggle={toggle} showDate={false} />)}
                     </ul>
                   )}
                 </div>
@@ -159,7 +217,7 @@ export default function Programs() {
                 <span className="muted">To show one again, Edit it and choose a Tab.</span>
               </div>
               <ul className="programs">
-                {courses.filter((c) => c.kind === 'course' && !c.category).map((c) => <Row key={c.id} c={c} onEdit={setEditing} showDate={false} />)}
+                {courses.filter((c) => c.kind === 'course' && !c.category).map((c) => <Row key={c.id} c={c} onEdit={setEditing} onToggle={toggle} showDate={false} />)}
               </ul>
             </section>
           )}
@@ -274,6 +332,17 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
   const setAfter = (v) => setForm((f) => ({ ...f, iconAfter: v }))
   // Put the card right after another one in its tab.
   const tabCards = form ? courses.filter((c) => c.category === form.category && c.id !== course?.id).sort((a, b) => a.sortOrder - b.sortOrder) : []
+  // Only a card on the Pricing section has something to preview; the rest keep the single-column form.
+  const showPreview = hasCard && onPricing
+  const visibility = form && (
+    <label className="toggle field--wide">
+      <input type="checkbox" checked={form.isVisible} onChange={set('isVisible')} disabled={isWebinar} />
+      <span>
+        Show on the site
+        <small>{isWebinar ? 'The main webinar is always shown; the hero sells it.' : 'Off keeps the card here but takes it off the website.'}</small>
+      </span>
+    </label>
+  )
 
   async function save(e) {
     e.preventDefault()
@@ -302,6 +371,7 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
   return (
     <Drawer
       open={!!course && !!form}
+      wide={!!showPreview}
       title={isNew ? 'Add pricing card' : `Edit ${course?.name ?? ''}`}
       subtitle={course && (isNew ? 'It appears in the chosen tab of the Pricing section.' : `Last changed ${fmtDateTime(course.updatedAt)}`)}
       onClose={onClose}
@@ -314,6 +384,7 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
       )}
     >
       {course && form && (
+        <div className={showPreview ? 'course-editor' : undefined}>
         <form id="course-form" className="course-form" onSubmit={save}>
           <FormSection icon={Tag} title="Basics" hint="What the program is called, what it costs, and whether the site shows it.">
             <Field label={isLadder ? 'Name' : 'Name on the site'} wide><input value={form.name} onChange={set('name')} required maxLength={120} /></Field>
@@ -334,36 +405,7 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
                 </label>
               </>
             )}
-            <label className="toggle field--wide">
-              <input type="checkbox" checked={form.isVisible} onChange={set('isVisible')} disabled={isWebinar} />
-              <span>
-                Show on the site
-                {isWebinar && <small>The main webinar is always shown; the hero sells it.</small>}
-              </span>
-            </label>
-          </FormSection>
-
-          <FormSection icon={CreditCard} title="Payment" hint="Where the card's button sends people to pay.">
-            <Field label="Payment link (optional)" wide
-              hint={form.paymentUrl.trim()
-                ? (form.formFirst
-                  ? 'The card\u2019s button opens its registration form (Form button), then this link.'
-                  : 'The card\u2019s button opens this link. Clear it to take registration and payment on the website instead.')
-                : 'Empty: the button opens this card\u2019s registration form (Form button), then Razorpay.'}>
-              <input type="url" value={form.paymentUrl} onChange={set('paymentUrl')} pattern="https://.*" placeholder="https://… or leave empty" />
-            </Field>
-            {form.paymentUrl.trim() && (
-              <label className="toggle field--wide">
-                <input type="checkbox" checked={form.formFirst} onChange={set('formFirst')} />
-                <span>Show form, then go to payment link<small>Visitors fill in the form on the website, then go to the payment link. Their details show in Registrations.</small></span>
-              </label>
-            )}
-            {!form.paymentUrl.trim() && !keysSet && (
-              <p className="notice field--wide">With no payment link, this card takes payment through Razorpay, but no Razorpay keys are saved yet. Add them in Settings, or the button won’t work.</p>
-            )}
-            <Field label="Razorpay page or link ID" hint="Optional, e.g. pl_N7xyz. Razorpay webhook payments carrying this ID are filed under this program; without it they match by price." wide>
-              <input value={form.razorpayId} onChange={set('razorpayId')} placeholder="pl_…" />
-            </Field>
+            {!showPreview && visibility}
           </FormSection>
 
           {hasCard && (
@@ -478,8 +520,47 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
               </div>
             </FormSection>
           )}
+          <FormSection icon={CreditCard} title="Payment" hint="Where the card's button sends people to pay.">
+            <Field label="Payment link (optional)" wide
+              hint={form.paymentUrl.trim()
+                ? (form.formFirst
+                  ? 'The card\u2019s button opens its registration form (Form button), then this link.'
+                  : 'The card\u2019s button opens this link. Clear it to take registration and payment on the website instead.')
+                : 'Empty: the button opens this card\u2019s registration form (Form button), then Razorpay.'}>
+              <input type="url" value={form.paymentUrl} onChange={set('paymentUrl')} pattern="https://.*" placeholder="https://… or leave empty" />
+            </Field>
+            {form.paymentUrl.trim() && (
+              <label className="toggle field--wide">
+                <input type="checkbox" checked={form.formFirst} onChange={set('formFirst')} />
+                <span>Show form, then go to payment link<small>Visitors fill in the form on the website, then go to the payment link. Their details show in Registrations.</small></span>
+              </label>
+            )}
+            {!form.paymentUrl.trim() && !keysSet && (
+              <p className="notice field--wide">With no payment link, this card takes payment through Razorpay, but no Razorpay keys are saved yet. Add them in Settings, or the button won’t work.</p>
+            )}
+            <Field label="Razorpay page or link ID" hint="Optional, e.g. pl_N7xyz. Razorpay webhook payments carrying this ID are filed under this program; without it they match by price." wide>
+              <input value={form.razorpayId} onChange={set('razorpayId')} placeholder="pl_…" />
+            </Field>
+          </FormSection>
           <ErrorNote>{error}</ErrorNote>
         </form>
+        {showPreview && (
+          <aside className="course-editor__aside" aria-label="Card preview">
+            <div className="course-editor__label">
+              <span>Live preview</span>
+              <small>{tabs.find((t) => t.id === form.category)?.name} tab{form.isVisible ? '' : ', hidden'}</small>
+            </div>
+            <CardPreview form={form} />
+            <div className="course-editor__meta">
+              {visibility}
+              <p className="muted">
+                Button opens {form.paymentUrl.trim() ? (form.formFirst ? 'the form, then the payment link' : 'the payment link') : 'the form, then Razorpay'}.
+                A running offer replaces the price on the site.
+              </p>
+            </div>
+          </aside>
+        )}
+        </div>
       )}
     </Drawer>
   )

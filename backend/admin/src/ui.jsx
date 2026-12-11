@@ -4,7 +4,7 @@ import Swal from 'sweetalert2'
 
 /* Popup for every edit form. The native <dialog> gives focus trapping,
    Esc to close and an inert page behind it for free. */
-export function Drawer({ open, title, subtitle, onClose, children, footer }) {
+export function Drawer({ open, title, subtitle, onClose, children, footer, wide = false }) {
   const ref = useRef(null)
   useEffect(() => {
     const d = ref.current
@@ -14,7 +14,7 @@ export function Drawer({ open, title, subtitle, onClose, children, footer }) {
   return (
     <dialog
       ref={ref}
-      className="drawer"
+      className={`drawer${wide ? ' drawer--wide' : ''}`}
       onClose={onClose}
       // No close on a backdrop click: one stray click would throw away a half-filled form. Close button, Cancel or Esc.
       aria-labelledby="drawer-title"
