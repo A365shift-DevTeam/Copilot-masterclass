@@ -85,12 +85,14 @@ const asForm = (c) => ({ ...c, description: c.description ?? '', duration: c.dur
   previewUrl: c.previewUrl ?? '', listPrice: c.listPrice ?? '', icon: c.icon ?? '', iconAfter: c.iconAfter ?? '' })
 
 // One card in a tab: the card as the site shows it (click to edit), then how it pays and its actions.
-function Tile({ c, ...on }) {
+function Tile({ c, drag, setDrag, onMove, ...on }) {
+  const [over, setOver] = useState(false)
+  const sameTab = drag && drag.id !== c.id && drag.category === c.category
   return (
-    <li className={`pcard${c.isVisible ? '' : ' is-hidden'}`}>
-      <button type="button" className="pcard__card" onClick={() => on.onEdit(c)} aria-label={`Edit ${c.cardTitle || c.name}`}>
-        <CardPreview form={asForm(c)} />
-      </button>
+    <li className={`pcard${c.isVisible ? '' : ' is-hidden'}${drag?.id === c.id ? ' is-dragging' : ''}${over ? ' is-over' : ''}`}
+      draggable onDragStart={(e) => { e.dataTransfer.setData('text/plain', c.id); setDrag(c) }} onDragEnd={() => setDrag(null)}
+      onDragOver={(e) => { if (sameTab) { e.preventDefault(); setOver(true) } }} onDragLeave={() => setOver(false)}
+      onDrop={(e) => { e.preventDefault(); setOver(false); if (sameTab) onMove(drag, c) }}>
       <div className="pcard__foot">
         {c.paymentUrl ? (
           <a className="programs__link" href={c.paymentUrl} target="_blank" rel="noopener noreferrer" title={c.paymentUrl}>
@@ -101,6 +103,9 @@ function Tile({ c, ...on }) {
         )}
         <Actions c={c} {...on} />
       </div>
+      <button type="button" className="pcard__card" onClick={() => on.onEdit(c)} aria-label={`Edit ${c.cardTitle || c.name}`}>
+        <CardPreview form={asForm(c)} />
+      </button>
     </li>
   )
 }
@@ -167,6 +172,17 @@ export default function Programs() {
     catch (e) { toast(e.message, 'bad') }
   }
 
+  // Dropped on another card in its tab: takes that card's place (the API renumbers the tab).
+  const [drag, setDrag] = useState(null)
+  async function move(c, target) {
+    const body = { name: c.name, price: c.price, listPrice: c.listPrice, showListPrice: c.showListPrice, paymentUrl: c.paymentUrl,
+      formFirst: c.formFirst, razorpayId: c.razorpayId, isVisible: c.isVisible,
+      card: { category: c.category, cardTitle: c.cardTitle, cta: c.cta, icon: c.icon, iconAfter: c.iconAfter, isFeatured: c.isFeatured,
+        previewUrl: c.previewUrl, position: target.sortOrder + (c.sortOrder < target.sortOrder ? 0.5 : -0.5) } }
+    try { await api(`/courses/${c.id}`, { method: 'PUT', body }); load() }
+    catch (e) { toast(e.message, 'bad') }
+  }
+
   return (
     <>
       <header className="page-head">
@@ -205,7 +221,7 @@ export default function Programs() {
                     </span>
                   </div>
                   <ul className="pcards">
-                    {cards.map((c) => <Tile key={c.id} c={c} onEdit={setEditing} onDelete={remove} onForm={setFormFor} onToggle={toggle} />)}
+                    {cards.map((c) => <Tile key={c.id} c={c} drag={drag} setDrag={setDrag} onMove={move} onEdit={setEditing} onDelete={remove} onForm={setFormFor} onToggle={toggle} />)}
                     <li>
                       <button type="button" className="pcards__add" onClick={() => setEditing({ kind: 'ladder', isNew: true, category: t.id })}>
                         <Plus size={22} aria-hidden="true" />
