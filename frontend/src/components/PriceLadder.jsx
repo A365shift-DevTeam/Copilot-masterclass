@@ -12,11 +12,6 @@ const ICONS = {
   'calendar-check': CalendarCheck, bot: Bot, layers: Layers, gem: Gem,
 }
 export const TAB_ICONS = { once: Ticket, single: AppWindow, bundle: Layers, master: Crown }
-function TabIcon({ id }) {
-  const Icon = TAB_ICONS[id]
-  return <Icon className="pl-tab__icon" aria-hidden="true" />
-}
-
 // Opens the connections to the video's hosts once, on hover/focus, so the player starts faster on click.
 const warmed = new Set()
 export function warmUp(link) {
@@ -158,7 +153,6 @@ export default function PriceLadder() {
             className="pl-tab"
             onClick={() => setActive(i)}
           >
-            {TAB_ICONS[g.id] && <TabIcon id={g.id} />}
             {g.name}
             <span className="pl-tab__count">{g.items.length}</span>
           </button>

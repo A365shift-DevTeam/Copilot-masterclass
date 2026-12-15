@@ -7978,9 +7978,21 @@ html[data-theme="dark"] .pl {
 .pl-panel--single { --pl-a: #2563EB; --pl-b: #38BDF8; }
 .pl-panel--bundle { --pl-a: #7C3AED; --pl-b: #C084FC; }
 .pl-panel--master { --pl-a: #D97706; --pl-b: #FBBF24; }
-.pl-tab__icon { width: 17px; height: 17px; stroke-width: 2; }
-.pl-tab[aria-selected="true"] .pl-tab__icon { color: #4A979F; }
-
+/* Tabs read as buttons, not greyed-out text; the active one is filled with the brand gradient. */
+.pl-tab { --pl-a: #4A979F; --pl-b: #66A95A; }
+.pl__tabs { gap: 8px; padding: 6px; }
+.pl-tab {
+  color: var(--pl-ink);
+  background: var(--pl-card);
+  box-shadow: inset 0 0 0 1px var(--pl-line), 0 1px 2px rgba(16, 24, 40, 0.06);
+}
+.pl-tab:hover { box-shadow: inset 0 0 0 1.5px var(--pl-a), 0 2px 6px rgba(16, 24, 40, 0.1); }
+.pl-tab[aria-selected="true"] {
+  color: #FFFFFF;
+  background: linear-gradient(90deg, var(--pl-a), var(--pl-b));
+  box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--pl-a) 60%, transparent);
+}
+.pl-tab[aria-selected="true"] .pl-tab__count { background: rgba(255, 255, 255, 0.25); color: #FFFFFF; }
 .pl-card {
   position: relative; overflow: hidden; padding-top: 26px;
   border-radius: 18px;
