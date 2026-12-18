@@ -28,6 +28,7 @@ public class AppDb(DbContextOptions<AppDb> options) : DbContext(options), IAppDb
             e.Property(c => c.Price).HasPrecision(12, 2);
             e.Property(c => c.ListPrice).HasPrecision(12, 2);
         });
+        b.Entity<CourseSession>().Property(s => s.Price).HasPrecision(12, 2);
         b.Entity<Payment>(e =>
         {
             e.Property(p => p.Amount).HasPrecision(12, 2);

@@ -47,6 +47,8 @@ public class CourseSession
     public string? Language { get; set; }
     public string? PaymentUrl { get; set; } // this date's own payment link; empty = the program's
     public bool IsFull { get; set; } // sold out: the website shows "Full" instead of Register
+    public string? ButtonText { get; set; } // the date card's button; empty = "Register"
+    public decimal? Price { get; set; } // this date's price, shown on its card and charged at checkout; empty = the program's
 
     public DateTimeOffset Ends => EndsAt ?? StartsAt.AddDays(1);
 

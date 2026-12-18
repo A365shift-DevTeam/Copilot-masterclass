@@ -18,9 +18,6 @@ public class CheckoutService(IAppDbContext db, ISettingsStore settings, IRazorpa
         // Only programs shown on the website, taking payment here (no payment link) or asking the form before their link.
         var hasLink = !string.IsNullOrEmpty(c?.PaymentUrl);
         if (c is null || !c.IsVisible || c.Category is null || (hasLink && !c.FormFirst)) throw AppException.NotFound();
-        var rz = await settings.RazorpayAsync();
-        if (!hasLink && (rz.KeyId is null || rz.KeySecret is null)) throw new AppException(503, "Online payment isn't set up yet.");
-
         var form = Checkout.ReadAnswers(c.FormFields.OrderBy(f => f.SortOrder).Select(Checkout.ToDto), body?.Answers);
         if (form.Error is not null) throw AppException.Bad(form.Error);
 
@@ -34,14 +31,18 @@ public class CheckoutService(IAppDbContext db, ISettingsStore settings, IRazorpa
         if (chosen is not null)
             form.Answers.Insert(0, new AnswerDto("session", "Session", chosen.Label()));
         var best = OfferPricing.Best(c, await Catalog.LiveOffers(db, now), now);
-        var price = best?.Price ?? c.Price;
-        if (hasLink)
+        // A date with its own price charges that; otherwise the live offer's, else the program's.
+        var price = chosen?.Price ?? best?.Price ?? c.Price;
+        // A date with its own link pays there, even when the program takes payment on the site.
+        if (hasLink || chosen?.PaymentUrl is not null)
         {
             // Saved as an unpaid registration; the link takes the money. "link-" keeps it apart from Razorpay order IDs.
             Save($"link-{Guid.NewGuid():N}", c, price, form);
             await db.SaveChangesAsync();
             return new { redirect = chosen?.PaymentUrl ?? best?.Item.SalePaymentUrl ?? c.PaymentUrl };
         }
+        var rz = await settings.RazorpayAsync();
+        if (rz.KeyId is null || rz.KeySecret is null) throw new AppException(503, "Online payment isn't set up yet.");
         if (price < 1) throw AppException.Bad("This program can't be paid for online. Please contact us.");
 
         var receipt = $"{c.Key}-{Guid.NewGuid():N}";

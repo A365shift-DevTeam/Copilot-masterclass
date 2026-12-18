@@ -56,7 +56,7 @@ export default function HeroDates() {
               <li key={x.id} className={past ? 'is-hidden' : ''}>
                 <div className="programs__name">
                   <strong><CalendarDays size={15} aria-hidden="true" /> {fmtDate(x.startsAt, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</strong>
-                  <span>{x.endsAt ? `${time(x.startsAt)} to ${time(x.endsAt)} IST` : 'All day'}{x.language ? `, ${x.language}` : ''}{x.paymentUrl ? ', own link' : ''}</span>
+                  <span>{x.endsAt ? `${time(x.startsAt)} to ${time(x.endsAt)} IST` : 'All day'}{x.language ? `, ${x.language}` : ''}{x.price != null ? `, ₹${x.price.toLocaleString('en-IN')}` : ''}{x.paymentUrl ? ', own link' : ''}</span>
                 </div>
                 <div>
                   {x.isFull && !past && <span className="pill pill--neutral">Full</span>}{' '}
@@ -65,7 +65,7 @@ export default function HeroDates() {
                     : <span className="pill pill--registered">Coming up</span>}
                 </div>
                 <div className="programs__actions">
-                  <button type="button" className="btn btn--sm" onClick={() => setEditing({ ...x, startsAt: toIstInput(x.startsAt), endsAt: toIstInput(x.endsAt), language: x.language ?? '', paymentUrl: x.paymentUrl ?? '' })}>
+                  <button type="button" className="btn btn--sm" onClick={() => setEditing({ ...x, startsAt: toIstInput(x.startsAt), endsAt: toIstInput(x.endsAt), language: x.language ?? '', paymentUrl: x.paymentUrl ?? '', buttonText: x.buttonText ?? '', price: x.price ?? '' })}>
                     <Pencil size={14} aria-hidden="true" /> Edit
                   </button>
                   <button type="button" className="icon-btn" onClick={() => remove(x)} aria-label="Delete this date" title="Delete"><Trash2 size={16} /></button>
@@ -84,7 +84,7 @@ function DateForm({ date, onClose, onSaved }) {
   const [form, setForm] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  useEffect(() => { setForm(date ? { startsAt: date.startsAt, endsAt: date.endsAt, language: date.language, paymentUrl: date.paymentUrl ?? '', isFull: !!date.isFull } : null); setError('') }, [date])
+  useEffect(() => { setForm(date ? { startsAt: date.startsAt, endsAt: date.endsAt, language: date.language, paymentUrl: date.paymentUrl ?? '', isFull: !!date.isFull, buttonText: date.buttonText ?? '', price: date.price ?? '' } : null); setError('') }, [date])
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
   async function save(e) {
@@ -92,7 +92,7 @@ function DateForm({ date, onClose, onSaved }) {
     setBusy(true)
     setError('')
     try {
-      const body = { startsAt: fromIstInput(form.startsAt), endsAt: fromIstInput(form.endsAt), language: form.language, paymentUrl: form.paymentUrl, isFull: form.isFull }
+      const body = { startsAt: fromIstInput(form.startsAt), endsAt: fromIstInput(form.endsAt), language: form.language, paymentUrl: form.paymentUrl, isFull: form.isFull, buttonText: form.buttonText, price: form.price === '' ? null : Number(form.price) }
       await api(date.isNew ? '/hero-dates' : `/hero-dates/${date.id}`, { method: date.isNew ? 'POST' : 'PUT', body })
       toast(date.isNew ? 'Date added to the website' : 'Date saved')
       onSaved()
@@ -118,6 +118,8 @@ function DateForm({ date, onClose, onSaved }) {
           <Field label="Starts"><input type="datetime-local" value={form.startsAt} onChange={set('startsAt')} required /></Field>
           <Field label="Ends" hint="Leave empty for an all-day date."><input type="datetime-local" value={form.endsAt} min={form.startsAt} onChange={set('endsAt')} /></Field>
           <Field label="Language" wide><input value={form.language} onChange={set('language')} placeholder="Tamil" maxLength={40} /></Field>
+          <Field label="Button text" hint="Leave empty for “Register”."><input value={form.buttonText} onChange={set('buttonText')} placeholder="Register" maxLength={30} /></Field>
+          <Field label="Price (₹)" hint="Shown on the date and charged at checkout. Leave empty for the webinar's price."><input type="number" min="1" step="1" value={form.price} onChange={set('price')} placeholder="999" /></Field>
           <Field label="Payment link" hint="Optional. Leave empty to use the webinar's link from Programs." wide><input type="url" value={form.paymentUrl} onChange={set('paymentUrl')} placeholder="https://" /></Field>
           <label className="toggle">
             <input type="checkbox" checked={form.isFull} onChange={(e) => setForm((f) => ({ ...f, isFull: e.target.checked }))} />

@@ -195,7 +195,7 @@ public class CourseService(IAppDbContext db, ISettingsStore settings, ICurrentUs
 }
 
 public record CourseDto(string? Name, decimal Price, decimal? ListPrice, string? PaymentUrl, string? RazorpayId, bool IsVisible, string? Description = null, string? Duration = null, CardDto? Card = null, List<SessionDto>? Sessions = null, bool FormFirst = false, bool ShowListPrice = false);
-public record SessionDto(DateTimeOffset StartsAt, DateTimeOffset? EndsAt, string? Language, string? PaymentUrl = null, bool IsFull = false);
+public record SessionDto(DateTimeOffset StartsAt, DateTimeOffset? EndsAt, string? Language, string? PaymentUrl = null, bool IsFull = false, string? ButtonText = null, decimal? Price = null);
 // How a program appears as a Pricing section card. Null Category takes it off the Pricing section.
 // Position: where in its tab, as a sort value (e.g. another card's SortOrder + 0.5 for "after it"); null keeps it.
 public record CardDto(string? Category, string? CardTitle, string? Cta, string? Icon, bool IsFeatured, double? Position, string? IconAfter = null, string? PreviewUrl = null);

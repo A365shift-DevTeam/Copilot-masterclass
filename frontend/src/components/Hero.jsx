@@ -5,7 +5,7 @@ import CopilotOrbit from './CopilotOrbit.jsx'
 import TrainerProfile from './TrainerProfile.jsx'
 import CourseDialog, { rippleClick } from './CourseDialog.jsx'
 import { startCheckout } from './CheckoutDialog.jsx'
-import { WEBINAR_DATE, HERO_PRICES, DATES, TESTIMONIALS } from '../data/content.js'
+import { WEBINAR_DATE, HERO_PRICES, DATES, TESTIMONIALS, CHECKOUT } from '../data/content.js'
 import SaleBanner, { SalePrice } from './ui/SaleBanner.jsx'
 import AppStack from './ui/AppStack.jsx'
 
@@ -27,17 +27,22 @@ function DateRow({ text }) {
    the webinar's). A full date shows a greyed "Full" instead. */
 function DateLeaf({ date }) {
   const url = date.url || HERO_PRICES[0].url
+  // The site's form works without any link: a date with none still gets its button.
+  const canRegister = url || CHECKOUT.webinar
   return (
     <li className={`leaf${date.full ? ' leaf--full' : ''}`}>
       <span className="leaf__mon">{date.mon} {date.year}</span>
+      {/* The language decides which date people pick, so it gets the card's top-left corner. */}
+      {date.language && <span className="leaf__lang">{date.language}</span>}
       <span className="leaf__day">{date.day}</span>
       <span className="leaf__wd">{date.weekday}</span>
-      <span className="leaf__time">{date.time}{date.language ? ` · ${date.language}` : ''}</span>
+      <span className="leaf__time">{date.time}</span>
+      {date.price != null && <span className="leaf__price"><SalePrice price={date.price} /></span>}
       {date.full ? <span className="leaf__btn leaf__btn--full">Full</span>
-        : url && (
-          <a href={url} target="_blank" rel="noopener noreferrer" className="leaf__btn"
-            aria-label={`Register for ${date.text}`} onClick={(e) => startCheckout(e, 'webinar', date.id)}>
-            Register
+        : canRegister && (
+          <a href={url || '#'} target="_blank" rel="noopener noreferrer" className="leaf__btn"
+            aria-label={`${date.button} for ${date.text}`} onClick={(e) => startCheckout(e, 'webinar', date.id)}>
+            {date.button}
           </a>
         )}
     </li>

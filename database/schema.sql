@@ -631,5 +631,27 @@ BEGIN
     VALUES ('20261218070842_SessionLinkAndFull', '9.0.6');
     END IF;
 END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261218120000_SessionButtonAndPrice') THEN
+    ALTER TABLE "CourseSession" ADD "ButtonText" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261218120000_SessionButtonAndPrice') THEN
+    ALTER TABLE "CourseSession" ADD "Price" numeric(12,2);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261218120000_SessionButtonAndPrice') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261218120000_SessionButtonAndPrice', '9.0.6');
+    END IF;
+END $EF$;
 COMMIT;
 

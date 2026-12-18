@@ -1435,6 +1435,9 @@ html[data-theme="light"] .nav-over-pass .nav.solid .theme-toggle {
   position: relative;
   display: grid;
   place-items: center;
+  /* Top, not centred: the date cards made the text column tall, which pushed the orbit down. */
+  align-self: start;
+  align-content: start;
   justify-self: stretch;
   width: 100%;
   min-height: min(560px, 88vw, 66vh);
@@ -8474,7 +8477,7 @@ html[data-theme] .hero .hero__when { margin-top: 24px; }
 }
 .leaf__mon {
   align-self: stretch; padding: 5px 0;
-  background: var(--amber); color: #2B1B00;
+  background: linear-gradient(to right, #4D9AA1, #65A859); color: #fff; /* the Register button's green gradient */
   font-family: var(--font-display); font-weight: 700; font-size: 13px; letter-spacing: .01em;
 }
 .leaf__day {
@@ -8483,13 +8486,22 @@ html[data-theme] .hero .hero__when { margin-top: 24px; }
 }
 .leaf__wd { margin-top: 2px; font-family: var(--font-display); font-weight: 600; font-size: 14px; color: var(--hl-ink, #fff); }
 .leaf__time { margin: 2px 8px 10px; font-size: 12.5px; line-height: 1.35; color: var(--hl-ink-2, #B8C2CC); }
+.leaf__lang {
+  align-self: flex-start; margin: 8px 0 0 10px; padding: 2px 10px; border-radius: 999px;
+  /* The FREE BONUS tag's amber, so the language reads as the thing to pick. */
+  background: #FFB000; color: #1b1b1b; box-shadow: 0 4px 12px rgba(255, 176, 0, .35);
+  font-family: var(--font-display); font-weight: 800; font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase;
+}
+.leaf--full .leaf__lang { filter: grayscale(1); }
+.leaf__price { margin: -4px 0 10px; color: var(--amber); font-family: var(--font-display); font-weight: 800; font-size: 18px; line-height: 1; }
 .leaf__btn {
   margin-top: auto; width: calc(100% - 24px); padding: 7px 0; border-radius: 8px;
   background: linear-gradient(to right, #4D9AA1, #65A859);
   font-family: var(--font-display); font-weight: 700; font-size: 14px; line-height: 1.2;
   color: #fff; text-decoration: none; transition: filter .18s;
 }
-.leaf__btn:hover { filter: brightness(1.12); }
+/* color: the global a:hover (green) outranks .leaf__btn and turned the text green on the green button. */
+.leaf__btn:hover { filter: brightness(1.12); color: #fff; }
 .leaf__btn:focus-visible { outline: 2px solid #65A859; outline-offset: 3px; }
 .leaf--full { opacity: .75; }
 .leaf--full .leaf__mon { background: rgba(127, 140, 150, .6); color: #fff; }
@@ -8499,7 +8511,18 @@ html[data-theme] .hero .hero__when { margin-top: 24px; }
 html[data-theme="light"] .leaf { --amber: #D97706; border-color: rgba(217, 119, 6, .38); background: rgba(217, 119, 6, .07); }
 html[data-theme="light"] .leaf__mon { color: #fff; }
 html[data-theme="light"] .leaf--full .leaf__btn--full { color: #4B5563; }
-@media (max-width: 480px) { .leaf { width: calc(50% - 6px); } }
+/* Phones: three dates across (a fourth wraps), everything inside scaled to the narrower card. */
+@media (max-width: 480px) {
+  .leaves { gap: 8px; }
+  .leaf { width: calc((100% - 16px) / 3); padding-bottom: 8px; border-radius: 10px; }
+  .leaf__mon { padding: 4px 0; font-size: 11px; }
+  .leaf__lang { margin: 6px 0 0 6px; padding: 1px 7px; font-size: 9px; letter-spacing: .03em; }
+  .leaf__day { margin-top: 4px; font-size: 32px; }
+  .leaf__wd { font-size: 12px; }
+  .leaf__time { margin: 2px 4px 8px; font-size: 10.5px; }
+  .leaf__price { font-size: 15px; margin-bottom: 8px; }
+  .leaf__btn { width: calc(100% - 12px); padding: 6px 0; font-size: 12px; border-radius: 7px; }
+}
 .hero .hero__cta { margin-top: 28px; }
 /* The prompt guide as a plain line with its icon, not another box. */
 .hero .hero-perk { margin-top: 22px; padding: 0; background: none; border: 0; }

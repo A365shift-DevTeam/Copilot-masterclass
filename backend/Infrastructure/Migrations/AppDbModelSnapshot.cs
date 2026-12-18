@@ -260,6 +260,9 @@ namespace Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("EndsAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("ButtonText")
+                        .HasColumnType("text");
+
                     b.Property<bool>("IsFull")
                         .HasColumnType("boolean");
 
@@ -268,6 +271,10 @@ namespace Infrastructure.Migrations
 
                     b.Property<string>("PaymentUrl")
                         .HasColumnType("text");
+
+                    b.Property<decimal?>("Price")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
 
                     b.Property<DateTimeOffset>("StartsAt")
                         .HasColumnType("timestamp with time zone");

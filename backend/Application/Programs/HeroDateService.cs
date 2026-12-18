@@ -14,7 +14,7 @@ public class HeroDateService(IAppDbContext db, ICurrentUser me)
     {
         var w = await Webinar();
         var dates = await db.Sessions.AsNoTracking().Where(x => x.CourseId == w.Id).OrderBy(x => x.StartsAt).ToListAsync();
-        return dates.Select(x => new { x.Id, x.StartsAt, x.EndsAt, x.Language, x.PaymentUrl, x.IsFull });
+        return dates.Select(x => new { x.Id, x.StartsAt, x.EndsAt, x.Language, x.PaymentUrl, x.IsFull, x.ButtonText, x.Price });
     }
 
     public async Task<int> AddAsync(SessionDto dto)
@@ -54,6 +54,8 @@ public class HeroDateService(IAppDbContext db, ICurrentUser me)
         x.Language = Text.Clean(dto.Language);
         x.PaymentUrl = Text.Clean(dto.PaymentUrl);
         x.IsFull = dto.IsFull;
+        x.ButtonText = Text.Clean(dto.ButtonText);
+        x.Price = dto.Price;
     }
 
     static string? Validate(SessionDto d)
@@ -61,6 +63,8 @@ public class HeroDateService(IAppDbContext db, ICurrentUser me)
         if (d.StartsAt == default) return "Choose when the session starts.";
         if (d.EndsAt is not null && d.EndsAt <= d.StartsAt) return "The session must end after it starts.";
         if (d.Language is { Length: > 40 }) return "Keep the language to 40 characters.";
+        if (d.ButtonText?.Trim() is { Length: > 30 }) return "Keep the button text to 30 characters.";
+        if (d.Price is < 1) return "Enter a price of at least ₹1, or leave it empty to use the webinar's price.";
         if (!string.IsNullOrWhiteSpace(d.PaymentUrl) && !(Uri.TryCreate(d.PaymentUrl.Trim(), UriKind.Absolute, out var u) && u.Scheme is "http" or "https"))
             return "Enter the payment link as a full web address starting with https://.";
         return null;

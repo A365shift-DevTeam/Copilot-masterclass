@@ -28,7 +28,7 @@ export const NAV_LINKS = [
 export let WEBINAR_DATE = ''
 /* The webinar's later dates from the admin (after the one in WEBINAR_DATE), written the same way. */
 export let MORE_DATES = []
-/* Every upcoming date, { id, text, url, full, mon, day, weekday, year, time, language }: what the hero's per-date Register chips read. */
+/* Every upcoming date, { id, text, url, full, button, price, mon, day, weekday, year, time, language }: what the hero's per-date Register chips read. */
 export let DATES = []
 
 /* The webinar the hero sells: its Register button and "View details" popup. `name`, `price`,
@@ -331,6 +331,7 @@ export function applySiteData({ courses = [], whatsappUrl, pricingTabs = [], tes
           const p = istParts(d.startsAt, { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })
           return {
             id: d.id, text: whenLine(d), url: d.paymentUrl || null, full: !!d.isFull,
+            button: d.buttonText || 'Register', price: d.price ?? null,
             // The calendar leaf: month strip, big day, weekday, and the time line.
             mon: p.month, day: p.day, weekday: p.weekday, year: p.year,
             time: d.endsAt ? `${istTime(d.startsAt, true)} – ${istTime(d.endsAt, true)} IST` : 'All day', language: d.language || '',
