@@ -5,19 +5,42 @@ import CopilotOrbit from './CopilotOrbit.jsx'
 import TrainerProfile from './TrainerProfile.jsx'
 import CourseDialog, { rippleClick } from './CourseDialog.jsx'
 import { startCheckout } from './CheckoutDialog.jsx'
-import { WEBINAR_DATE, HERO_PRICES, MORE_DATES, TESTIMONIALS } from '../data/content.js'
+import { WEBINAR_DATE, HERO_PRICES, DATES, TESTIMONIALS } from '../data/content.js'
 import SaleBanner, { SalePrice } from './ui/SaleBanner.jsx'
 import AppStack from './ui/AppStack.jsx'
 
 /* One date row. Every row beats in step: a row that appears later (once the admin dates load)
-   starts part-way into the 2.4s cycle, fixed when it mounts, so all share the page's clock. */
-function DateRow({ text, more }) {
+   starts part-way into the 2.4s cycle, fixed when it mounts, so all share the page's clock.
+   Used only for the "New dates announced soon" line; real dates are DateLeaf cards. */
+function DateRow({ text }) {
   const [delay] = useState(() => `-${Math.round(performance.now() % 2400)}ms`)
   return (
-    <p className={`hero__date${more ? ' hero__date--more' : ''}`} style={{ animationDelay: delay }}>
+    <p className="hero__date" style={{ animationDelay: delay }}>
       <CalendarDays aria-hidden="true" />
       {text}
     </p>
+  )
+}
+
+/* One webinar date as a wall-calendar leaf: month strip, big day, weekday and time, then Register.
+   Register opens that date's registration (the site's form, else the date's own payment link, else
+   the webinar's). A full date shows a greyed "Full" instead. */
+function DateLeaf({ date }) {
+  const url = date.url || HERO_PRICES[0].url
+  return (
+    <li className={`leaf${date.full ? ' leaf--full' : ''}`}>
+      <span className="leaf__mon">{date.mon} {date.year}</span>
+      <span className="leaf__day">{date.day}</span>
+      <span className="leaf__wd">{date.weekday}</span>
+      <span className="leaf__time">{date.time}{date.language ? ` · ${date.language}` : ''}</span>
+      {date.full ? <span className="leaf__btn leaf__btn--full">Full</span>
+        : url && (
+          <a href={url} target="_blank" rel="noopener noreferrer" className="leaf__btn"
+            aria-label={`Register for ${date.text}`} onClick={(e) => startCheckout(e, 'webinar', date.id)}>
+            Register
+          </a>
+        )}
+    </li>
   )
 }
 
@@ -153,9 +176,9 @@ export default function Hero() {
               </span>
             </h1>
             <div className="hero__when">
-              <DateRow text={WEBINAR_DATE} />
-              {/* Later dates set in the admin, one row each, written like the first. */}
-              {MORE_DATES.map((d) => <DateRow key={d} text={d} more />)}
+              {DATES.length ? (
+                <ul className="leaves" aria-label="Webinar dates">{DATES.map((d) => <DateLeaf key={d.id} date={d} />)}</ul>
+              ) : <DateRow text={WEBINAR_DATE} />}
             </div>
             {/* The main offer (the one the Meta ads promote) sits up here, not in the table. */}
             <SaleBanner />

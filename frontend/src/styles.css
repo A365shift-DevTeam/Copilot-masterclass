@@ -8174,7 +8174,6 @@ html[data-theme="dark"] .checkout-dialog__error { background: rgba(239, 68, 68, 
 @keyframes hero-more-bob { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(2px); } }
 /* No upward lift on the hero text: with more dates the column grows, and the lift pushed its top under the navbar. */
 /* Later webinar dates under the first: same row style, packed closer together. */
-.hero__date--more { margin-top: 6px; }
 /* The hero text sits a little in from the logo's line on wide screens. */
 @media (min-width: 900px) { .hero__col { padding-left: clamp(16px, 3vw, 48px); } }
 /* The hero's Register button, about 25% larger than the base hero button so it outranks "View details". */
@@ -8463,7 +8462,44 @@ html[data-theme="dark"] .hero__col {
 /* The date keeps its own amber and breathing (.hero__date above). */
 html[data-theme] .hero .hero__when { margin-top: 24px; }
 /* Several dates: a tight list (the first row keeps its spacing to the pitch above). */
-html[data-theme] .hero .hero__date--more { margin-top: 4px; }
+
+/* Dates as wall-calendar leaves in a row; each carries its own Register button. */
+.leaves { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.leaf {
+  --amber: #FFB000;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  width: 148px; padding: 0 0 12px; overflow: hidden;
+  border: 1px solid rgba(255, 176, 0, .32); border-radius: 12px;
+  background: rgba(255, 176, 0, .06);
+}
+.leaf__mon {
+  align-self: stretch; padding: 5px 0;
+  background: var(--amber); color: #2B1B00;
+  font-family: var(--font-display); font-weight: 700; font-size: 13px; letter-spacing: .01em;
+}
+.leaf__day {
+  margin-top: 6px; color: var(--amber);
+  font-family: var(--font-display); font-weight: 700; font-size: 46px; line-height: 1; letter-spacing: -0.04em;
+}
+.leaf__wd { margin-top: 2px; font-family: var(--font-display); font-weight: 600; font-size: 14px; color: var(--hl-ink, #fff); }
+.leaf__time { margin: 2px 8px 10px; font-size: 12.5px; line-height: 1.35; color: var(--hl-ink-2, #B8C2CC); }
+.leaf__btn {
+  margin-top: auto; width: calc(100% - 24px); padding: 7px 0; border-radius: 8px;
+  background: linear-gradient(to right, #4D9AA1, #65A859);
+  font-family: var(--font-display); font-weight: 700; font-size: 14px; line-height: 1.2;
+  color: #fff; text-decoration: none; transition: filter .18s;
+}
+.leaf__btn:hover { filter: brightness(1.12); }
+.leaf__btn:focus-visible { outline: 2px solid #65A859; outline-offset: 3px; }
+.leaf--full { opacity: .75; }
+.leaf--full .leaf__mon { background: rgba(127, 140, 150, .6); color: #fff; }
+.leaf--full .leaf__day { color: var(--hl-ink-2, #B8C2CC); }
+.leaf__btn--full { background: rgba(127, 140, 150, .25); color: inherit; cursor: default; }
+.leaf__btn--full:hover { filter: none; }
+html[data-theme="light"] .leaf { --amber: #D97706; border-color: rgba(217, 119, 6, .38); background: rgba(217, 119, 6, .07); }
+html[data-theme="light"] .leaf__mon { color: #fff; }
+html[data-theme="light"] .leaf--full .leaf__btn--full { color: #4B5563; }
+@media (max-width: 480px) { .leaf { width: calc(50% - 6px); } }
 .hero .hero__cta { margin-top: 28px; }
 /* The prompt guide as a plain line with its icon, not another box. */
 .hero .hero-perk { margin-top: 22px; padding: 0; background: none; border: 0; }

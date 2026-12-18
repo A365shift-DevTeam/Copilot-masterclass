@@ -260,7 +260,13 @@ namespace Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("EndsAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("IsFull")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Language")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PaymentUrl")
                         .HasColumnType("text");
 
                     b.Property<DateTimeOffset>("StartsAt")

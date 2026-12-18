@@ -9,10 +9,10 @@ const API = import.meta.env.VITE_API_URL
 /* Every Register / Enrol / Reserve button calls this on click. When the program
    takes payment on the site it opens the registration form and returns true (the
    link's own href is the fallback when it doesn't, or the API is unreachable). */
-export function startCheckout(e, key) {
+export function startCheckout(e, key, sessionId = null) {
   if (!API || !CHECKOUT[key]) return false
   e?.preventDefault()
-  window.dispatchEvent(new CustomEvent('site:checkout', { detail: key }))
+  window.dispatchEvent(new CustomEvent('site:checkout', { detail: { key, sessionId } }))
   return true
 }
 
@@ -39,12 +39,13 @@ async function post(path, body) {
 /* The registration form for one program, then Razorpay Checkout. Mounted once in App. */
 export default function CheckoutDialog() {
   const [key, setKey] = useState(null)
+  const [sessionId, setSessionId] = useState(null)
   const [answers, setAnswers] = useState({})
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    const open = (e) => { setKey(e.detail); setAnswers({}); setError('') }
+    const open = (e) => { setKey(e.detail.key); setSessionId(e.detail.sessionId ?? null); setAnswers({}); setError('') }
     window.addEventListener('site:checkout', open)
     return () => window.removeEventListener('site:checkout', open)
   }, [])
@@ -57,7 +58,7 @@ export default function CheckoutDialog() {
     setBusy(true)
     setError('')
     try {
-      const [order] = await Promise.all([post(`checkout/${key}`, { answers }), program.paysByLink ? null : loadRazorpay()])
+      const [order] = await Promise.all([post(`checkout/${key}`, { answers, sessionId }), program.paysByLink ? null : loadRazorpay()])
       // A card with a payment link saves the form, then hands over to that link.
       if (order.redirect) return window.location.assign(order.redirect)
       await loadRazorpay()

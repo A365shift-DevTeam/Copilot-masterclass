@@ -45,6 +45,8 @@ public class CourseSession
     public DateTimeOffset StartsAt { get; set; }
     public DateTimeOffset? EndsAt { get; set; }
     public string? Language { get; set; }
+    public string? PaymentUrl { get; set; } // this date's own payment link; empty = the program's
+    public bool IsFull { get; set; } // sold out: the website shows "Full" instead of Register
 
     public DateTimeOffset Ends => EndsAt ?? StartsAt.AddDays(1);
 

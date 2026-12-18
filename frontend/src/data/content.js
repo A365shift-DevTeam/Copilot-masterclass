@@ -28,6 +28,8 @@ export const NAV_LINKS = [
 export let WEBINAR_DATE = ''
 /* The webinar's later dates from the admin (after the one in WEBINAR_DATE), written the same way. */
 export let MORE_DATES = []
+/* Every upcoming date, { id, text, url, full, mon, day, weekday, year, time, language }: what the hero's per-date Register chips read. */
+export let DATES = []
 
 /* The webinar the hero sells: its Register button and "View details" popup. `name`, `price`,
    `url` and the dates come from the admin. The popup shows `title`, the `meta` date line, `desc`
@@ -325,6 +327,15 @@ export function applySiteData({ courses = [], whatsappUrl, pricingTabs = [], tes
         // The API sends the next date; once every date has passed there is none to show.
         if (!c.startsAt && courses.some((x) => x.key === 'webinar')) WEBINAR_DATE = 'New dates announced soon'
         MORE_DATES = (c.upcoming ?? []).slice(1).map(whenLine)
+        DATES = (c.upcoming ?? []).map((d) => {
+          const p = istParts(d.startsAt, { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })
+          return {
+            id: d.id, text: whenLine(d), url: d.paymentUrl || null, full: !!d.isFull,
+            // The calendar leaf: month strip, big day, weekday, and the time line.
+            mon: p.month, day: p.day, weekday: p.weekday, year: p.year,
+            time: d.endsAt ? `${istTime(d.startsAt, true)} – ${istTime(d.endsAt, true)} IST` : 'All day', language: d.language || '',
+          }
+        })
       }
       if (c.key === 'webinar' && c.startsAt) {
         const longSpan = c.endsAt ? ` · ${istTime(c.startsAt)} – ${istTime(c.endsAt)} IST` : ''

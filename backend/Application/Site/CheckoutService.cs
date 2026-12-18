@@ -26,8 +26,13 @@ public class CheckoutService(IAppDbContext db, ISettingsStore settings, IRazorpa
 
         var now = DateTimeOffset.UtcNow;
         // Registrations are for the next date: saved as a "Session" answer, so they can be filtered by date.
-        if (CourseSession.Upcoming(c.Sessions, now).FirstOrDefault() is { } next)
-            form.Answers.Insert(0, new AnswerDto("session", "Session", next.Label()));
+        // A Register chip beside a date names that date; any other button means the next one.
+        var upcoming = CourseSession.Upcoming(c.Sessions, now);
+        var chosen = body?.SessionId is int sid ? upcoming.FirstOrDefault(x => x.Id == sid) ?? throw AppException.Bad("That date is no longer available. Refresh the page to see the current dates.")
+            : upcoming.FirstOrDefault();
+        if (chosen is { IsFull: true }) throw AppException.Bad("That date is full. Please choose another date.");
+        if (chosen is not null)
+            form.Answers.Insert(0, new AnswerDto("session", "Session", chosen.Label()));
         var best = OfferPricing.Best(c, await Catalog.LiveOffers(db, now), now);
         var price = best?.Price ?? c.Price;
         if (hasLink)
@@ -35,7 +40,7 @@ public class CheckoutService(IAppDbContext db, ISettingsStore settings, IRazorpa
             // Saved as an unpaid registration; the link takes the money. "link-" keeps it apart from Razorpay order IDs.
             Save($"link-{Guid.NewGuid():N}", c, price, form);
             await db.SaveChangesAsync();
-            return new { redirect = best?.Item.SalePaymentUrl ?? c.PaymentUrl };
+            return new { redirect = chosen?.PaymentUrl ?? best?.Item.SalePaymentUrl ?? c.PaymentUrl };
         }
         if (price < 1) throw AppException.Bad("This program can't be paid for online. Please contact us.");
 
@@ -84,5 +89,5 @@ public class CheckoutService(IAppDbContext db, ISettingsStore settings, IRazorpa
     }
 }
 
-public record CheckoutRequest(Dictionary<string, JsonElement>? Answers);
+public record CheckoutRequest(Dictionary<string, JsonElement>? Answers, int? SessionId = null);
 public record VerifyRequest(string? OrderId, string? PaymentId, string? Signature);
