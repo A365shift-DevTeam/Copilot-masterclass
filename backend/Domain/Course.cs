@@ -49,6 +49,7 @@ public class CourseSession
     public bool IsFull { get; set; } // sold out: the website shows "Full" instead of Register
     public string? ButtonText { get; set; } // the date card's button; empty = "Register"
     public decimal? Price { get; set; } // this date's price, shown on its card and charged at checkout; empty = the program's
+    public bool IsFeatured { get; set; } // the website's date card gets a moving highlight border
 
     public DateTimeOffset Ends => EndsAt ?? StartsAt.AddDays(1);
 

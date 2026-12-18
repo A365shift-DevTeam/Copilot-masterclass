@@ -30,7 +30,7 @@ function DateLeaf({ date }) {
   // The site's form works without any link: a date with none still gets its button.
   const canRegister = url || CHECKOUT.webinar
   return (
-    <li className={`leaf${date.full ? ' leaf--full' : ''}`}>
+    <li className={`leaf${date.full ? ' leaf--full' : ''}${date.featured ? ' leaf--featured' : ''}`}>
       <span className="leaf__mon">{date.mon} {date.year}</span>
       {/* The language decides which date people pick, so it gets the card's top-left corner. */}
       {date.language && <span className="leaf__lang">{date.language}</span>}

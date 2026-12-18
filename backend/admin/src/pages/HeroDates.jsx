@@ -60,6 +60,7 @@ export default function HeroDates() {
                 </div>
                 <div>
                   {x.isFull && !past && <span className="pill pill--neutral">Full</span>}{' '}
+                  {x.isFeatured && !past && <span className="pill pill--paid">Highlighted</span>}{' '}
                   {past ? <span className="pill pill--neutral">Past</span>
                     : x.id === nextId ? <span className="pill pill--paid">Showing now</span>
                     : <span className="pill pill--registered">Coming up</span>}
@@ -84,7 +85,7 @@ function DateForm({ date, onClose, onSaved }) {
   const [form, setForm] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  useEffect(() => { setForm(date ? { startsAt: date.startsAt, endsAt: date.endsAt, language: date.language, paymentUrl: date.paymentUrl ?? '', isFull: !!date.isFull, buttonText: date.buttonText ?? '', price: date.price ?? '' } : null); setError('') }, [date])
+  useEffect(() => { setForm(date ? { startsAt: date.startsAt, endsAt: date.endsAt, language: date.language, paymentUrl: date.paymentUrl ?? '', isFull: !!date.isFull, isFeatured: !!date.isFeatured, buttonText: date.buttonText ?? '', price: date.price ?? '' } : null); setError('') }, [date])
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
   async function save(e) {
@@ -92,7 +93,7 @@ function DateForm({ date, onClose, onSaved }) {
     setBusy(true)
     setError('')
     try {
-      const body = { startsAt: fromIstInput(form.startsAt), endsAt: fromIstInput(form.endsAt), language: form.language, paymentUrl: form.paymentUrl, isFull: form.isFull, buttonText: form.buttonText, price: form.price === '' ? null : Number(form.price) }
+      const body = { startsAt: fromIstInput(form.startsAt), endsAt: fromIstInput(form.endsAt), language: form.language, paymentUrl: form.paymentUrl, isFull: form.isFull, isFeatured: form.isFeatured, buttonText: form.buttonText, price: form.price === '' ? null : Number(form.price) }
       await api(date.isNew ? '/hero-dates' : `/hero-dates/${date.id}`, { method: date.isNew ? 'POST' : 'PUT', body })
       toast(date.isNew ? 'Date added to the website' : 'Date saved')
       onSaved()
@@ -124,6 +125,10 @@ function DateForm({ date, onClose, onSaved }) {
           <label className="toggle">
             <input type="checkbox" checked={form.isFull} onChange={(e) => setForm((f) => ({ ...f, isFull: e.target.checked }))} />
             <span>This date is full. The website shows “Full” instead of Register.</span>
+          </label>
+          <label className="toggle">
+            <input type="checkbox" checked={form.isFeatured} onChange={(e) => setForm((f) => ({ ...f, isFeatured: e.target.checked }))} />
+            <span>Highlight this date. Its card on the website gets a moving border.</span>
           </label>
           <ErrorNote>{error}</ErrorNote>
         </form>

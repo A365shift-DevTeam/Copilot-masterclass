@@ -254,14 +254,17 @@ namespace Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("ButtonText")
+                        .HasColumnType("text");
+
                     b.Property<int>("CourseId")
                         .HasColumnType("integer");
 
                     b.Property<DateTimeOffset?>("EndsAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("ButtonText")
-                        .HasColumnType("text");
+                    b.Property<bool>("IsFeatured")
+                        .HasColumnType("boolean");
 
                     b.Property<bool>("IsFull")
                         .HasColumnType("boolean");

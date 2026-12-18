@@ -14,7 +14,7 @@ public class HeroDateService(IAppDbContext db, ICurrentUser me)
     {
         var w = await Webinar();
         var dates = await db.Sessions.AsNoTracking().Where(x => x.CourseId == w.Id).OrderBy(x => x.StartsAt).ToListAsync();
-        return dates.Select(x => new { x.Id, x.StartsAt, x.EndsAt, x.Language, x.PaymentUrl, x.IsFull, x.ButtonText, x.Price });
+        return dates.Select(x => new { x.Id, x.StartsAt, x.EndsAt, x.Language, x.PaymentUrl, x.IsFull, x.ButtonText, x.Price, x.IsFeatured });
     }
 
     public async Task<int> AddAsync(SessionDto dto)
@@ -56,6 +56,7 @@ public class HeroDateService(IAppDbContext db, ICurrentUser me)
         x.IsFull = dto.IsFull;
         x.ButtonText = Text.Clean(dto.ButtonText);
         x.Price = dto.Price;
+        x.IsFeatured = dto.IsFeatured;
     }
 
     static string? Validate(SessionDto d)

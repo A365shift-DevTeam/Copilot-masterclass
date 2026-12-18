@@ -330,7 +330,7 @@ export function applySiteData({ courses = [], whatsappUrl, pricingTabs = [], tes
         DATES = (c.upcoming ?? []).map((d) => {
           const p = istParts(d.startsAt, { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })
           return {
-            id: d.id, text: whenLine(d), url: d.paymentUrl || null, full: !!d.isFull,
+            id: d.id, text: whenLine(d), url: d.paymentUrl || null, full: !!d.isFull, featured: !!d.isFeatured,
             button: d.buttonText || 'Register', price: d.price ?? null,
             // The calendar leaf: month strip, big day, weekday, and the time line.
             mon: p.month, day: p.day, weekday: p.weekday, year: p.year,

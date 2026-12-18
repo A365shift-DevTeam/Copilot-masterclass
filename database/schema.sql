@@ -653,5 +653,20 @@ BEGIN
     VALUES ('20261218120000_SessionButtonAndPrice', '9.0.6');
     END IF;
 END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261218130000_SessionFeatured') THEN
+    ALTER TABLE "CourseSession" ADD "IsFeatured" boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261218130000_SessionFeatured') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261218130000_SessionFeatured', '9.0.6');
+    END IF;
+END $EF$;
 COMMIT;
 
