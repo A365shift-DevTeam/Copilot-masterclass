@@ -8532,7 +8532,7 @@ html[data-theme="light"] .leaf__mon { color: #fff; }
 html[data-theme="light"] .leaf--full .leaf__btn--full { color: #4B5563; }
 /* Phones: three dates across (a fourth wraps), everything inside scaled to the narrower card. */
 @media (max-width: 480px) {
-  .leaves { gap: 8px; }
+  .leaves { gap: 8px; justify-content: center; }
   .leaf { width: calc((100% - 16px) / 3); padding-bottom: 8px; border-radius: 10px; }
   .leaf__mon { padding: 4px 0; font-size: 11px; }
   .leaf__lang { margin: 6px 0 0 6px; padding: 1px 7px; font-size: 9px; letter-spacing: .03em; }
