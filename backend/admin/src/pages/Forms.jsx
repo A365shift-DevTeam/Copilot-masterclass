@@ -1,13 +1,14 @@
 import { Fragment, useEffect, useState } from 'react'
-import { ArrowLeft, Copy, Download, ExternalLink, FileText, Plus } from 'lucide-react'
+import { ArrowLeft, Columns2, Copy, Download, ExternalLink, FileText, Link2, Plus, Rows3, Settings2, Star } from 'lucide-react'
 import { api, fmtDateTime } from '../api.js'
 import { confirmAction, Drawer, ErrorNote, Field, Pagination, toast } from '../ui.jsx'
 import { ListTable, ListToolbar, RowActions, StatusBadge } from '../list.jsx'
 import { FieldsEditor, toBody, toEditable } from './FormBuilder.jsx'
+import { SAMPLES, TestimonialForm } from './Testimonials.jsx'
 
 const newKey = () => `f_${Math.random().toString(36).slice(2, 8)}`
 const blank = () => ({
-  title: '', description: '', submitLabel: '', thankYou: '', isOpen: true,
+  title: '', description: '', submitLabel: '', thankYou: '', isOpen: true, columns: 1,
   fields: [{ key: newKey(), label: 'Your feedback', type: 'textarea', required: true }],
 })
 
@@ -162,34 +163,53 @@ function FormEditor({ editing, urlOf, onClose, onSaved }) {
           fields={fields}
           setFields={setFields}
           submitLabel={form.submitLabel.trim() || 'Submit'}
+          columns={form.columns}
           head={
-            <div className="fb__grid">
-              <Field label="Title" wide>
-                <input value={form.title} maxLength={120} required autoFocus onChange={(e) => set({ title: e.target.value })} />
-              </Field>
-              <div className="field field--wide">
-                <span className="field__label">Link</span>
-                {form.slug ? (
-                  <span className="slv-actions">
-                    <a href={urlOf(form.slug)} target="_blank" rel="noopener noreferrer">{urlOf(form.slug)}</a>
-                    <button type="button" className="slv-action-icon tone-info" onClick={() => copy(urlOf(form.slug))} title="Copy link" aria-label="Copy link"><Copy size={15} /></button>
-                  </span>
-                ) : <span className="field__hint">A random link is made when you create the form. It never changes.</span>}
-              </div>
-              <Field label="Description (optional)" wide>
-                <textarea rows={2} value={form.description} maxLength={1000} onChange={(e) => set({ description: e.target.value })} />
-              </Field>
-              <Field label="Button text (optional)" hint="Default: Submit">
-                <input value={form.submitLabel} maxLength={40} onChange={(e) => set({ submitLabel: e.target.value })} />
-              </Field>
-              <Field label="Thank-you message (optional)" hint="Shown after submitting">
-                <input value={form.thankYou} maxLength={500} onChange={(e) => set({ thankYou: e.target.value })} />
-              </Field>
-              <label className="toggle field--wide">
-                <input type="checkbox" checked={form.isOpen} onChange={(e) => set({ isOpen: e.target.checked })} />
-                <span>Accepting responses</span>
-              </label>
-            </div>
+            <>
+              <section className="form-section">
+                <header className="form-section__head">
+                  <span className="form-section__icon"><Settings2 size={16} aria-hidden="true" /></span>
+                  <div><h3>Form settings</h3><p>What visitors see above and after the questions.</p></div>
+                </header>
+                <div className="sf-grid">
+                  <Field label="Title" wide>
+                    <input value={form.title} maxLength={120} required autoFocus onChange={(e) => set({ title: e.target.value })} />
+                  </Field>
+                  <div className="field field--wide">
+                    <span className="field__label">Public link</span>
+                    {form.slug ? (
+                      <div className="sf-link">
+                        <Link2 size={15} aria-hidden="true" />
+                        <a href={urlOf(form.slug)} target="_blank" rel="noopener noreferrer">{urlOf(form.slug)}</a>
+                        <button type="button" className="icon-btn" onClick={() => copy(urlOf(form.slug))} title="Copy link" aria-label="Copy link"><Copy size={15} /></button>
+                      </div>
+                    ) : <div className="sf-link sf-link--empty"><Link2 size={15} aria-hidden="true" /> A random link is made when you create the form. It never changes.</div>}
+                  </div>
+                  <Field label="Description" hint="Optional. Shown under the title." wide>
+                    <textarea rows={2} value={form.description} maxLength={1000} onChange={(e) => set({ description: e.target.value })} />
+                  </Field>
+                  <Field label="Button text" hint="Optional. Default: Submit">
+                    <input value={form.submitLabel} maxLength={40} placeholder="Submit" onChange={(e) => set({ submitLabel: e.target.value })} />
+                  </Field>
+                  <Field label="Thank-you message" hint="Optional. Shown after submitting">
+                    <input value={form.thankYou} maxLength={500} placeholder="Thank you! Your response has been recorded." onChange={(e) => set({ thankYou: e.target.value })} />
+                  </Field>
+                  <div className="field">
+                    <span className="field__label">Layout</span>
+                    <div className="segmented" role="group" aria-label="Layout">
+                      <button type="button" aria-pressed={form.columns !== 2} onClick={() => set({ columns: 1 })}><Rows3 size={14} aria-hidden="true" /> 1 column</button>
+                      <button type="button" aria-pressed={form.columns === 2} onClick={() => set({ columns: 2 })}><Columns2 size={14} aria-hidden="true" /> 2 columns</button>
+                    </div>
+                    <span className="field__hint">Long answers and choices always use the full width.</span>
+                  </div>
+                  <label className="toggle sf-open">
+                    <input type="checkbox" checked={form.isOpen} onChange={(e) => set({ isOpen: e.target.checked })} />
+                    <span>Accepting responses<small>Off: the link says the form is closed.</small></span>
+                  </label>
+                </div>
+              </section>
+              <h3 className="sf-questions">Questions</h3>
+            </>
           }
         >
           <ErrorNote>{error}</ErrorNote>
@@ -217,19 +237,44 @@ function Responses({ id, urlOf }) {
   }
 
   const columns = data?.columns ?? []
+
+  // A good response becomes a testimonial: the editor opens filled from it, for the admin to check and save.
+  const [testimonial, setTestimonial] = useState(null)
+  function toTestimonial(r) {
+    const pick = (test) => { const i = columns.findIndex(test); return i < 0 ? '' : (r.values[i] ?? '') }
+    const rating = Number(pick((c) => c.type === 'rating'))
+    setOpen(null)
+    setTestimonial({
+      index: -1,
+      t: {
+        quote: pick((c) => c.type === 'textarea').slice(0, 400),
+        name: pick((c) => c.key === 'name' || /name/i.test(c.label)).slice(0, 80),
+        role: pick((c) => /role|designation|job|title|company/i.test(c.label)).slice(0, 80),
+        rating: rating >= 1 && rating <= 5 ? rating : 5,
+        photo: null, avatar: 'male',
+      },
+    })
+  }
+  async function saveTestimonial(t) {
+    // Never saved before: the website shows the samples, so the new one joins them, as on the Testimonials page.
+    const list = (await api('/testimonials')) ?? SAMPLES
+    await api('/testimonials', { method: 'PUT', body: [...list, t] })
+    toast(`${t.name}’s testimonial added to the website`)
+    setTestimonial(null)
+  }
   return (
     <>
       <a href="#forms" className="link-back"><ArrowLeft size={15} aria-hidden="true" /> All forms</a>
       <ListToolbar title={data?.title ?? form?.title ?? 'Responses'} count={data?.total} exportHref={`/api/forms/${id}/export`}>
         {form && (
-          <>
+          <div className="page-toolbar-icons">
             <a className="pt-icon-btn" href={urlOf(form.slug)} target="_blank" rel="noopener noreferrer" title="Open the form">
               <ExternalLink size={15} /><span className="pt-btn-label">Open</span>
             </a>
             <button type="button" className="pt-icon-btn" onClick={() => copy(urlOf(form.slug))} title="Copy link">
               <Copy size={15} /><span className="pt-btn-label">Copy link</span>
             </button>
-          </>
+          </div>
         )}
       </ListToolbar>
       <ErrorNote>{error}</ErrorNote>
@@ -245,7 +290,12 @@ function Responses({ id, urlOf }) {
             { key: 'at', label: 'Submitted (IST)', render: (r) => fmtDateTime(r.createdAt) },
             ...columns.map((c, i) => ({ key: c.key, label: c.label, render: (r) => <span className="slv-cell" title={r.values[i] ?? ''}>{r.values[i]}</span> })),
           ]}
-          actions={(r) => <RowActions name="response" onView={() => setOpen(r)} onDelete={() => remove(r)} />}
+          actions={(r) => (
+            <span className="slv-actions">
+              <button type="button" className="slv-action-icon tone-warning" onClick={(e) => { e.stopPropagation(); toTestimonial(r) }} title="Add to testimonials" aria-label="Add this response to testimonials"><Star size={15} /></button>
+              <RowActions name="response" onView={() => setOpen(r)} onDelete={() => remove(r)} />
+            </span>
+          )}
         />
         {data && <Pagination page={page} size={size} total={data.total} onPage={setPage} onSize={(n) => { setSize(n); setPage(1) }} noun="responses" />}
       </div>
@@ -259,6 +309,7 @@ function Responses({ id, urlOf }) {
           <>
             <span className="spacer" />
             <button type="button" className="btn btn--danger" onClick={() => remove(open)}>Delete</button>
+            <button type="button" className="btn btn--primary" onClick={() => toTestimonial(open)}><Star size={15} aria-hidden="true" /> Add to testimonials</button>
           </>
         )}
       >
@@ -270,6 +321,7 @@ function Responses({ id, urlOf }) {
           </dl>
         )}
       </Drawer>
+      <TestimonialForm editing={testimonial} onClose={() => setTestimonial(null)} onSave={saveTestimonial} />
     </>
   )
 }

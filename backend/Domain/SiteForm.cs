@@ -11,6 +11,7 @@ public class SiteForm
     public string? SubmitLabel { get; set; }
     public string? ThankYou { get; set; }
     public bool IsOpen { get; set; } = true;
+    public int Columns { get; set; } = 1; // the website lays the questions out in 1 or 2 columns
     public string Fields { get; set; } = "[]"; // jsonb
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 }

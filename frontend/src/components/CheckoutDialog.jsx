@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { ArrowRight, Lock, X } from 'lucide-react'
+import { ArrowRight, Lock, Star, X } from 'lucide-react'
 import { CHECKOUT, COPILOT_ICON } from '../data/content.js'
 import { SalePrice } from './ui/SaleBanner.jsx'
 
@@ -140,6 +140,7 @@ const INPUT_TYPES = { text: 'text', email: 'email', phone: 'tel', number: 'numbe
 export function Field({ f, value, onChange }) {
   const id = `ck-${f.key}`
   const label = <>{f.label}{f.required && <span className="checkout-form__req" aria-hidden="true"> *</span>}</>
+  if (f.type === 'rating') return <StarRating id={id} label={label} f={f} value={value} onChange={onChange} />
   if (f.type === 'radio' || f.type === 'checkbox') {
     const picked = f.type === 'checkbox' ? (value ?? []) : value
     const toggle = (o) => onChange(f.type === 'checkbox' ? (picked.includes(o) ? picked.filter((x) => x !== o) : [...picked, o]) : o)
@@ -174,5 +175,26 @@ export function Field({ f, value, onChange }) {
           autoComplete={{ name: 'name', email: 'email', phone: 'tel' }[f.key]} />
       )}
     </label>
+  )
+}
+
+/* 1 to 5 stars. Real radio buttons underneath (arrow keys, screen readers, `required`); the stars
+   up to the one pointed at, else the one picked, light up. Sent as "1".."5" (Checkout.ReadAnswers). */
+function StarRating({ id, label, f, value, onChange }) {
+  const [hover, setHover] = useState(0)
+  const shown = hover || Number(value) || 0
+  return (
+    <fieldset className="checkout-form__field checkout-form__field--wide">
+      <legend>{label}</legend>
+      <div className="star-rating" onMouseLeave={() => setHover(0)}>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <label key={n} className={`star-rating__star${n <= shown ? ' is-on' : ''}`} onMouseEnter={() => setHover(n)}>
+            <input type="radio" name={id} value={n} checked={Number(value) === n} onChange={() => onChange(String(n))} required={f.required} />
+            <Star aria-hidden="true" />
+            <span className="sr-only">{n} star{n > 1 ? 's' : ''}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   )
 }

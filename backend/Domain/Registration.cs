@@ -24,7 +24,7 @@ public class FormField
     public int CourseId { get; set; }
     public required string Key { get; set; }
     public required string Label { get; set; }
-    public required string Type { get; set; } // text | email | phone | number | textarea | select | radio | checkbox | date
+    public required string Type { get; set; } // text | email | phone | number | textarea | select | radio | checkbox | date | rating (1-5 stars)
     public bool Required { get; set; }
     public string? Placeholder { get; set; }
     public List<string> Options { get; set; } = []; // choices for select / radio / checkbox (a Postgres text[] column)

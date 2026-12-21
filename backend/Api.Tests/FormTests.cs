@@ -18,6 +18,22 @@ public class FormTests
         Assert.Null(FormService.Validate(Dto()));
         Assert.NotNull(Checkout.ValidateForm(Feedback)); // a registration form still does
         Assert.NotNull(FormService.Validate(Dto(fields: [])));
+        Assert.Null(FormService.Validate(Dto() with { Columns = 2 }));
+        Assert.NotNull(FormService.Validate(Dto() with { Columns = 3 }));
+    }
+
+    [Theory]
+    [InlineData("4", null)]
+    [InlineData("5", null)]
+    [InlineData("0", "Choose 1 to 5 stars for Stars.")]
+    [InlineData("6", "Choose 1 to 5 stars for Stars.")]
+    [InlineData("4.5", "Choose 1 to 5 stars for Stars.")]
+    public void Ratings_are_one_to_five_stars(string value, string? error)
+    {
+        List<FieldDto> form = [new("f_stars", "Stars", "rating", true)];
+        Assert.Null(FormService.Validate(Dto(form)));
+        var input = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, System.Text.Json.JsonElement>>($"{{\"f_stars\":\"{value}\"}}");
+        Assert.Equal(error, Checkout.ReadAnswers(form, input).Error);
     }
 
     [Fact]

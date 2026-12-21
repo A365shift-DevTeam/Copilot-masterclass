@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NAV_LINKS, WHATSAPP_CHAT } from '../data/content.js'
-import WhatsAppIcon from './ui/WhatsAppIcon.jsx'
+import { CONTACT, NAV_LINKS } from '../data/content.js'
 
 function SunIcon() {
   return (
@@ -55,6 +54,8 @@ export default function Navbar() {
   }, [])
 
   const close = () => setMenuOpen(false)
+  // Web links open in a new tab; mailto:, tel: and #section stay in this one.
+  const external = CONTACT.url.startsWith('https://') ? { target: '_blank', rel: 'noopener noreferrer' } : {}
 
   return (
     <>
@@ -85,7 +86,7 @@ export default function Navbar() {
           >
             <span className="nav__burger"><span /><span /><span /></span>
           </button>
-          <a href={WHATSAPP_CHAT} target="_blank" rel="noopener noreferrer" className="nav__cta"><WhatsAppIcon />Contact Us</a>
+          <a href={CONTACT.url} {...external} className="nav__cta">{CONTACT.label}</a>
         </div>
       </nav>
 
@@ -93,7 +94,7 @@ export default function Navbar() {
         {NAV_LINKS.map((l) => (
           <a key={l.href} href={l.href} onClick={close}>{l.label}</a>
         ))}
-        <a href={WHATSAPP_CHAT} target="_blank" rel="noopener noreferrer" className="menu-panel__cta" onClick={close}><WhatsAppIcon />Contact Us</a>
+        <a href={CONTACT.url} {...external} className="menu-panel__cta" onClick={close}>{CONTACT.label}</a>
       </div>
     </>
   )

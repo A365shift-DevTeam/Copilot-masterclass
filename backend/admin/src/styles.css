@@ -645,3 +645,20 @@ img.tm-card__avatar { object-fit: cover; border: 1px solid var(--line); }
 .link-btn { padding: 0; border: 0; background: none; cursor: pointer; }
 .link-back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; font-size: 14px; color: var(--body); text-decoration: none; }
 .link-back:hover { color: var(--heading); }
+/* Form preview in 2 columns (Forms page layout option); long text and choice groups span both, like the website. */
+.fbp--two { grid-template-columns: 1fr 1fr; }
+.fbp--two .fbp__q--wide, .fbp--two .fbp__submit { grid-column: 1 / -1; }
+
+/* Forms page editor: settings card (two even columns), then the questions. */
+.sf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; align-items: start; }
+.sf-grid .field--wide { grid-column: 1 / -1; }
+.sf-link { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 6px 4px 12px; border: 1px dashed var(--line); border-radius: 12px; background: var(--surface-2); color: var(--muted); font-size: 13.5px; }
+.sf-link a { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--link); font-weight: 600; }
+.sf-link--empty { padding-right: 12px; }
+.sf-grid .segmented { align-self: start; }
+.sf-grid .segmented button { display: inline-flex; align-items: center; gap: 6px; }
+.sf-open { align-self: center; padding-top: 18px; }
+.sf-questions { margin: 4px 0 -4px; font-size: 15px; font-weight: 700; color: var(--heading); }
+.pt-btn-label { white-space: nowrap; }
+@media (max-width: 640px) { .sf-grid { grid-template-columns: 1fr; } .sf-open { padding-top: 0; } }
+.fbp__stars { font-size: 22px; letter-spacing: 4px; color: #F5B301; line-height: 1; }

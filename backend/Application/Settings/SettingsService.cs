@@ -16,6 +16,8 @@ public class SettingsService(IAppDbContext db, ISettingsStore settings, IRazorpa
         return new
         {
             whatsappUrl = await settings.GetAsync(SiteSettings.WhatsappUrl),
+            contactLabel = await settings.GetAsync(SiteSettings.ContactLabel),
+            contactUrl = await settings.GetAsync(SiteSettings.ContactUrl),
             // Secrets never leave the server; the admin only sees whether one is set and where from.
             razorpay = new
             {
@@ -36,9 +38,24 @@ public class SettingsService(IAppDbContext db, ISettingsStore settings, IRazorpa
         var url = dto.WhatsappUrl?.Trim();
         if (!string.IsNullOrEmpty(url) && !CourseService.Https(url))
             throw AppException.Bad("The WhatsApp link must be a full https:// address.");
+        if (ValidateContact(dto.ContactLabel, dto.ContactUrl) is { } error) throw AppException.Bad(error);
         await settings.SetAsync(SiteSettings.WhatsappUrl, url);
-        db.Log(me.Name, "settings.site", string.IsNullOrEmpty(url) ? "Cleared the WhatsApp community link" : "Changed the WhatsApp community link");
+        await settings.SetAsync(SiteSettings.ContactLabel, Text.Clean(dto.ContactLabel));
+        await settings.SetAsync(SiteSettings.ContactUrl, Text.Clean(dto.ContactUrl));
+        db.Log(me.Name, "settings.site", "Saved the site links (WhatsApp community, Contact button)");
         await db.SaveChangesAsync();
+    }
+
+    /// <summary>The navbar's Contact button: short text, and a web, email, phone or on-page (#section) link. Empty uses the defaults.</summary>
+    public static string? ValidateContact(string? label, string? url)
+    {
+        if (label?.Trim().Length > 30) return "Keep the Contact button text to 30 characters.";
+        var u = url?.Trim() ?? "";
+        if (u.Length > 500) return "The Contact button link is too long.";
+        var ok = u.Length == 0 || CourseService.Https(u)
+            || (u.StartsWith("mailto:") && u.Length > 7) || (u.StartsWith("tel:") && u.Length > 4)
+            || System.Text.RegularExpressions.Regex.IsMatch(u, "^#[A-Za-z][\\w-]*$");
+        return ok ? null : "The Contact button link must be an https:// address, mailto:, tel:, or a section like #pricing.";
     }
 
     // Empty fields keep what is saved; `clear` removes the saved keys (falling back to appsettings, if set there).
@@ -111,6 +128,6 @@ public class SettingsService(IAppDbContext db, ISettingsStore settings, IRazorpa
     }
 }
 
-public record SiteSettingsDto(string? WhatsappUrl);
+public record SiteSettingsDto(string? WhatsappUrl, string? ContactLabel = null, string? ContactUrl = null);
 public record RazorpayKeysDto(string? KeyId, string? KeySecret, string? WebhookSecret, bool Clear);
 public record SyncDto(int Days);

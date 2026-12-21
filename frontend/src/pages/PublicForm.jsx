@@ -59,7 +59,7 @@ export default function PublicForm({ slug }) {
     <p className="pf__note">This form is no longer accepting responses.</p>
   ) : (
     <form onSubmit={submit}>
-      <div className="checkout-form">
+      <div className={`checkout-form${form.columns === 2 ? '' : ' pf__one'}`}>
         {form.fields.map((f) => <Field key={f.key} f={f} value={answers[f.key]} onChange={(v) => setAnswers((a) => ({ ...a, [f.key]: v }))} />)}
       </div>
       <label className="pf__hp" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label>

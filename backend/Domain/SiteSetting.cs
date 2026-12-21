@@ -10,5 +10,7 @@ public class SiteSetting
 public static class SiteSettings
 {
     public const string WhatsappUrl = "whatsappUrl";
-    public static readonly string[] Keys = [WhatsappUrl];
+    public const string ContactLabel = "contactLabel"; // the navbar's Contact button text
+    public const string ContactUrl = "contactUrl"; // and where it goes (empty: a WhatsApp chat with the footer phone)
+    public static readonly string[] Keys = [WhatsappUrl, ContactLabel, ContactUrl];
 }

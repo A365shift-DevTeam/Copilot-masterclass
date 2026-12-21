@@ -195,6 +195,8 @@ export const FOOTER = {
 }
 // A WhatsApp chat with the footer's phone number: Contact Us and the floating button.
 export const WHATSAPP_CHAT = `https://wa.me/${FOOTER.phone.replace(/\D/g, '')}`
+// The navbar's Contact button; applySiteData sets it from the admin.
+export let CONTACT = { label: 'Contact Us', url: WHATSAPP_CHAT }
 
 // Who the masterclass is for. The first two are the core audience: the page is
 // built around Microsoft 365 and Copilot, so they carry the product marks.
@@ -295,7 +297,7 @@ function whenLine({ startsAt, endsAt, language }) {
 }
 
 // api: the admin API's origin. An uploaded card icon comes as a link to it, '/api/public/card-icon/…'.
-export function applySiteData({ courses = [], whatsappUrl, pricingTabs = [], testimonials } = {}, api = '') {
+export function applySiteData({ courses = [], whatsappUrl, contactLabel, contactUrl, pricingTabs = [], testimonials } = {}, api = '') {
   const upload = (v) => (v?.startsWith('/api/') ? api + v : v?.startsWith('data:image/') ? v : null)
   // Saved in the admin (Testimonials page); null means never saved, so the samples above stay.
   if (Array.isArray(testimonials)) TESTIMONIALS.splice(0, TESTIMONIALS.length, ...testimonials)
@@ -306,6 +308,8 @@ export function applySiteData({ courses = [], whatsappUrl, pricingTabs = [], tes
     if (g && t.blurb != null) g.blurb = t.blurb
   }
   if (whatsappUrl) WHATSAPP_COMMUNITY_URL = whatsappUrl
+  // The navbar's Contact button, renamed or relinked in the admin (Settings, Site links).
+  CONTACT = { label: contactLabel || 'Contact Us', url: contactUrl || WHATSAPP_CHAT }
   // The offer the site promotes (strip, popup, hero badge): the webinar's, else the first program's,
   // with what it saves on that program.
   const promo = courses.find((c) => c.key === 'webinar' && c.offer) ?? courses.find((c) => c.offer && c.isVisible)

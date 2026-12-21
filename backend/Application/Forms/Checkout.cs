@@ -16,7 +16,7 @@ public record AnswerDto(string Key, string Label, string Value);
 /* Registration forms and website checkout: pure functions, tested in Api.Tests. */
 public static class Checkout
 {
-    public static readonly string[] Types = ["text", "email", "phone", "number", "textarea", "select", "radio", "checkbox", "date"];
+    public static readonly string[] Types = ["text", "email", "phone", "number", "textarea", "select", "radio", "checkbox", "date", "rating"];
     static readonly string[] WithOptions = ["select", "radio", "checkbox"];
     const int MaxFields = 30, MaxValue = 2000;
 
@@ -95,6 +95,7 @@ public static class Checkout
                 case "number" when !decimal.TryParse(value, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out _):
                     return Fail($"{f.Label} must be a number.");
                 case "date" when !DateOnly.TryParseExact(value, "yyyy-MM-dd", out _): return Fail($"{f.Label} must be a date.");
+                case "rating" when value is not ("1" or "2" or "3" or "4" or "5"): return Fail($"Choose 1 to 5 stars for {f.Label}.");
                 case "select" or "radio" when !options.Contains(value): return Fail($"Choose one of the options for {f.Label}.");
                 case "checkbox" when value.Split(", ").Any(x => !options.Contains(x)): return Fail($"Choose from the options for {f.Label}.");
             }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
-  AlignLeft, ArrowDown, ArrowUp, Calendar, CheckSquare, ChevronDown, ChevronDownSquare, CircleDot, Hash, Lock, Mail, Phone, Plus, Trash2, Type,
+  AlignLeft, ArrowDown, ArrowUp, Calendar, CheckSquare, ChevronDown, ChevronDownSquare, CircleDot, Hash, Lock, Mail, Phone, Plus, Star, Trash2, Type,
 } from 'lucide-react'
 import { api } from '../api.js'
 import { Drawer, ErrorNote, toast } from '../ui.jsx'
@@ -16,9 +16,12 @@ const TYPES = [
   { id: 'select', label: 'Dropdown', icon: ChevronDownSquare },
   { id: 'radio', label: 'Single choice', icon: CircleDot },
   { id: 'checkbox', label: 'Multiple choice', icon: CheckSquare },
+  { id: 'rating', label: 'Rating (stars)', icon: Star },
 ]
 const typeOf = (id) => TYPES.find((t) => t.id === id) ?? TYPES[0]
 const hasOptions = (type) => ['select', 'radio', 'checkbox'].includes(type)
+// Full width even in a 2-column layout, as on the website (.checkout-form__field--wide).
+const WIDE = ['textarea', 'radio', 'checkbox']
 // Name and email fill the payment's customer; they always stay, and stay required.
 const LOCKED = ['name', 'email']
 // A field's key is made once and never changes, so its answers stay together if it's renamed.
@@ -33,17 +36,18 @@ export const toBody = (fields) => fields.map(({ optionsText, ...f }) => ({
 
 /* The form as a visitor sees it, from the unsaved fields. Look only: the controls can't be used,
    and clicking a question opens it in the editor (the editor is the keyboard path, so this is aria-hidden). */
-function FormPreview({ fields, open, onPick, submitLabel }) {
+function FormPreview({ fields, open, onPick, submitLabel, columns = 1 }) {
   return (
-    <div className="fbp" aria-hidden="true">
+    <div className={`fbp${columns === 2 ? ' fbp--two' : ''}`} aria-hidden="true">
       {fields.map((f) => {
         const options = f.optionsText.split('\n').map((o) => o.trim()).filter(Boolean)
         const label = <span className="fbp__label">{f.label.trim() || 'Untitled question'}{f.required && <b> *</b>}</span>
         return (
-          <div key={f.key} className={`fbp__q${open === f.key ? ' is-open' : ''}`} onClick={() => onPick(f.key)}>
+          <div key={f.key} className={`fbp__q${open === f.key ? ' is-open' : ''}${WIDE.includes(f.type) ? ' fbp__q--wide' : ''}`} onClick={() => onPick(f.key)}>
             {label}
             {f.type === 'textarea' ? <textarea rows={3} placeholder={f.placeholder} tabIndex={-1} readOnly />
               : f.type === 'select' ? <select tabIndex={-1}><option>{f.placeholder || 'Choose…'}</option></select>
+              : f.type === 'rating' ? <span className="fbp__stars">★★★★★</span>
               : hasOptions(f.type) ? (
                 <span className="fbp__options">
                   {options.map((o, i) => <span key={i}><input type={f.type} tabIndex={-1} readOnly />{o}</span>)}
@@ -60,7 +64,7 @@ function FormPreview({ fields, open, onPick, submitLabel }) {
 
 /* The question list, the add-a-question chips and the live preview. Shared by the registration
    form builder and the Forms page. `locked` keys can't be removed or made optional; `builtIn` keys keep their type. */
-export function FieldsEditor({ fields, setFields, locked = [], builtIn = [], submitLabel, head, children }) {
+export function FieldsEditor({ fields, setFields, locked = [], builtIn = [], submitLabel, columns, head, children }) {
   const update = (i, patch) => setFields((fs) => fs.map((f, j) => (j === i ? { ...f, ...patch } : f)))
   const move = (i, d) => setFields((fs) => { const n = [...fs]; [n[i], n[i + d]] = [n[i + d], n[i]]; return n })
   const remove = (i) => setFields((fs) => fs.filter((_, j) => j !== i))
@@ -112,7 +116,7 @@ export function FieldsEditor({ fields, setFields, locked = [], builtIn = [], sub
                       {TYPES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
                     </select>
                   </label>
-                  {hasOptions(f.type) ? (
+                  {f.type === 'rating' ? null : hasOptions(f.type) ? (
                     <label className="field field--wide">
                       <span className="field__label">Choices, one per line</span>
                       <textarea rows={Math.min(8, Math.max(3, f.optionsText.split('\n').length))} value={f.optionsText} onChange={(e) => update(i, { optionsText: e.target.value })} />
@@ -145,7 +149,7 @@ export function FieldsEditor({ fields, setFields, locked = [], builtIn = [], sub
       </div>
       <aside className="course-editor__aside" aria-label="Form preview">
         <div className="course-editor__label"><span>What visitors see</span><small>Click a question to edit it</small></div>
-        <FormPreview fields={fields} open={open} onPick={setOpen} submitLabel={submitLabel} />
+        <FormPreview fields={fields} open={open} onPick={setOpen} submitLabel={submitLabel} columns={columns} />
       </aside>
     </div>
   )

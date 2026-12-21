@@ -6,7 +6,7 @@ import { confirmAction, Drawer, ErrorNote, Field, toast } from '../ui.jsx'
 const blank = () => ({ rating: 5, quote: '', name: '', role: '', photo: null, avatar: 'male' })
 
 // The samples the website shows until a list is saved (TESTIMONIALS in frontend/src/data/content.js), so they can be edited here.
-const SAMPLES = [
+export const SAMPLES = [
   { rating: 5, quote: 'I automated my monthly sales report in Excel the same week. What took a full day now takes twenty minutes.', name: 'Priya Raghavan', role: 'Sales Manager', avatar: 'female' },
   { rating: 5, quote: 'Building an agent in Copilot Studio was the part I expected to lose. Ambrose walked it through without jargon.', name: 'Vinod Menon', role: 'Operations Head', avatar: 'male' },
   { rating: 5, quote: 'Our finance team drafts the month-end summary with Copilot now and reviews it, instead of retyping it.', name: 'Fatima Al-Harbi', role: 'Finance Lead', avatar: 'female' },
@@ -117,7 +117,7 @@ export default function Testimonials() {
   )
 }
 
-function TestimonialForm({ editing, onClose, onSave }) {
+export function TestimonialForm({ editing, onClose, onSave }) {
   const [form, setForm] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)

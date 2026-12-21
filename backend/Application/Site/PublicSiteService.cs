@@ -63,6 +63,8 @@ public class PublicSiteService(IAppDbContext db, ISettingsStore settings, IMemor
                 };
             }).ToList(),
             whatsappUrl = await settings.GetAsync(SiteSettings.WhatsappUrl),
+            contactLabel = await settings.GetAsync(SiteSettings.ContactLabel),
+            contactUrl = await settings.GetAsync(SiteSettings.ContactUrl),
             pricingTabs = await Catalog.PricingTabs(db),
             // null: never saved, so the site keeps its own; [] hides the strip.
             testimonials = await TestimonialService.ReadAsync(settings),

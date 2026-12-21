@@ -722,5 +722,20 @@ BEGIN
     VALUES ('20261221095647_SiteForms', '9.0.6');
     END IF;
 END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261221102447_FormColumns') THEN
+    ALTER TABLE "Forms" ADD "Columns" integer NOT NULL DEFAULT 1;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261221102447_FormColumns') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261221102447_FormColumns', '9.0.6');
+    END IF;
+END $EF$;
 COMMIT;
 

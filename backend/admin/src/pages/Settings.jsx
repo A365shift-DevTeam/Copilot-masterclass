@@ -27,7 +27,7 @@ export default function Settings() {
         <div style={{ display: 'grid', gap: 24, alignContent: 'start' }}>
           <Webhook rz={data.razorpay} />
           <Sync rz={data.razorpay} />
-          <SiteLinks whatsappUrl={data.whatsappUrl} onSaved={load} />
+          <SiteLinks data={data} onSaved={load} />
         </div>
       </div>
     </>
@@ -153,13 +153,15 @@ function Sync({ rz }) {
   )
 }
 
-function SiteLinks({ whatsappUrl, onSaved }) {
-  const [value, setValue] = useState(whatsappUrl ?? '')
+function SiteLinks({ data, onSaved }) {
+  const [value, setValue] = useState(data.whatsappUrl ?? '')
+  const [contactLabel, setContactLabel] = useState(data.contactLabel ?? '')
+  const [contactUrl, setContactUrl] = useState(data.contactUrl ?? '')
   const [error, setError] = useState('')
   const save = async (e) => {
     e.preventDefault()
     setError('')
-    try { await api('/settings/site', { method: 'PUT', body: { whatsappUrl: value } }); toast('WhatsApp link saved'); onSaved() }
+    try { await api('/settings/site', { method: 'PUT', body: { whatsappUrl: value, contactLabel, contactUrl } }); toast('Site links saved'); onSaved() }
     catch (err) { setError(err.message) }
   }
   return (
@@ -169,8 +171,14 @@ function SiteLinks({ whatsappUrl, onSaved }) {
         <Field label="WhatsApp community link" hint="Where the thank-you page sends people after they pay. Leave empty to use the link built into the site." wide>
           <input type="url" value={value} onChange={(e) => setValue(e.target.value)} placeholder="https://chat.whatsapp.com/…" pattern="https://.*" />
         </Field>
+        <Field label="Navbar button text" hint="Empty: Contact Us">
+          <input value={contactLabel} onChange={(e) => setContactLabel(e.target.value)} placeholder="Contact Us" maxLength={30} />
+        </Field>
+        <Field label="Navbar button link" hint="https://…, mailto:, tel:, or a section like #pricing. Empty: WhatsApp chat with the footer phone.">
+          <input value={contactUrl} onChange={(e) => setContactUrl(e.target.value)} placeholder="https://wa.me/91…" maxLength={500} />
+        </Field>
         <ErrorNote>{error}</ErrorNote>
-        <div className="field--wide"><button className="btn btn--primary">Save link</button></div>
+        <div className="field--wide"><button className="btn btn--primary">Save links</button></div>
       </form>
     </section>
   )
