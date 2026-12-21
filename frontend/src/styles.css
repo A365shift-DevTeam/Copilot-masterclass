@@ -8794,3 +8794,24 @@ html[data-theme="dark"] .hero-quote__photo { border-color: #1E2939; }
   .wa-float img, .wa-float__wave { animation: none; }
   .wa-float__wave { display: none; }
 }
+
+/* ── Forms built in the admin, at /{slug} (pages/PublicForm.jsx) ─────────── */
+
+.pf {
+  min-height: 100vh; min-height: 100dvh; padding: 40px 16px;
+  display: flex; justify-content: center; align-items: flex-start;
+  background: radial-gradient(circle at 50% 0%, rgba(75, 190, 145, 0.16), transparent 32%), linear-gradient(180deg, #fff 0%, #fff 78%, #edfaff 100%);
+  color: #062b70; color-scheme: light;
+}
+.pf__card { width: 100%; max-width: 640px; padding: 28px; border: 1px solid var(--ref-card-line); border-radius: 20px; background: #fff; box-shadow: 0 12px 40px rgba(6, 43, 112, 0.08); }
+.pf__brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: #062b70; text-decoration: none; }
+.pf__title { margin: 20px 0 0; font-size: clamp(24px, 4vw, 30px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+.pf__desc { margin: 8px 0 0; color: #4a5565; white-space: pre-line; }
+.pf__note { margin: 20px 0 0; color: #4a5565; }
+.pf__submit { margin-top: 22px; width: 100%; justify-content: center; }
+.pf__submit:disabled { opacity: 0.7; cursor: wait; }
+.pf__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.pf__done { display: flex; gap: 12px; align-items: flex-start; margin-top: 20px; padding: 16px; border-radius: 14px; background: rgba(76, 153, 160, 0.1); }
+.pf__done svg { flex: none; width: 24px; height: 24px; color: #3D7B80; }
+.pf__done p { margin: 0; white-space: pre-line; font-weight: 500; }
+@media (max-width: 640px) { .pf { padding: 16px; } .pf__card { padding: 20px; } }

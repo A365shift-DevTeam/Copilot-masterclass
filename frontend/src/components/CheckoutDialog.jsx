@@ -137,7 +137,7 @@ export default function CheckoutDialog() {
 
 const INPUT_TYPES = { text: 'text', email: 'email', phone: 'tel', number: 'number', date: 'date' }
 
-function Field({ f, value, onChange }) {
+export function Field({ f, value, onChange }) {
   const id = `ck-${f.key}`
   const label = <>{f.label}{f.required && <span className="checkout-form__req" aria-hidden="true"> *</span>}</>
   if (f.type === 'radio' || f.type === 'checkbox') {

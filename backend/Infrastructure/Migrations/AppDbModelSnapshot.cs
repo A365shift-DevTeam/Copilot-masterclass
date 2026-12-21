@@ -333,6 +333,31 @@ namespace Infrastructure.Migrations
                     b.ToTable("FormFields");
                 });
 
+            modelBuilder.Entity("Domain.FormResponse", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Answers")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("SiteFormId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SiteFormId", "CreatedAt");
+
+                    b.ToTable("FormResponses");
+                });
+
             modelBuilder.Entity("Domain.Offer", b =>
                 {
                     b.Property<int>("Id")
@@ -503,6 +528,49 @@ namespace Infrastructure.Migrations
                     b.ToTable("PaymentAnswers");
                 });
 
+            modelBuilder.Entity("Domain.SiteForm", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Fields")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<bool>("IsOpen")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SubmitLabel")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ThankYou")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("Forms");
+                });
+
             modelBuilder.Entity("Domain.SiteSetting", b =>
                 {
                     b.Property<string>("Key")
@@ -548,6 +616,15 @@ namespace Infrastructure.Migrations
                     b.HasOne("Domain.Course", null)
                         .WithMany("FormFields")
                         .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Domain.FormResponse", b =>
+                {
+                    b.HasOne("Domain.SiteForm", null)
+                        .WithMany()
+                        .HasForeignKey("SiteFormId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

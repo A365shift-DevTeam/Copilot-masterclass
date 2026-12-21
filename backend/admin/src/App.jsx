@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   Activity as ActivityIcon, BadgePercent, ClipboardList, CalendarClock, ExternalLink, KeyRound, LayoutDashboard, LogOut, Menu, Moon, ReceiptIndianRupee,
-  MessageSquareQuote, Settings as SettingsIcon, Sun, UserRound, UsersRound,
+  FileText, MessageSquareQuote, Settings as SettingsIcon, Sun, UserRound, UsersRound,
 } from 'lucide-react'
 import { api } from './api.js'
 import { ErrorNote, Toaster } from './ui.jsx'
@@ -13,6 +13,7 @@ import Programs from './pages/Programs.jsx'
 import Offers from './pages/Offers.jsx'
 import Settings from './pages/Settings.jsx'
 import Testimonials from './pages/Testimonials.jsx'
+import Forms from './pages/Forms.jsx'
 import Team from './pages/Team.jsx'
 import Activity from './pages/Activity.jsx'
 import Account from './pages/Account.jsx'
@@ -28,6 +29,7 @@ const NAV = [
     { id: 'programs', label: 'Pricing & dates', icon: CalendarClock, Page: Programs },
     { id: 'offers', label: 'Special offers', icon: BadgePercent, Page: Offers },
     { id: 'testimonials', label: 'Testimonials', icon: MessageSquareQuote, Page: Testimonials },
+    { id: 'forms', label: 'Forms', icon: FileText, Page: Forms },
     { id: 'settings', label: 'Settings', icon: SettingsIcon, Page: Settings },
   ] },
   { heading: 'Admin', pages: [
@@ -162,7 +164,8 @@ function SignIn({ onSignedIn }) {
     setBusy(true)
     setError('')
     try {
-      onSignedIn(await api('/auth/login', { method: 'POST', body: { email: form.get('email'), password: form.get('password') } }))
+      await api('/auth/login', { method: 'POST', body: { email: form.get('email'), password: form.get('password') } })
+      onSignedIn(await api('/auth/me')) // login answers only id/email/name; /auth/me adds siteUrl (form links, View website)
     } catch (err) {
       setError(err.message)
     } finally {

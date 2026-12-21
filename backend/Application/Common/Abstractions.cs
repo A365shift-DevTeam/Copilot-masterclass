@@ -20,6 +20,8 @@ public interface IAppDbContext
     DbSet<CheckoutAttempt> CheckoutAttempts { get; }
     DbSet<FormField> FormFields { get; }
     DbSet<PaymentAnswer> PaymentAnswers { get; }
+    DbSet<SiteForm> Forms { get; }
+    DbSet<FormResponse> FormResponses { get; }
     ChangeTracker ChangeTracker { get; }
 
     void Log(string actor, string action, string summary);

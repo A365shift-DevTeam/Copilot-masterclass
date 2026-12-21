@@ -1,4 +1,5 @@
 using Application.Admins;
+using Application.Forms;
 using Application.Gateways;
 using Application.Ledger;
 using Application.Programs;
@@ -27,5 +28,6 @@ public static class DependencyInjection
         .AddScoped<ActivityService>()
         .AddScoped<DashboardService>()
         .AddScoped<SettingsService>()
-        .AddScoped<TestimonialService>();
+        .AddScoped<TestimonialService>()
+        .AddScoped<FormService>();
 }

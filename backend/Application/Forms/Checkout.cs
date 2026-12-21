@@ -42,10 +42,10 @@ public static class Checkout
     public static FieldDto ToDto(FormField f) =>
         new(f.Key, f.Label, f.Type, f.Required, f.Placeholder, WithOptions.Contains(f.Type) ? f.Options : null);
 
-    /// <summary>Checks a form the admin saves. Null when it's fine.</summary>
-    public static string? ValidateForm(List<FieldDto>? fields)
+    /// <summary>Checks a form the admin saves. Null when it's fine. A registration form must keep name and email; a standalone form (Forms page) needn't.</summary>
+    public static string? ValidateForm(List<FieldDto>? fields, bool registration = true)
     {
-        if (fields is null || fields.Count == 0) return "Add at least the name and email fields.";
+        if (fields is null || fields.Count == 0) return registration ? "Add at least the name and email fields." : "Add at least one question.";
         if (fields.Count > MaxFields) return $"A form can have up to {MaxFields} fields.";
         if (fields.Select(f => f.Key).Distinct().Count() != fields.Count) return "Two fields share the same key.";
         foreach (var f in fields)
@@ -63,6 +63,7 @@ public static class Checkout
                 if (f.Type == "checkbox" && f.Options.Any(o => o.Contains(','))) return $"\"{f.Label}\": checkbox choices can't contain commas.";
             }
         }
+        if (!registration) return null;
         if (fields.FirstOrDefault(f => f.Key == "name") is not { Required: true, Type: "text" }) return "The form must keep the required Full name field.";
         if (fields.FirstOrDefault(f => f.Key == "email") is not { Required: true, Type: "email" }) return "The form must keep the required Email field.";
         if (fields.FirstOrDefault(f => f.Key == "phone") is { } phone && phone.Type != "phone") return "The built-in Phone field must stay a phone field.";

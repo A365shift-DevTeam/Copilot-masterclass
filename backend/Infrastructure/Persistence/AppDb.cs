@@ -16,6 +16,8 @@ public class AppDb(DbContextOptions<AppDb> options) : DbContext(options), IAppDb
     public DbSet<CheckoutAttempt> CheckoutAttempts => Set<CheckoutAttempt>();
     public DbSet<FormField> FormFields => Set<FormField>();
     public DbSet<PaymentAnswer> PaymentAnswers => Set<PaymentAnswer>();
+    public DbSet<SiteForm> Forms => Set<SiteForm>();
+    public DbSet<FormResponse> FormResponses => Set<FormResponse>();
 
     public void Log(string actor, string action, string summary) =>
         Activity.Add(new ActivityLog { Actor = actor, Action = action, Summary = summary });
@@ -64,6 +66,17 @@ public class AppDb(DbContextOptions<AppDb> options) : DbContext(options), IAppDb
         {
             e.HasOne<Payment>().WithMany(p => p.Answers).HasForeignKey(a => a.PaymentId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(a => new { a.FieldKey, a.Value }); // filtering registrations by a field
+        });
+        b.Entity<SiteForm>(e =>
+        {
+            e.HasIndex(f => f.Slug).IsUnique();
+            e.Property(f => f.Fields).HasColumnType("jsonb");
+        });
+        b.Entity<FormResponse>(e =>
+        {
+            e.Property(r => r.Answers).HasColumnType("jsonb");
+            e.HasOne<SiteForm>().WithMany().HasForeignKey(r => r.SiteFormId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(r => new { r.SiteFormId, r.CreatedAt });
         });
         b.Entity<Offer>(e =>
         {

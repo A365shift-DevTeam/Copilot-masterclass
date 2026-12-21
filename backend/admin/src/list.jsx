@@ -255,7 +255,7 @@ export function RowActions({ name, onView, onEdit, onDelete }) {
   )
 }
 
-const TONES = { Paid: 'green', Pending: 'amber', Refunded: 'violet', Failed: 'red', Registered: 'blue' }
+const TONES = { Paid: 'green', Pending: 'amber', Refunded: 'violet', Failed: 'red', Registered: 'blue', Open: 'green', Closed: 'gray' }
 export const StatusBadge = ({ status }) => <span className={`status-badge status-badge--${TONES[status] ?? 'gray'}`}>{status}</span>
 
 // Pill dots for status filters, matching the badge colours above.

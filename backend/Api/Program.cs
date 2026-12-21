@@ -57,6 +57,9 @@ builder.Services.AddRateLimiter(o =>
     // Confirming a paid checkout needs a valid signature anyway; a generous cap so shared office IPs never hit it.
     o.AddPolicy("verify", c => RateLimitPartition.GetFixedWindowLimiter(c.Connection.RemoteIpAddress?.ToString() ?? "?",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 200, Window = TimeSpan.FromMinutes(10) }));
+    // Public feedback and survey forms: a whole class submitting from one venue Wi-Fi fits, a flood doesn't.
+    o.AddPolicy("forms", c => RateLimitPartition.GetFixedWindowLimiter(c.Connection.RemoteIpAddress?.ToString() ?? "?",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 200, Window = TimeSpan.FromMinutes(10) }));
 });
 
 // The site JSON is fetched on every visit. Over HTTPS compression is off unless asked for.
@@ -85,6 +88,7 @@ api.MapAdmins(siteOrigins.FirstOrDefault());
 api.MapPrograms();
 api.MapLedger();
 api.MapSettings();
+api.MapForms();
 
 // Unknown /api paths answer 404, not the admin page.
 app.MapFallback("/api/{**rest}", () => Results.NotFound()).AllowAnonymous();

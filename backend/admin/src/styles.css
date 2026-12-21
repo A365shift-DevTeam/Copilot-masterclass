@@ -640,3 +640,8 @@ img.tm-card__avatar { object-fit: cover; border: 1px solid var(--line); }
 .fbp__options > span { display: flex; align-items: center; gap: 8px; }
 .fbp__options input { width: 16px; min-height: 16px; margin: 0; }
 .fbp__submit { margin-top: 4px; padding: 12px 16px; border-radius: 12px; background-image: linear-gradient(to right, #4A979F, #66A95A); color: #fff; font-size: 14px; font-weight: 600; text-align: center; }
+
+/* Forms page: the Open/Closed badge is a button, and the responses page links back to the list. */
+.link-btn { padding: 0; border: 0; background: none; cursor: pointer; }
+.link-back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; font-size: 14px; color: var(--body); text-decoration: none; }
+.link-back:hover { color: var(--heading); }
