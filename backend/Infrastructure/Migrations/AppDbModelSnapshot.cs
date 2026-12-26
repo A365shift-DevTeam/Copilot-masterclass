@@ -536,6 +536,12 @@ namespace Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Background")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Banner")
+                        .HasColumnType("text");
+
                     b.Property<int>("Columns")
                         .HasColumnType("integer");
 

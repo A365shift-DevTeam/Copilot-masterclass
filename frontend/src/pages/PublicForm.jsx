@@ -69,8 +69,9 @@ export default function PublicForm({ slug }) {
   )
 
   return (
-    <main className="pf">
+    <main className={`pf${form?.background ? ` pf--${form.background}` : ''}`}>
       <div className="pf__card">
+        {form?.banner && <img className="pf__banner" src={`${API}${form.banner}`} alt="" />}
         <a href="/" className="pf__brand"><img src="/assets/icon-48.png" alt="" width="32" height="32" /> AmBot365</a>
         {form && <h1 className="pf__title">{form.title}</h1>}
         {form?.description && !done && <p className="pf__desc">{form.description}</p>}

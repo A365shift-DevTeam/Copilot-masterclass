@@ -68,6 +68,8 @@ public class FormService(IAppDbContext db, ICurrentUser me)
         f.ThankYou = Text.Clean(dto.ThankYou);
         f.IsOpen = dto.IsOpen;
         f.Columns = dto.Columns;
+        f.Banner = string.IsNullOrEmpty(dto.Banner) ? null : dto.Banner;
+        f.Background = dto.Background is null or "mint" ? null : dto.Background;
         f.Fields = JsonSerializer.Serialize(Checkout.ToRows(0, dto.Fields!).Select(Checkout.ToDto), Checkout.Json); // trims, drops stray options
     }
 
@@ -79,6 +81,8 @@ public class FormService(IAppDbContext db, ICurrentUser me)
         if (dto.SubmitLabel is { Length: > 40 }) return "Keep the button text to 40 characters.";
         if (dto.ThankYou is { Length: > 500 }) return "Keep the thank-you message to 500 characters.";
         if (dto.Columns is not (1 or 2)) return "The layout must be 1 or 2 columns.";
+        if (!string.IsNullOrEmpty(dto.Banner) && !Cards.ImageValid(dto.Banner, SiteForm.MaxBannerLength)) return "The banner must be a PNG, JPEG, WebP or SVG image of 1 MB or less.";
+        if (dto.Background is not null && !SiteForm.Backgrounds.Contains(dto.Background)) return "Pick one of the listed background colours.";
         return Checkout.ValidateForm(dto.Fields, registration: false);
     }
 
@@ -146,9 +150,16 @@ public class FormService(IAppDbContext db, ICurrentUser me)
     {
         var f = await db.Forms.AsNoTracking().FirstOrDefaultAsync(x => x.Slug == slug.ToLowerInvariant()) ?? throw AppException.NotFound();
         return f.IsOpen
-            ? new { f.Title, f.Description, f.SubmitLabel, f.IsOpen, f.Columns, Fields = Fields(f) }
-            : new { f.Title, f.Description, f.SubmitLabel, f.IsOpen, f.Columns, Fields = new List<FieldDto>() };
+            ? new { f.Title, f.Description, f.SubmitLabel, f.IsOpen, f.Columns, f.Background, Banner = BannerUrl(f), Fields = Fields(f) }
+            : new { f.Title, f.Description, f.SubmitLabel, f.IsOpen, f.Columns, f.Background, Banner = BannerUrl(f), Fields = new List<FieldDto>() };
     }
+
+    // The banner goes out as a link, like card icons: ?v= changes with the image, so the browser keeps it for good.
+    static string? BannerUrl(SiteForm f) => f.Banner is null ? null
+        : $"/api/public/forms/{f.Slug}/banner?v={Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(f.Banner)))[..12]}";
+
+    public async Task<(byte[] Data, string Type)?> BannerAsync(string slug) =>
+        Cards.Image(await db.Forms.Where(x => x.Slug == slug.ToLowerInvariant()).Select(x => x.Banner).FirstOrDefaultAsync(), SiteForm.MaxBannerLength);
 
     public async Task<object> SubmitAsync(string slug, FormSubmission? body)
     {
@@ -166,8 +177,8 @@ public class FormService(IAppDbContext db, ICurrentUser me)
 
     static List<FieldDto> Fields(SiteForm f) => JsonSerializer.Deserialize<List<FieldDto>>(f.Fields, Checkout.Json) ?? [];
 
-    static SiteFormDto ToDto(SiteForm f) => new(f.Title, f.Slug, f.Description, f.SubmitLabel, f.ThankYou, f.IsOpen, Fields(f), f.Columns);
+    static SiteFormDto ToDto(SiteForm f) => new(f.Title, f.Slug, f.Description, f.SubmitLabel, f.ThankYou, f.IsOpen, Fields(f), f.Columns, f.Banner, f.Background ?? "mint");
 }
 
-public record SiteFormDto(string? Title, string? Slug, string? Description, string? SubmitLabel, string? ThankYou, bool IsOpen, List<FieldDto>? Fields, int Columns = 1);
+public record SiteFormDto(string? Title, string? Slug, string? Description, string? SubmitLabel, string? ThankYou, bool IsOpen, List<FieldDto>? Fields, int Columns = 1, string? Banner = null, string? Background = null);
 public record FormSubmission(Dictionary<string, JsonElement>? Answers, string? Website = null);

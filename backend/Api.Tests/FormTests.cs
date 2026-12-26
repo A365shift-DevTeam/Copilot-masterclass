@@ -22,6 +22,17 @@ public class FormTests
         Assert.NotNull(FormService.Validate(Dto() with { Columns = 3 }));
     }
 
+    [Fact]
+    public void Banner_is_an_image_up_to_1_MB_and_background_a_listed_colour()
+    {
+        var png = "data:image/png;base64,iVBORw0KGgo=";
+        Assert.Null(FormService.Validate(Dto() with { Banner = png, Background = "sky" }));
+        Assert.Null(FormService.Validate(Dto() with { Banner = "data:image/png;base64," + new string('A', 200_000) })); // over the icon cap, fine for a banner
+        Assert.NotNull(FormService.Validate(Dto() with { Banner = "data:image/png;base64," + new string('A', Domain.SiteForm.MaxBannerLength) }));
+        Assert.NotNull(FormService.Validate(Dto() with { Banner = "https://example.com/x.png" }));
+        Assert.NotNull(FormService.Validate(Dto() with { Background = "#ff0000" }));
+    }
+
     [Theory]
     [InlineData("4", null)]
     [InlineData("5", null)]

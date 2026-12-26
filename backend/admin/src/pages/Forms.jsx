@@ -1,12 +1,17 @@
 import { Fragment, useEffect, useState } from 'react'
-import { ArrowLeft, Columns2, Copy, Download, ExternalLink, FileText, Link2, Plus, Rows3, Settings2, Star } from 'lucide-react'
+import { ArrowLeft, Columns2, Copy, Download, ExternalLink, FileText, Link2, Plus, Rows3, Settings2, Star, Upload } from 'lucide-react'
 import { api, fmtDateTime } from '../api.js'
 import { confirmAction, Drawer, ErrorNote, Field, Pagination, toast } from '../ui.jsx'
 import { ListTable, ListToolbar, RowActions, StatusBadge } from '../list.jsx'
 import { FieldsEditor, toBody, toEditable } from './FormBuilder.jsx'
 import { SAMPLES, TestimonialForm } from './Testimonials.jsx'
 
-const newKey = () => `f_${Math.random().toString(36).slice(2, 8)}`
+// Same names as SiteForm.Backgrounds; the colours match the website's .pf--{name}.
+const BACKGROUNDS = [
+  ['mint', 'Mint', '#e8f7f0'], ['sky', 'Sky', '#e6f3fd'], ['lavender', 'Lavender', '#efebfb'], ['peach', 'Peach', '#fdefe4'],
+  ['rose', 'Rose', '#fceef2'], ['sand', 'Sand', '#f6f1e6'], ['slate', 'Slate', '#eef1f5'],
+]
+const newKey =() => `f_${Math.random().toString(36).slice(2, 8)}`
 const blank = () => ({
   title: '', description: '', submitLabel: '', thankYou: '', isOpen: true, columns: 1,
   fields: [{ key: newKey(), label: 'Your feedback', type: 'textarea', required: true }],
@@ -201,6 +206,37 @@ function FormEditor({ editing, urlOf, onClose, onSaved }) {
                       <button type="button" aria-pressed={form.columns === 2} onClick={() => set({ columns: 2 })}><Columns2 size={14} aria-hidden="true" /> 2 columns</button>
                     </div>
                     <span className="field__hint">Long answers and choices always use the full width.</span>
+                  </div>
+                  <div className="field field--wide">
+                    <span className="field__label">Banner</span>
+                    {form.banner && <img className="sf-banner" src={form.banner} alt="Banner preview" />}
+                    <div className="tm-photo">
+                      <label className="btn btn--sm">
+                        <Upload size={14} aria-hidden="true" /> {form.banner ? 'Replace banner' : 'Upload banner'}
+                        <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden onChange={(e) => {
+                          const file = e.target.files[0]
+                          e.target.value = ''
+                          if (!file) return
+                          if (file.size > 1_000_000) { toast('Banner must be 1 MB or smaller', 'bad'); return }
+                          const reader = new FileReader()
+                          reader.onload = () => set({ banner: reader.result })
+                          reader.readAsDataURL(file)
+                        }} />
+                      </label>
+                      {form.banner && <button type="button" className="btn btn--sm" onClick={() => set({ banner: null })}>Remove</button>}
+                    </div>
+                    <span className="field__hint">Optional. Shown across the top of the form. A wide image works best (about 1600 × 400).</span>
+                  </div>
+                  <div className="field field--wide">
+                    <span className="field__label">Background</span>
+                    <div className="sf-swatches" role="group" aria-label="Background">
+                      {BACKGROUNDS.map(([key, label, color]) => (
+                        <button key={key} type="button" aria-pressed={(form.background ?? 'mint') === key} onClick={() => set({ background: key })} title={label} style={{ background: color }}>
+                          <span className="sr-only">{label}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <span className="field__hint">The page colour behind the form.</span>
                   </div>
                   <label className="toggle sf-open">
                     <input type="checkbox" checked={form.isOpen} onChange={(e) => set({ isOpen: e.target.checked })} />

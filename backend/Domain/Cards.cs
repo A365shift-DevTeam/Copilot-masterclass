@@ -13,16 +13,16 @@ public static class Cards
         || (icon.StartsWith("app:") && icon[4..].Split(',').All(a => Apps.Contains(a)))
         || ImageValid(icon);
     public static bool IconAfterValid(string icon) => icon == "none" || (icon != "stack" && IconValid(icon));
-    // An uploaded icon's bytes and media type; null for a named icon or app logos.
-    public static (byte[] Data, string Type)? Image(string? icon)
+    // An uploaded image's bytes and media type; null for a named icon or app logos. A form's banner passes its bigger cap.
+    public static (byte[] Data, string Type)? Image(string? icon, int max = MaxImageLength)
     {
-        if (icon is null || !ImageValid(icon)) return null;
+        if (icon is null || !ImageValid(icon, max)) return null;
         var comma = icon.IndexOf(";base64,", StringComparison.Ordinal);
         return (Convert.FromBase64String(icon[(comma + 8)..]), icon[5..comma]);
     }
-    static bool ImageValid(string icon)
+    public static bool ImageValid(string icon, int max = MaxImageLength)
     {
-        if (icon.Length > MaxImageLength || !icon.StartsWith("data:image/")) return false;
+        if (icon.Length > max || !icon.StartsWith("data:image/")) return false;
         var comma = icon.IndexOf(";base64,", StringComparison.Ordinal);
         if (comma < 0 || !ImageTypes.Contains(icon[11..comma])) return false;
         var data = icon[(comma + 8)..];

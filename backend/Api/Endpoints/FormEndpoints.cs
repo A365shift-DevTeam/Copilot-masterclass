@@ -51,6 +51,17 @@ static class FormEndpoints
             return Results.Ok(await forms.PublicAsync(slug));
         }).AllowAnonymous().RequireCors("site");
 
+        // A form's banner (the form JSON links here). Only an <img> loads it, so no CORS.
+        api.MapGet("/public/forms/{slug}/banner", async (string slug, FormService forms, HttpContext http) =>
+        {
+            if (await forms.BannerAsync(slug) is not { } img) return Results.NotFound();
+            http.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+            // An uploaded SVG opened on its own must not run script on the admin's origin.
+            http.Response.Headers.ContentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+            http.Response.Headers.XContentTypeOptions = "nosniff";
+            return Results.File(img.Data, img.Type);
+        }).AllowAnonymous();
+
         api.MapPost("/public/forms/{slug}", async (string slug, HttpRequest req, FormService forms) =>
         {
             if (req.ContentLength is > 65_536) return Results.StatusCode(413);

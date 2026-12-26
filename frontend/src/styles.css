@@ -8804,6 +8804,14 @@ html[data-theme="dark"] .hero-quote__photo { border-color: #1E2939; }
   color: #062b70; color-scheme: light;
 }
 .pf__card { width: 100%; max-width: 640px; padding: 28px; border: 1px solid var(--ref-card-line); border-radius: 20px; background: #fff; box-shadow: 0 12px 40px rgba(6, 43, 112, 0.08); }
+.pf__banner { display: block; width: calc(100% + 56px); max-width: none; margin: -28px -28px 24px; aspect-ratio: 4 / 1; object-fit: cover; border-radius: 19px 19px 0 0; }
+/* The page colour behind the card, picked per form on the admin's Forms page (SiteForm.Backgrounds). Mint is the default above. */
+.pf--sky { background: radial-gradient(circle at 50% 0%, rgba(80, 160, 230, 0.18), transparent 40%), linear-gradient(180deg, #f3f9ff 0%, #e6f3fd 100%); }
+.pf--lavender { background: radial-gradient(circle at 50% 0%, rgba(140, 110, 230, 0.16), transparent 40%), linear-gradient(180deg, #f8f6fe 0%, #efebfb 100%); }
+.pf--peach { background: radial-gradient(circle at 50% 0%, rgba(245, 150, 90, 0.16), transparent 40%), linear-gradient(180deg, #fff8f2 0%, #fdefe4 100%); }
+.pf--rose { background: radial-gradient(circle at 50% 0%, rgba(235, 110, 150, 0.14), transparent 40%), linear-gradient(180deg, #fff7f9 0%, #fceef2 100%); }
+.pf--sand { background: radial-gradient(circle at 50% 0%, rgba(200, 165, 95, 0.16), transparent 40%), linear-gradient(180deg, #fbf8f1 0%, #f6f1e6 100%); }
+.pf--slate { background: radial-gradient(circle at 50% 0%, rgba(100, 120, 150, 0.14), transparent 40%), linear-gradient(180deg, #f7f9fb 0%, #eef1f5 100%); }
 .pf__brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: #062b70; text-decoration: none; }
 .pf__title { margin: 20px 0 0; font-size: clamp(24px, 4vw, 30px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
 .pf__desc { margin: 8px 0 0; color: #4a5565; white-space: pre-line; }
@@ -8815,7 +8823,7 @@ html[data-theme="dark"] .hero-quote__photo { border-color: #1E2939; }
 .pf__done { display: flex; gap: 12px; align-items: flex-start; margin-top: 20px; padding: 16px; border-radius: 14px; background: rgba(76, 153, 160, 0.1); }
 .pf__done svg { flex: none; width: 24px; height: 24px; color: #3D7B80; }
 .pf__done p { margin: 0; white-space: pre-line; font-weight: 500; }
-@media (max-width: 640px) { .pf { padding: 16px; } .pf__card { padding: 20px; } }
+@media (max-width: 640px) { .pf { padding: 16px; } .pf__card { padding: 20px; } .pf__banner { width: calc(100% + 40px); margin: -20px -20px 20px; } }
 
 /* Rating question (1-5 stars) in the registration form and admin-built forms: filled stars that
    tilt and grow on hover, wiggle on tap, and stay a little larger once lit. */
