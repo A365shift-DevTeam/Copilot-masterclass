@@ -494,6 +494,11 @@ html.dark .offer-card__left { color: var(--green); }
 .points-list__row { display: flex; gap: 6px; align-items: center; }
 .points-list__row input { flex: 1; min-width: 0; }
 .points-list + .btn { justify-self: start; }
+.points-list__grip { display: grid; place-items: center; flex: none; width: 24px; height: 36px; border-radius: 8px; color: var(--muted); cursor: grab; }
+.points-list__grip:hover { color: var(--heading); background: var(--surface-2); }
+.points-list__grip:focus-visible { outline: 2px solid var(--color-primary-600); }
+.points-list__row.is-dragging { opacity: 0.4; }
+.points-list__row.is-over { border-radius: 10px; outline: 2px dashed var(--color-primary-600); outline-offset: 2px; }
 .icon-pick button { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--heading); cursor: pointer; }
 .icon-pick button:hover { border-color: var(--teal); }
 .icon-pick button[aria-pressed='true'] { border-color: transparent; box-shadow: 0 0 0 2px var(--color-primary-600); background: var(--rail-active); }
@@ -592,12 +597,14 @@ img.tm-card__avatar { object-fit: cover; border: 1px solid var(--line); }
 .pcard__card .cp { flex: 1; min-height: 360px; }
 .pcard__card:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -16px rgba(0, 32, 96, 0.35); }
 .pcard__card:focus-visible { outline: 2px solid var(--color-primary-600); outline-offset: 3px; }
-.pcard__foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 4px 4px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.pcard__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 4px 4px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .pcard__foot .programs__link { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
-.pcard__foot .programs__actions { flex: none; gap: 0; }
+/* The actions take their own row: beside the payment pill they ran out of the card. */
+.pcard__foot .programs__actions { flex: 1 0 100%; justify-content: space-between; gap: 0; }
 .pcard__foot .icon-btn { width: 30px; height: 30px; }
 .pcard.is-hidden .pcard__foot { border-style: dashed; }
-/* Drag a card onto another in its tab to reorder. */
+/* Drag a card onto another, in any tab, to take its place; anywhere else in a tab to go to its end. */
+.programs__drop { background: var(--rail-active); }
 .pcard[draggable="true"] .pcard__card { cursor: grab; }
 .pcard.is-dragging { opacity: 0.4; }
 .pcard.is-over .pcard__card { outline: 2px dashed var(--color-primary-600); outline-offset: 4px; }

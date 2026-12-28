@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, BookOpen, CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
-import { scrollToTarget } from '../hooks/useLenis.js'
+import { ArrowRight, BookOpen, CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
+import { COURSES_URL } from '../utils/route.js'
 import CopilotOrbit from './CopilotOrbit.jsx'
 import TrainerProfile from './TrainerProfile.jsx'
 import CourseDialog, { rippleClick } from './CourseDialog.jsx'
@@ -50,18 +50,18 @@ function DateLeaf({ date }) {
 }
 
 /* "More programs": the app icons of the Pricing cards, stacked, with how many
-   there are and where prices start. Pointing at it fans the icons out; it scrolls to Pricing. */
-function MorePrograms({ onClick }) {
+   there are and where prices start. Pointing at it fans the icons out; it opens /courses. */
+function MorePrograms() {
   const detail = 'Self-paced video courses · 9 programs from ₹1,999'
 
   return (
-    <a href="#pricing" className="hero-more" onClick={onClick}>
+    <a href={COURSES_URL} className="hero-more">
       <AppStack />
       <span className="hero-more__text">
         <span className="hero-more__title">Learn Copilot 365 Online</span>
         <span className="hero-more__detail">{detail}</span>
       </span>
-      <span className="hero-more__go" aria-hidden="true"><ArrowDown /></span>
+      <span className="hero-more__go" aria-hidden="true"><ArrowRight /></span>
     </a>
   )
 }
@@ -160,10 +160,6 @@ export default function Hero() {
 
   // Opens the registration form when the webinar takes payment on the site; otherwise the link.
   const handleBtnClick = (e) => { rippleClick(e); startCheckout(e, 'webinar') }
-  const goToPricing = (e) => {
-    e.preventDefault()
-    scrollToTarget('#pricing')
-  }
 
   return (
     <section id="top" className="hero">
@@ -208,9 +204,9 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* The programs bar (takes the viewer to Pricing) with the testimonial under it, at its width. */}
+          {/* The programs bar (opens /courses) with the testimonial under it, at its width. */}
           <div className="hero-dock">
-            <MorePrograms onClick={goToPricing} />
+            <MorePrograms />
             <HeroTestimonial reducedMotion={reducedMotion} />
           </div>
 

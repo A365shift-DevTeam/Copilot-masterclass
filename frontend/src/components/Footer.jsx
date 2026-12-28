@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { FOOTER } from '../data/content.js'
+import { sectionHref } from '../utils/route.js'
 import { LEGAL } from '../data/legal.js'
 import LegalDialog from './ui/LegalDialog.jsx'
 // lucide v1 removed its brand icons, so these four are inlined locally.
@@ -37,7 +38,7 @@ function LinkColumn({ title, links }) {
         {links.map((l) => (
           <li key={l.label}>
             <a
-              href={l.href}
+              href={sectionHref(l.href)}
               aria-disabled={isPlaceholder(l.href) || undefined}
               target={isExternal(l.href) ? '_blank' : undefined}
               rel={isExternal(l.href) ? 'noopener noreferrer' : undefined}

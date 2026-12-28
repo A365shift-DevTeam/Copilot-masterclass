@@ -550,7 +550,7 @@ html[data-theme="light"] .nav-over-pass .nav.solid .theme-toggle {
   transform: translateY(-6px) rotate(-45deg);
 }
 
-@media (max-width: 940px) {
+@media (max-width: 1024px) {
   .nav__links {
     display: none;
   }
@@ -7965,6 +7965,24 @@ html[data-theme="dark"] .pl {
   color: var(--pl-muted);
 }
 .pl__note svg { width: 14px; height: 14px; }
+/* Home: under the One-time access cards, on to /courses. */
+.pl__all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin: 28px auto 0;
+  padding: 12px 24px;
+  border: 1px solid var(--pl-line);
+  border-radius: 50px;
+  background: var(--pl-card);
+  color: var(--pl-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.pl__all:hover { border-color: #4A979F; }
+.pl__all:focus-visible { outline: 2px solid var(--pl-ink); outline-offset: 2px; }
+.pl__all svg { width: 18px; height: 18px; }
 
 @media (max-width: 639px) {
   .pl__tabs { width: 100%; }
@@ -8064,7 +8082,7 @@ html[data-theme="dark"] .pl-card__stack { --hm-tile: #101828; --hm-line: #1E2939
 html[data-theme="dark"] .sale-banner { background: rgba(16, 24, 40, 0.85); border-color: #1E2939; color: #D1D5DC; }
 .sale-was { opacity: 0.65; font-weight: 500; margin-right: 2px; }
 
-/* Hero: "Other Copilot 365 Programs" scrolls to the Pricing section. */
+/* Hero: "Other Copilot 365 Programs". */
 .hero__more { display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; text-decoration: none; cursor: pointer; }
 .hero__more:hover { color: inherit; }
 .hero__more-arrow {
@@ -8312,7 +8330,7 @@ html[data-theme="dark"] .hero-perk__text { color: #9CA3AF; }
 .hero-more__go svg { width: 19px; height: 19px; stroke-width: 2.4; transition: transform 0.35s var(--ease); }
 html[data-theme="dark"] .hero-more__go { --hm-go-bg: #12302c; --hm-go-ink: #8fd3c2; --hm-go-line: rgba(143, 211, 194, 0.25); box-shadow: inset 0 0 0 1px var(--hm-go-line); }
 .hero-more:hover .hero-more__go svg, .hero-more:focus-visible .hero-more__go svg { animation: hero-more-drop 0.6s var(--ease); }
-@keyframes hero-more-drop { 0% { transform: translateY(0); } 45% { transform: translateY(22px); } 46% { transform: translateY(-22px); } 100% { transform: translateY(0); } }
+@keyframes hero-more-drop { 0% { transform: translateX(0); } 45% { transform: translateX(22px); } 46% { transform: translateX(-22px); } 100% { transform: translateX(0); } }
 
 /* Attention: a beam of the brand gradient runs around the card's edge, the card
    sits on a soft brand glow, and the arrow drops once every few seconds. */
@@ -8400,6 +8418,9 @@ html[data-theme="dark"] .hero-more__app--count { background: #12302c; color: #8f
 /* While the strip shows, the fixed navbar and the page start below it. */
 :root { --promo-h: 38px; }
 .has-promo .nav { top: var(--promo-h); }
+/* /courses opens on the price cards, so they clear the fixed navbar (and the offer strip) themselves. */
+.page-stack--courses > .pl:first-child { padding-top: 120px; }
+.has-promo .page-stack--courses > .pl:first-child { padding-top: calc(120px + var(--promo-h)); }
 .has-promo .hero__grid { padding-top: calc(clamp(88px, 11vh, 128px) + var(--promo-h)); }
 
 /* The popup 3 seconds after the page loads. */

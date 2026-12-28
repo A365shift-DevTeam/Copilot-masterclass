@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CONTACT, NAV_LINKS } from '../data/content.js'
+import { sectionHref } from '../utils/route.js'
 
 function SunIcon() {
   return (
@@ -47,7 +48,7 @@ export default function Navbar() {
 
   useEffect(() => {
     const onResize = () => {
-      if (window.innerWidth >= 940) setMenuOpen(false)
+      if (window.innerWidth > 1024) setMenuOpen(false)
     }
     window.addEventListener('resize', onResize, { passive: true })
     return () => window.removeEventListener('resize', onResize)
@@ -60,7 +61,7 @@ export default function Navbar() {
   return (
     <>
       <nav className={`nav${solid ? ' solid' : ''}`}>
-        <a href="#top" aria-label="AmBot365 home" style={{ display: 'flex', alignItems: 'center' }}>
+        <a href={sectionHref('#top')} aria-label="AmBot365 home" style={{ display: 'flex', alignItems: 'center' }}>
           <span className="nav__logo-plate">
             <img src="/assets/logo-horizontal.webp" alt="AmBot365 — RPA & Digital IT Solutions" width="124" height="30" fetchpriority="high" />
           </span>
@@ -68,7 +69,7 @@ export default function Navbar() {
         <div className="nav__right">
           <div className="nav__links">
             {NAV_LINKS.map((l) => (
-              <a key={l.href} href={l.href}>{l.label}</a>
+              <a key={l.href} href={sectionHref(l.href)}>{l.label}</a>
             ))}
           </div>
           <button
@@ -86,15 +87,15 @@ export default function Navbar() {
           >
             <span className="nav__burger"><span /><span /><span /></span>
           </button>
-          <a href={CONTACT.url} {...external} className="nav__cta">{CONTACT.label}</a>
+          <a href={sectionHref(CONTACT.url)} {...external} className="nav__cta">{CONTACT.label}</a>
         </div>
       </nav>
 
       <div className={`menu-panel${menuOpen ? ' open' : ''}`}>
         {NAV_LINKS.map((l) => (
-          <a key={l.href} href={l.href} onClick={close}>{l.label}</a>
+          <a key={l.href} href={sectionHref(l.href)} onClick={close}>{l.label}</a>
         ))}
-        <a href={CONTACT.url} {...external} className="menu-panel__cta" onClick={close}>{CONTACT.label}</a>
+        <a href={sectionHref(CONTACT.url)} {...external} className="menu-panel__cta" onClick={close}>{CONTACT.label}</a>
       </div>
     </>
   )

@@ -80,7 +80,10 @@ public class CourseService(IAppDbContext db, ISettingsStore settings, ICurrentUs
         c.IsVisible = dto.IsVisible;
         ApplyCard(c, dto.Card!);
         await PlaceCard(c, dto.Card!.Position);
-        c.FormFields.AddRange(Checkout.DefaultFields(0)); // the course id is filled in on save
+        // A cloned card starts with the original's registration form. The course id is filled in on save.
+        var form = dto.CopyFormFrom is { } from
+            ? await db.FormFields.AsNoTracking().Where(f => f.CourseId == from).OrderBy(f => f.SortOrder).ToListAsync() : [];
+        c.FormFields.AddRange(form.Count > 0 ? Checkout.ToRows(0, form.Select(Checkout.ToDto)) : Checkout.DefaultFields(0));
         db.Courses.Add(c);
         db.Log(me.Name, "program.created", $"Added Pricing card \"{c.Name}\" at {c.Price:0.##}");
         await db.SaveChangesAsync();
@@ -194,7 +197,7 @@ public class CourseService(IAppDbContext db, ISettingsStore settings, ICurrentUs
     internal static bool Https(string url) => Uri.TryCreate(url.Trim(), UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps;
 }
 
-public record CourseDto(string? Name, decimal Price, decimal? ListPrice, string? PaymentUrl, string? RazorpayId, bool IsVisible, string? Description = null, string? Duration = null, CardDto? Card = null, List<SessionDto>? Sessions = null, bool FormFirst = false, bool ShowListPrice = false);
+public record CourseDto(string? Name, decimal Price, decimal? ListPrice, string? PaymentUrl, string? RazorpayId, bool IsVisible, string? Description = null, string? Duration = null, CardDto? Card = null, List<SessionDto>? Sessions = null, bool FormFirst = false, bool ShowListPrice = false, int? CopyFormFrom = null);
 public record SessionDto(DateTimeOffset StartsAt, DateTimeOffset? EndsAt, string? Language, string? PaymentUrl = null, bool IsFull = false, string? ButtonText = null, decimal? Price = null, bool IsFeatured = false);
 // How a program appears as a Pricing section card. Null Category takes it off the Pricing section.
 // Position: where in its tab, as a sort value (e.g. another card's SortOrder + 0.5 for "after it"); null keeps it.

@@ -12,8 +12,9 @@ import SeatScrollExperience from './components/SeatScrollExperience.jsx'
 import Preloader from './components/Preloader.jsx'
 import LogoTraveller from './components/LogoTraveller.jsx'
 import { memo, useEffect } from 'react'
-import useLenis from './hooks/useLenis.js'
+import useLenis, { scrollToTarget } from './hooks/useLenis.js'
 import useSitePreload from './hooks/useSitePreload.js'
+import { IS_COURSES } from './utils/route.js'
 import { version, failed } from './data/siteData.js'
 import SiteUnavailable from './components/SiteUnavailable.jsx'
 import CheckoutDialog from './components/CheckoutDialog.jsx'
@@ -42,6 +43,12 @@ const Page = memo(function Page({ version }) {
 
       {/* Opaque and stacked above the footer, which is pinned behind it —
           without both, the footer would show through the whole page. */}
+      {IS_COURSES ? (
+      <div className="page-stack page-stack--courses">
+        <PriceLadder courses />
+        <TabPreviews courses />
+      </div>
+      ) : (
       <div className="page-stack">
         <Hero />
         <PriceLadder />
@@ -55,10 +62,11 @@ const Page = memo(function Page({ version }) {
         <Speaker />
       
       </div>
+      )}
 
       {/* Outside .page-stack and any transformed ancestor, so its document
           coordinates are the page's own. */}
-      <LogoTraveller />
+      {!IS_COURSES && <LogoTraveller />}
 
       <StickyRevealFooter>
         <Footer />
@@ -72,6 +80,13 @@ export default function App() {
   // while it holds the page, and hooks in one component run in call order.
   useLenis()
   const { progress, done } = useSitePreload()
+
+  // A link from /courses to a home section (/#speaker): the section exists only once the page is
+  // released, too late for the browser's own jump.
+  useEffect(() => {
+    const el = done && document.getElementById(window.location.hash.slice(1))
+    if (el) scrollToTarget(el)
+  }, [done])
 
   // Prices, links and cards only come from the admin API: no page without them.
   if (failed) return <SiteUnavailable />

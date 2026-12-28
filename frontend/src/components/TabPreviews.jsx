@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, Play } from 'lucide-react'
-import { PRICE_LADDER } from '../data/content.js'
+import { pageTabs } from '../data/content.js'
 import { posterUrl } from '../utils/videoEmbed.js'
 import { PreviewPlayer, TAB_ICONS, warmUp } from './PriceLadder.jsx'
 
-/* Under Pricing: every shown card with a preview video (admin: Programs → Edit → Preview video),
+/* Under the price cards: each of this page's shown cards with a preview video (admin: Programs → Edit → Preview video),
    grouped under its Pricing tab's name on the left; the picked card's video plays on the right.
    With no previews the section is left out. Nothing plays until a card or the play button is clicked. */
-export default function TabPreviews() {
-  const groups = PRICE_LADDER.map((g) => ({ ...g, items: g.items.filter((i) => !i.hidden && i.preview) })).filter((g) => g.items.length)
+export default function TabPreviews({ courses = false }) {
+  const groups = pageTabs(courses, (i) => !i.hidden && i.preview)
   const cards = groups.flatMap((g) => g.items.map((i) => ({ ...i, tab: g.id })))
   const [selected, setSelected] = useState(null)
   const [playing, setPlaying] = useState(false)

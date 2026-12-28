@@ -78,3 +78,11 @@ test('a card strike price shows only when switched on, and an offer takes its pl
   assert.equal(card('off').originalPrice, null)
   assert.equal(card('sale').originalPrice, 999)
 })
+
+test('One-time access stays on the home page, the other tabs are on /courses', () => {
+  const c = (key, category, isVisible = true) => ({ key, name: key, price: 1, isVisible, category })
+  content.applySiteData({ courses: [c('o', 'once'), c('s', 'single'), c('b', 'bundle', false), c('m', 'master')] })
+  const keys = (courses) => content.pageTabs(courses).map((g) => [g.id, g.items.map((i) => i.key)])
+  assert.deepEqual(keys(false), [['once', ['o']]])
+  assert.deepEqual(keys(true), [['single', ['s']], ['master', ['m']]]) // the hidden card's tab drops out
+})

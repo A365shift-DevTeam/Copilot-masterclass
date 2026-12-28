@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { AppWindow, Bot, CalendarCheck, CircleCheck, CirclePlay, Clock, Crown, Gem, Image, Layers, Lock, MonitorPlay, Play, Ticket, X } from 'lucide-react'
-import { PRICE_LADDER } from '../data/content.js'
+import { AppWindow, ArrowRight, Bot, CalendarCheck, CircleCheck, CirclePlay, Clock, Crown, Gem, Image, Layers, Lock, MonitorPlay, Play, Ticket, X } from 'lucide-react'
+import { pageTabs } from '../data/content.js'
+import { COURSES_URL } from '../utils/route.js'
 import { OfferCountdown, SalePrice } from './ui/SaleBanner.jsx'
 import AppStack from './ui/AppStack.jsx'
 import { startCheckout } from './CheckoutDialog.jsx'
@@ -91,7 +92,7 @@ function Offer({ ckey, name, includes, price, originalPrice, offer, url, duratio
       <ul className="pl-card__includes">
         {includes.split('\n').filter(Boolean).map((p) => <li key={p}><CircleCheck aria-hidden="true" />{p}</li>)}
       </ul>
-      {stacked && <AppStack className="pl-card__stack" />}
+      {stacked && <AppStack card className="pl-card__stack" />}
       <div className="pl-card__price">
         <span className="pl-card__amount"><SalePrice price={price} originalPrice={originalPrice} /></span>
         <span className="pl-card__duration">{duration && <Clock aria-hidden="true" />}{duration}</span>
@@ -111,11 +112,12 @@ function Offer({ ckey, name, includes, price, originalPrice, offer, url, duratio
   )
 }
 
-export default function PriceLadder() {
+// `courses`: the /courses page's tabs and heading; otherwise the home page's Pricing section.
+export default function PriceLadder({ courses = false }) {
   const [selected, setActive] = useState(0)
   const tabRefs = useRef([])
-  // Cards hidden in the admin drop out; a tab left with none drops out too.
-  const groups = PRICE_LADDER.map((g) => ({ ...g, items: g.items.filter((i) => !i.hidden) })).filter((g) => g.items.length)
+  const groups = pageTabs(courses)
+  const tabbed = groups.length > 1 // a single group needs no tab bar
   const active = Math.min(selected, groups.length - 1)
   const group = groups[active]
 
@@ -135,11 +137,11 @@ export default function PriceLadder() {
   return (
     <section id="pricing" className="section pl">
       <div className="section-head">
-        <h2 className="h2">Pricing</h2>
-        <p>Start with one session or cover every Microsoft 365 app.</p>
+        {courses ? <h1 className="h2">Copilot Courses</h1> : <h2 className="h2">Pricing</h2>}
+        <p>{courses ? 'Learn one app, build related skills, or cover every Microsoft 365 app.' : 'Start with one session, or browse all our courses.'}</p>
       </div>
 
-      <div className="pl__tabs" role="tablist" aria-label="Pricing categories" onKeyDown={onTabKey}>
+      {tabbed && <div className="pl__tabs" role="tablist" aria-label="Pricing categories" onKeyDown={onTabKey}>
         {groups.map((g, i) => (
           <button
             key={g.id}
@@ -157,12 +159,11 @@ export default function PriceLadder() {
             <span className="pl-tab__count">{g.items.length}</span>
           </button>
         ))}
-      </div>
+      </div>}
 
       <div
-        role="tabpanel"
+        {...(tabbed && { role: 'tabpanel', 'aria-labelledby': `pl-tab-${group.id}` })}
         id={`pl-panel-${group.id}`}
-        aria-labelledby={`pl-tab-${group.id}`}
         className={`pl-panel pl-panel--${group.id}`}
       >
         <p className="pl-panel__blurb">{group.blurb}</p>
@@ -170,6 +171,8 @@ export default function PriceLadder() {
           {group.items.map(({ key: k, ...it }) => <Offer key={k ?? it.name} ckey={k} {...it} />)}
         </ul>
       </div>
+
+      {!courses && <a href={COURSES_URL} className="pl__all">View all courses <ArrowRight aria-hidden="true" /></a>}
 
       <p className="pl__note"><Lock aria-hidden="true" />Secure checkout through Razorpay. Enrol opens the store in a new tab.</p>
     </section>

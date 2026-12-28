@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Ban, Bot, CalendarCheck, CircleCheck, CirclePlay, Clock, CreditCard, Download, ExternalLink, Eye, EyeOff, FileText, Gem, Image, Layers, LayoutTemplate, MonitorPlay, Palette, Pencil, Play, Plus, Tag, Trash2, Upload, Video } from 'lucide-react'
+import { Ban, Bot, CalendarCheck, CircleCheck, CirclePlay, Clock, Copy, CreditCard, Download, ExternalLink, Eye, EyeOff, FileText, Gem, GripVertical, Image, Layers, LayoutTemplate, MonitorPlay, Palette, Pencil, Play, Plus, Tag, Trash2, Upload, Video } from 'lucide-react'
 import { api, fmtDateTime, money } from '../api.js'
 import { confirmAction, Drawer, ErrorNote, Field, toast } from '../ui.jsx'
 import FormBuilder from './FormBuilder.jsx'
@@ -84,15 +84,20 @@ function CardPreview({ form }) {
 const asForm = (c) => ({ ...c, description: c.description ?? '', duration: c.duration ?? '', cta: c.cta ?? '', cardTitle: c.cardTitle ?? '',
   previewUrl: c.previewUrl ?? '', listPrice: c.listPrice ?? '', icon: c.icon ?? '', iconAfter: c.iconAfter ?? '' })
 
+/* A new card filled in from an existing one, placed right after it. The payment link and Razorpay ID stay
+   behind: they charge, and file payments under, the original. The API copies the registration form (copyFormFrom). */
+const cloneOf = (c) => ({ ...asForm(c), id: undefined, key: undefined, kind: 'ladder', isNew: true, copyFormFrom: c.id,
+  name: `${(c.cardTitle || c.name).slice(0, 113)} (copy)`, cardTitle: '', paymentUrl: '', formFirst: false, razorpayId: '', isFeatured: false, position: c.sortOrder + 0.5 })
+
 // One card in a tab: the card as the site shows it (click to edit), then how it pays and its actions.
 function Tile({ c, drag, setDrag, onMove, ...on }) {
   const [over, setOver] = useState(false)
-  const sameTab = drag && drag.id !== c.id && drag.category === c.category
+  const canDrop = drag && drag.id !== c.id
   return (
     <li className={`pcard${c.isVisible ? '' : ' is-hidden'}${drag?.id === c.id ? ' is-dragging' : ''}${over ? ' is-over' : ''}`}
       draggable onDragStart={(e) => { e.dataTransfer.setData('text/plain', c.id); setDrag(c) }} onDragEnd={() => setDrag(null)}
-      onDragOver={(e) => { if (sameTab) { e.preventDefault(); setOver(true) } }} onDragLeave={() => setOver(false)}
-      onDrop={(e) => { e.preventDefault(); setOver(false); if (sameTab) onMove(drag, c) }}>
+      onDragOver={(e) => { if (canDrop) { e.preventDefault(); setOver(true) } }} onDragLeave={() => setOver(false)}
+      onDrop={(e) => { e.preventDefault(); e.stopPropagation(); setOver(false); if (canDrop) onMove(drag, c.category, c) }}>
       <div className="pcard__foot">
         {c.paymentUrl ? (
           <a className="programs__link" href={c.paymentUrl} target="_blank" rel="noopener noreferrer" title={c.paymentUrl}>
@@ -110,8 +115,8 @@ function Tile({ c, drag, setDrag, onMove, ...on }) {
   )
 }
 
-// Show/hide, paid list, form, edit, delete: the same buttons on a card tile and on a row.
-function Actions({ c, onEdit, onDelete, onForm, onToggle }) {
+// Show/hide, paid list, form, edit, clone, delete: the same buttons on a card tile and on a row.
+function Actions({ c, onEdit, onClone, onDelete, onForm, onToggle }) {
   return (
     <div className="programs__actions">
       {onToggle && (
@@ -130,12 +135,17 @@ function Actions({ c, onEdit, onDelete, onForm, onToggle }) {
         <button type="button" className="icon-btn" onClick={() => onForm(c)} aria-label={`Registration form for ${c.name}`} title="Form"><FileText size={16} /></button>
       )}
       <button type="button" className="icon-btn" onClick={() => onEdit(c)} aria-label={`Edit ${c.name}`} title="Edit"><Pencil size={16} /></button>
+      {onClone && (
+        <button type="button" className="icon-btn" onClick={() => onClone(c)} aria-label={`Clone ${c.name}`} title="Clone"><Copy size={16} /></button>
+      )}
       {onDelete && (
         <button type="button" className="icon-btn" onClick={() => onDelete(c)} aria-label={`Delete ${c.name}`} title="Delete"><Trash2 size={16} /></button>
       )}
     </div>
   )
 }
+
+const tabCardsOf = (courses, category) => courses.filter((c) => c.category === category).sort((a, b) => a.sortOrder - b.sortOrder)
 
 export default function Programs() {
   const [courses, setCourses] = useState(null)
@@ -172,14 +182,25 @@ export default function Programs() {
     catch (e) { toast(e.message, 'bad') }
   }
 
-  // Dropped on another card in its tab: takes that card's place (the API renumbers the tab).
+  /* Dropped on a card, in any tab: takes that card's place. Dropped elsewhere in a tab (no target): goes to its end.
+     The API renumbers the tab. */
   const [drag, setDrag] = useState(null)
-  async function move(c, target) {
+  const [overTab, setOverTab] = useState(null)
+  const endDrag = (c) => { setDrag(c); if (!c) setOverTab(null) }
+  async function move(c, category, target) {
+    endDrag(null)
+    const last = tabCardsOf(courses, category).at(-1)
+    if (!target && last?.id === c.id) return // already at the end
+    const position = target ? target.sortOrder + (c.category === category && c.sortOrder < target.sortOrder ? 0.5 : -0.5) : last ? last.sortOrder + 0.5 : null
     const body = { name: c.name, price: c.price, listPrice: c.listPrice, showListPrice: c.showListPrice, paymentUrl: c.paymentUrl,
       formFirst: c.formFirst, razorpayId: c.razorpayId, isVisible: c.isVisible,
-      card: { category: c.category, cardTitle: c.cardTitle, cta: c.cta, icon: c.icon, iconAfter: c.iconAfter, isFeatured: c.isFeatured,
-        previewUrl: c.previewUrl, position: target.sortOrder + (c.sortOrder < target.sortOrder ? 0.5 : -0.5) } }
-    try { await api(`/courses/${c.id}`, { method: 'PUT', body }); load() }
+      card: { category, cardTitle: c.cardTitle, cta: c.cta, icon: c.icon, iconAfter: c.iconAfter, isFeatured: c.isFeatured,
+        previewUrl: c.previewUrl, position } }
+    try {
+      await api(`/courses/${c.id}`, { method: 'PUT', body })
+      if (category !== c.category) toast(`${c.cardTitle || c.name} moved to ${tabs.find((t) => t.id === category).name}`)
+      load()
+    }
     catch (e) { toast(e.message, 'bad') }
   }
 
@@ -203,12 +224,14 @@ export default function Programs() {
           <section className="panel panel--flush">
             <div className="panel__head panel__head--pad">
               <h2>Pricing section</h2>
-              <span className="muted">Grouped by tab, in the order shown on the site.</span>
+              <span className="muted">Grouped by tab, in the order shown on the site. Drag a card to reorder it or move it to another tab.</span>
             </div>
             {tabs.map((t) => {
-              const cards = courses.filter((c) => c.category === t.id).sort((a, b) => a.sortOrder - b.sortOrder)
+              const cards = tabCardsOf(courses, t.id)
               return (
-                <div key={t.id}>
+                <div key={t.id} className={drag && overTab === t.id ? 'programs__drop' : undefined}
+                  onDragOver={(e) => { if (drag) { e.preventDefault(); setOverTab(t.id) } }}
+                  onDrop={(e) => { e.preventDefault(); if (drag) move(drag, t.id) }}>
                   <div className="programs__tab" style={{ '--accent-primary': ACCENTS[t.id]?.[0] }}>
                     <span>
                       <strong>{t.name} <span className="programs__tab-count">{cards.length} {cards.length === 1 ? 'card' : 'cards'}</span></strong>
@@ -221,7 +244,7 @@ export default function Programs() {
                     </span>
                   </div>
                   <ul className="pcards">
-                    {cards.map((c) => <Tile key={c.id} c={c} drag={drag} setDrag={setDrag} onMove={move} onEdit={setEditing} onDelete={remove} onForm={setFormFor} onToggle={toggle} />)}
+                    {cards.map((c) => <Tile key={c.id} c={c} drag={drag} setDrag={endDrag} onMove={move} onEdit={setEditing} onClone={(x) => setEditing(cloneOf(x))} onDelete={remove} onForm={setFormFor} onToggle={toggle} />)}
                     <li>
                       <button type="button" className="pcards__add" onClick={() => setEditing({ kind: 'ladder', isNew: true, category: t.id })}>
                         <Plus size={22} aria-hidden="true" />
@@ -238,7 +261,7 @@ export default function Programs() {
       )}
       <FormBuilder course={formFor} onClose={() => { setFormFor(null); load() }} />
       <TabForm tab={editingTab} onClose={() => setEditingTab(null)} onSaved={() => { setEditingTab(null); loadTabs() }} />
-      <CourseForm keysSet={keysSet} tabs={tabs} course={editing} courses={courses ?? []} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); load() }} />
+      <CourseForm keysSet={keysSet} tabs={tabs} course={editing} courses={courses ?? []} onStart={setEditing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); load() }} />
     </>
   )
 }
@@ -295,7 +318,7 @@ function FormSection({ icon: Icon, title, hint, children }) {
   )
 }
 
-function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
+function CourseForm({ keysSet, tabs, course, courses, onStart, onClose, onSaved }) {
   const [form, setForm] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -310,7 +333,7 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
       listPrice: course.listPrice ?? '', showListPrice: course.showListPrice ?? false, language: course.language ?? '', razorpayId: course.razorpayId ?? '',
       description: course.description ?? '', duration: course.duration ?? (isNew ? '30 days access' : ''),
       category: course.category ?? (isNew ? 'single' : ''), cardTitle: course.cardTitle ?? '', cta: course.cta ?? (isNew ? 'Enrol' : ''),
-      icon: course.icon ?? (isNew ? 'bot' : ''), iconAfter: course.iconAfter ?? '', isFeatured: course.isFeatured ?? false, position: '',
+      icon: course.icon ?? (isNew ? 'bot' : ''), iconAfter: course.iconAfter ?? '', isFeatured: course.isFeatured ?? false, position: course.position ?? '',
       previewUrl: course.previewUrl ?? '',
     })
     setError('')
@@ -320,6 +343,18 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
   // "What's included" is stored as one point per line in description.
   const points = form ? form.description.split('\n') : []
   const setPoints = (list) => setForm((f) => ({ ...f, description: list.join('\n') }))
+  const [dragPoint, setDragPoint] = useState(null)
+  const [overPoint, setOverPoint] = useState(null)
+  const movePoint = (from, to) => setPoints(points.toSpliced(from, 1).toSpliced(to, 0, points[from]))
+  // Arrow keys on the handle do the same as dragging it; focus stays with the point.
+  const onGripKey = (i) => (e) => {
+    const to = i + ({ ArrowUp: -1, ArrowDown: 1 }[e.key] ?? 0)
+    if (to === i) return
+    e.preventDefault()
+    if (to < 0 || to >= points.length) return
+    movePoint(i, to)
+    e.currentTarget.closest('.points-list').children[to].querySelector('.points-list__grip').focus()
+  }
   const isWebinar = course?.key === 'webinar'
   const isLadder = course?.kind === 'ladder'
   const onPricing = form && (isLadder || form.category)
@@ -344,7 +379,7 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
   }
   const setAfter = (v) => setForm((f) => ({ ...f, iconAfter: v }))
   // Put the card right after another one in its tab.
-  const tabCards = form ? courses.filter((c) => c.category === form.category && c.id !== course?.id).sort((a, b) => a.sortOrder - b.sortOrder) : []
+  const tabCards = form ? tabCardsOf(courses, form.category).filter((c) => c.id !== course?.id) : []
   // Only a card on the Pricing section has something to preview; the rest keep the single-column form.
   const showPreview = hasCard && onPricing
   const visibility = form && (
@@ -365,10 +400,12 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
       const body = {
         name: form.name, price: +form.price, listPrice: form.listPrice === '' ? null : +form.listPrice, showListPrice: form.showListPrice,
         paymentUrl: form.paymentUrl, formFirst: form.formFirst, razorpayId: form.razorpayId, isVisible: form.isVisible,
-        description: points.map((p) => p.trim()).filter(Boolean).join('\n'), duration: form.duration,
+        description: points.map((p) => p.trim()).filter(Boolean).join('\n'), duration: form.duration, copyFormFrom: course.copyFormFrom,
         card: {
           category: form.category || null, cardTitle: form.cardTitle, cta: form.cta, icon: form.icon || null, iconAfter: form.iconAfter || null,
-          isFeatured: form.isFeatured, position: form.position === '' ? null : +form.position, previewUrl: form.previewUrl,
+          isFeatured: form.isFeatured, previewUrl: form.previewUrl,
+          // Moved to another tab with no position chosen: at that tab's end.
+          position: form.position !== '' ? +form.position : !isNew && form.category !== course.category && tabCards.length ? tabCards.at(-1).sortOrder + 0.5 : null,
         },
       }
       await api(isNew ? '/courses' : `/courses/${course.id}`, { method: isNew ? 'POST' : 'PUT', body })
@@ -399,6 +436,29 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
       {course && form && (
         <div className={showPreview ? 'course-editor' : undefined}>
         <form id="course-form" className="course-form" onSubmit={save}>
+          {isNew && (
+            <FormSection icon={Copy} title="Start from" hint="Create a new card, or clone one you already have and change what's different.">
+              <Field label="Card to start from" wide>
+                <select value={course.copyFormFrom ?? ''} onChange={(e) => {
+                  const source = courses.find((c) => c.id === +e.target.value)
+                  onStart(source ? cloneOf(source) : { kind: 'ladder', isNew: true, category: form.category })
+                }}>
+                  <option value="">Create new (blank card)</option>
+                  {tabs.map((t) => {
+                    const cards = tabCardsOf(courses, t.id)
+                    return cards.length > 0 && (
+                      <optgroup key={t.id} label={t.name}>
+                        {cards.map((c) => <option key={c.id} value={c.id}>Clone: {c.cardTitle || c.name}</option>)}
+                      </optgroup>
+                    )
+                  })}
+                </select>
+              </Field>
+              {course.copyFormFrom && (
+                <p className="notice field--wide">Everything on the card and its registration form is copied, except the payment link, the Razorpay ID and “Most popular”. Add this card's own payment link under Payment, or leave it empty to take payment on the website.</p>
+              )}
+            </FormSection>
+          )}
           <FormSection icon={Tag} title="Basics" hint="What the program is called, what it costs, and whether the site shows it.">
             <Field label={isLadder ? 'Name' : 'Name on the site'} wide><input value={form.name} onChange={set('name')} required maxLength={120} /></Field>
             <Field label="Price (₹)"><input type="number" min="0" step="1" value={form.price} onChange={set('price')} required /></Field>
@@ -424,7 +484,7 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
           {hasCard && (
             <FormSection icon={LayoutTemplate} title="Pricing card" hint="Which tab the card sits in, and the words on it.">
               <Field label="Tab">
-                <select value={form.category} onChange={set('category')} required>
+                <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value, position: '' })} required>
                   {tabs.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
                 </select>
               </Field>
@@ -432,7 +492,7 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
                 <>
                   <Field label="Position">
                     <select value={form.position} onChange={set('position')}>
-                      <option value="">{isNew ? 'At the end' : 'Keep where it is'}</option>
+                      <option value="">{isNew || form.category !== course.category ? 'At the end' : 'Keep where it is'}</option>
                       {tabCards.map((c) => <option key={c.id} value={c.sortOrder + 0.5}>After {c.cardTitle || c.name}</option>)}
                       {tabCards[0] && <option value={tabCards[0].sortOrder - 1}>First in the tab</option>}
                     </select>
@@ -443,7 +503,21 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
                     <span className="field__label">What's included</span>
                     <div className="points-list">
                       {points.map((p, i) => (
-                        <div key={i} className="points-list__row">
+                        <div key={i} className={`points-list__row${dragPoint === i ? ' is-dragging' : ''}${dragPoint !== null && dragPoint !== i && overPoint === i ? ' is-over' : ''}`}
+                          onDragOver={(e) => { if (dragPoint !== null) { e.preventDefault(); setOverPoint(i) } }}
+                          onDrop={(e) => { if (dragPoint !== null) { e.preventDefault(); movePoint(dragPoint, i) } }}>
+                          {/* Only the handle drags, so text in the box can still be selected with the mouse. */}
+                          <span className="points-list__grip" role="button" tabIndex={0} draggable title="Drag to reorder"
+                            aria-label={`Move point ${i + 1}: drag, or use the up and down arrow keys`} onKeyDown={onGripKey(i)}
+                            onDragStart={(e) => {
+                              e.dataTransfer.setData('text/plain', '')
+                              e.dataTransfer.effectAllowed = 'move'
+                              e.dataTransfer.setDragImage(e.currentTarget.parentElement, 12, 20)
+                              setDragPoint(i)
+                            }}
+                            onDragEnd={() => { setDragPoint(null); setOverPoint(null) }}>
+                            <GripVertical size={16} aria-hidden="true" />
+                          </span>
                           <input value={p} onChange={(e) => setPoints(points.with(i, e.target.value))} maxLength={120}
                             placeholder="e.g. Building Copilot agents" aria-label={`Point ${i + 1}`} />
                           <button type="button" className="icon-btn" onClick={() => setPoints(points.filter((_, j) => j !== i))}
@@ -452,7 +526,7 @@ function CourseForm({ keysSet, tabs, course, courses, onClose, onSaved }) {
                       ))}
                     </div>
                     <button type="button" className="btn btn--sm" onClick={() => setPoints([...points, ''])}><Plus size={14} aria-hidden="true" /> Add point</button>
-                    <span className="field__hint">Each point shows as its own ticked line on the card.</span>
+                    <span className="field__hint">Each point shows as its own ticked line on the card. Drag the handle to change the order.</span>
                   </div>
                   <Field label="Access line" hint="Under the price, e.g. 30 days access."><input value={form.duration} onChange={set('duration')} maxLength={60} /></Field>
                   <label className="toggle">

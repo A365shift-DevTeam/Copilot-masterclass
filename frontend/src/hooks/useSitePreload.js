@@ -7,6 +7,7 @@ import {
   loadFrame,
   preloadLadder,
 } from '../utils/frameCache.js'
+import { IS_COURSES } from '../utils/route.js'
 import { firstLoad } from '../data/siteData.js'
 
 // Both scroll stages scrub a decoded frame sequence, so a frame that has not
@@ -111,7 +112,8 @@ export default function useSitePreload() {
       // the critical path, and hold bulk fill-in behind it: both stages scrub
       // 100+ frames across roughly one viewport of scroll, so a stage that has
       // only its first few frames when the viewer arrives looks frozen.
-      gateBulkPreload(preloadLadder('seat', SEAT_RUNGS))
+      // /courses has no seat stage.
+      if (!IS_COURSES) gateBulkPreload(preloadLadder('seat', SEAT_RUNGS))
     }
 
     // Two extra units so the bar does not sit at 100% while fonts and the

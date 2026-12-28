@@ -2,6 +2,7 @@ using System.Text.Json;
 using Application.Common;
 using Application.Forms;
 using Application.Ledger;
+using Application.Programs;
 using Application.Site;
 using Domain;
 using Infrastructure.Persistence;
@@ -86,6 +87,45 @@ public sealed class CheckoutServiceTests : IDisposable
     public void Dispose() { db.Dispose(); connection.Dispose(); }
 
     CheckoutService Service(bool keys = true) => new(db, new Settings(keys), gateway, NullLogger<CheckoutService>.Instance);
+
+    CourseService Courses() => new(db, new Settings(true), new Me());
+
+    [Fact]
+    public async Task A_cloned_card_gets_a_copy_of_the_originals_form()
+    {
+        var source = db.Courses.Include(c => c.FormFields).Single(c => c.Key == "on-site");
+        source.FormFields.AddRange(Checkout.ToRows(source.Id, [new("city", "City", "select", true, null, ["Chennai", "Dubai"])]).Select(f => { f.SortOrder = 3; return f; }));
+        db.SaveChanges();
+
+        CourseDto Dto(string name, int? from) => new(name, 500, null, null, null, true, Card: new CardDto("single", null, null, null, false, null), CopyFormFrom: from);
+        var clone = await Courses().CreateAsync(Dto("Clone", source.Id));
+        var fresh = await Courses().CreateAsync(Dto("Fresh", null));
+
+        string[] Keys(int id) => db.FormFields.Where(f => f.CourseId == id).OrderBy(f => f.SortOrder).Select(f => f.Key).ToArray();
+        Assert.Equal(["name", "email", "phone", "city"], Keys(clone.Id));
+        Assert.Equal(["Chennai", "Dubai"], db.FormFields.Single(f => f.CourseId == clone.Id && f.Key == "city").Options);
+        Assert.Equal(4, Keys(source.Id).Length); // copied, not moved
+        Assert.Equal(["name", "email", "phone"], Keys(fresh.Id));
+    }
+
+    [Fact]
+    public async Task A_card_dragged_to_another_tab_takes_the_place_it_was_dropped_on()
+    {
+        // What the Pricing page sends: the card as it is, with the new tab and a position.
+        async Task Move(string key, string tab, double? position)
+        {
+            var c = db.Courses.Single(x => x.Key == key);
+            await Courses().UpdateAsync(c.Id, new(c.Name, c.Price, null, c.PaymentUrl, null, true, FormFirst: c.FormFirst, Card: new CardDto(tab, null, null, null, false, position)));
+        }
+        string[] Tab(string tab) => db.Courses.Where(c => c.Category == tab).OrderBy(c => c.SortOrder).Select(c => c.Key).ToArray();
+        int At(string key) => db.Courses.Single(c => c.Key == key).SortOrder;
+
+        await Move("free", "bundle", null); // into an empty tab
+        await Move("on-site", "bundle", At("free") + 0.5); // dropped on the tab: at the end
+        await Move("link-only", "bundle", At("on-site") - 0.5); // dropped on a card: takes its place
+        Assert.Equal(["free", "link-only", "on-site"], Tab("bundle"));
+        Assert.Equal(["form-first"], Tab("single"));
+    }
 
     static CheckoutRequest Answers(string name = "Priya K", string email = "priya@example.com") => new(new()
     {

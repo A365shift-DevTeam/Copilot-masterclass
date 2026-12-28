@@ -13,7 +13,7 @@ export let PAYMENT_URL = null
 /* Thank-you page: the WhatsApp Community invite, from the admin's Settings. */
 export let WHATSAPP_COMMUNITY_URL = null
 
-/* Every entry must point at a section that is actually rendered in App.jsx.
+/* Every #entry must point at a section that is actually rendered in App.jsx.
    Agenda and FAQ were dropped because Agenda.jsx and Faq.jsx are commented
    out there — re-add them here if those sections come back. */
 export const NAV_LINKS = [
@@ -22,6 +22,7 @@ export const NAV_LINKS = [
   { href: '#benefits', label: 'Benefits' },
   { href: '#speaker', label: 'Speaker' },
   { href: '#pricing', label: 'Pricing' },
+  { href: '/courses/', label: 'Courses' },
 ]
 
 /* Shown under "Join the Webinar" in the hero: the webinar's next date from the admin. */
@@ -261,6 +262,13 @@ export const PRICE_LADDER = [
     items: [],
   },
 ]
+
+/* The tabs one page shows: One-time access on the home page, every other tab on /courses.
+   Cards that fail `shown` (hidden in the admin) drop out; a tab left with none drops out too. */
+export const pageTabs = (courses, shown = (i) => !i.hidden) => PRICE_LADDER
+  .filter((g) => (g.id !== 'once') === courses)
+  .map((g) => ({ ...g, items: g.items.filter(shown) }))
+  .filter((g) => g.items.length)
 
 /* ── Live values from the admin API ──────────────────────────────────────────
    main.jsx fetches /api/public/site before the app loads and hands it here.
