@@ -1,5 +1,6 @@
 using Application.Common;
 using Domain;
+using Infrastructure.Email;
 using Infrastructure.Persistence;
 using Infrastructure.Razorpay;
 using Infrastructure.Settings;
@@ -21,6 +22,7 @@ public static class DependencyInjection
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDb>());
         services.AddScoped<ISettingsStore, SettingsStore>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
+        services.AddSingleton<IEmailSender, SmtpSender>();
         services.AddHttpClient<IRazorpayGateway, RazorpayClient>(c =>
         {
             c.BaseAddress = new Uri("https://api.razorpay.com/v1/");

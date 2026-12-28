@@ -32,6 +32,7 @@ public class FormService(IAppDbContext db, ICurrentUser me)
         while (await db.Forms.AnyAsync(x => x.Slug == slug)) slug = NewSlug(); // 32^10 links: practically never loops
         var f = new SiteForm { Slug = slug, Title = "" };
         Apply(f, dto);
+        await TakeNavbarAsync(f);
         db.Forms.Add(f);
         db.Log(me.Name, "form.create", $"Form \"{f.Title}\" created at /{f.Slug}");
         await db.SaveChangesAsync();
@@ -42,8 +43,16 @@ public class FormService(IAppDbContext db, ICurrentUser me)
     {
         var f = await db.Forms.FindAsync(id) ?? throw AppException.NotFound();
         Apply(f, dto);
+        await TakeNavbarAsync(f);
         db.Log(me.Name, "form.save", $"Form \"{f.Title}\" saved");
         await db.SaveChangesAsync();
+    }
+
+    // The navbar has room for one form's button: the form saved with one takes it from any other.
+    async Task TakeNavbarAsync(SiteForm f)
+    {
+        if (f.NavLabel is null) return;
+        foreach (var other in await db.Forms.Where(x => x.Id != f.Id && x.NavLabel != null).ToListAsync()) other.NavLabel = null;
     }
 
     public async Task DeleteAsync(int id)
@@ -70,6 +79,7 @@ public class FormService(IAppDbContext db, ICurrentUser me)
         f.Columns = dto.Columns;
         f.Banner = string.IsNullOrEmpty(dto.Banner) ? null : dto.Banner;
         f.Background = dto.Background is null or "mint" ? null : dto.Background;
+        f.NavLabel = Text.Clean(dto.NavLabel);
         f.Fields = JsonSerializer.Serialize(Checkout.ToRows(0, dto.Fields!).Select(Checkout.ToDto), Checkout.Json); // trims, drops stray options
     }
 
@@ -83,6 +93,7 @@ public class FormService(IAppDbContext db, ICurrentUser me)
         if (dto.Columns is not (1 or 2)) return "The layout must be 1 or 2 columns.";
         if (!string.IsNullOrEmpty(dto.Banner) && !Cards.ImageValid(dto.Banner, SiteForm.MaxBannerLength)) return "The banner must be a PNG, JPEG, WebP or SVG image of 1 MB or less.";
         if (dto.Background is not null && !SiteForm.Backgrounds.Contains(dto.Background)) return "Pick one of the listed background colours.";
+        if (dto.NavLabel is not null && dto.NavLabel.Trim().Length is 0 or > 24) return "Give the navbar button a text of up to 24 characters.";
         return Checkout.ValidateForm(dto.Fields, registration: false);
     }
 
@@ -129,7 +140,7 @@ public class FormService(IAppDbContext db, ICurrentUser me)
     // Today's questions first, in order; then questions since removed that still have answers, under their last label.
     public static List<Column> Columns(List<FieldDto> fields, List<Row> rows)
     {
-        var columns = fields.Select(f => new Column(f.Key, f.Label, f.Type)).ToList();
+        var columns = fields.Where(f => !Checkout.Blocks.Contains(f.Type)).Select(f => new Column(f.Key, f.Label, f.Type)).ToList();
         foreach (var a in rows.SelectMany(r => r.Answers))
             if (!columns.Any(c => c.Key == a.Key)) columns.Add(new(a.Key, a.Label));
         return columns;
@@ -177,8 +188,8 @@ public class FormService(IAppDbContext db, ICurrentUser me)
 
     static List<FieldDto> Fields(SiteForm f) => JsonSerializer.Deserialize<List<FieldDto>>(f.Fields, Checkout.Json) ?? [];
 
-    static SiteFormDto ToDto(SiteForm f) => new(f.Title, f.Slug, f.Description, f.SubmitLabel, f.ThankYou, f.IsOpen, Fields(f), f.Columns, f.Banner, f.Background ?? "mint");
+    static SiteFormDto ToDto(SiteForm f) => new(f.Title, f.Slug, f.Description, f.SubmitLabel, f.ThankYou, f.IsOpen, Fields(f), f.Columns, f.Banner, f.Background ?? "mint", f.NavLabel);
 }
 
-public record SiteFormDto(string? Title, string? Slug, string? Description, string? SubmitLabel, string? ThankYou, bool IsOpen, List<FieldDto>? Fields, int Columns = 1, string? Banner = null, string? Background = null);
+public record SiteFormDto(string? Title, string? Slug, string? Description, string? SubmitLabel, string? ThankYou, bool IsOpen, List<FieldDto>? Fields, int Columns = 1, string? Banner = null, string? Background = null, string? NavLabel = null);
 public record FormSubmission(Dictionary<string, JsonElement>? Answers, string? Website = null);

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
-  AlignLeft, ArrowDown, ArrowUp, Calendar, CheckSquare, ChevronDown, ChevronDownSquare, CircleDot, Hash, Lock, Mail, Phone, Plus, Star, Trash2, Type,
+  AlignLeft, ArrowDown, ArrowUp, Calendar, CheckSquare, ChevronDown, ChevronDownSquare, CircleDot, Hash, Lock, Mail, MousePointerClick, Phone, Plus, StickyNote, Star, Trash2, Type,
 } from 'lucide-react'
 import { api } from '../api.js'
 import { Drawer, ErrorNote, toast } from '../ui.jsx'
@@ -18,10 +18,17 @@ const TYPES = [
   { id: 'checkbox', label: 'Multiple choice', icon: CheckSquare },
   { id: 'rating', label: 'Rating (stars)', icon: Star },
 ]
-const typeOf = (id) => TYPES.find((t) => t.id === id) ?? TYPES[0]
+// Shown between the questions, never answered (Checkout.Blocks). A button's link is kept in `placeholder`.
+const BLOCKS = [
+  { id: 'note', label: 'Note', icon: StickyNote, start: '' },
+  { id: 'button', label: 'Button', icon: MousePointerClick, start: 'Learn more' },
+]
+const isBlock = (type) => BLOCKS.some((b) => b.id === type)
+const typeOf = (id) => [...TYPES, ...BLOCKS].find((t) => t.id === id) ?? TYPES[0]
+const titleOf = (f) => f.label.trim() || (isBlock(f.type) ? `Empty ${f.type}` : 'Untitled question')
 const hasOptions = (type) => ['select', 'radio', 'checkbox'].includes(type)
 // Full width even in a 2-column layout, as on the website (.checkout-form__field--wide).
-const WIDE = ['textarea', 'radio', 'checkbox']
+const WIDE = ['textarea', 'radio', 'checkbox', 'note', 'button']
 // Name and email fill the payment's customer; they always stay, and stay required.
 const LOCKED = ['name', 'email']
 // A field's key is made once and never changes, so its answers stay together if it's renamed.
@@ -41,11 +48,13 @@ function FormPreview({ fields, open, onPick, submitLabel, columns = 1 }) {
     <div className={`fbp${columns === 2 ? ' fbp--two' : ''}`} aria-hidden="true">
       {fields.map((f) => {
         const options = f.optionsText.split('\n').map((o) => o.trim()).filter(Boolean)
-        const label = <span className="fbp__label">{f.label.trim() || 'Untitled question'}{f.required && <b> *</b>}</span>
+        const label = <span className="fbp__label">{titleOf(f)}{f.required && <b> *</b>}</span>
         return (
           <div key={f.key} className={`fbp__q${open === f.key ? ' is-open' : ''}${WIDE.includes(f.type) ? ' fbp__q--wide' : ''}`} onClick={() => onPick(f.key)}>
-            {label}
-            {f.type === 'textarea' ? <textarea rows={3} placeholder={f.placeholder} tabIndex={-1} readOnly />
+            {!isBlock(f.type) && label}
+            {f.type === 'note' ? <p className="fbp__note">{f.label.trim() || 'Your note shows here'}</p>
+              : f.type === 'button' ? <span className="fbp__link">{f.label.trim() || 'Button'}</span>
+              : f.type === 'textarea' ? <textarea rows={3} placeholder={f.placeholder} tabIndex={-1} readOnly />
               : f.type === 'select' ? <select tabIndex={-1}><option>{f.placeholder || 'Choose…'}</option></select>
               : f.type === 'rating' ? <span className="fbp__stars">★★★★★</span>
               : hasOptions(f.type) ? (
@@ -63,8 +72,9 @@ function FormPreview({ fields, open, onPick, submitLabel, columns = 1 }) {
 }
 
 /* The question list, the add-a-question chips and the live preview. Shared by the registration
-   form builder and the Forms page. `locked` keys can't be removed or made optional; `builtIn` keys keep their type. */
-export function FieldsEditor({ fields, setFields, locked = [], builtIn = [], submitLabel, columns, head, children }) {
+   form builder and the Forms page. `locked` keys can't be removed or made optional; `builtIn` keys keep their type.
+   `blocks` also offers notes and buttons (Forms page only). */
+export function FieldsEditor({ fields, setFields, locked = [], builtIn = [], submitLabel, columns, blocks = false, head, children }) {
   const update = (i, patch) => setFields((fs) => fs.map((f, j) => (j === i ? { ...f, ...patch } : f)))
   const move = (i, d) => setFields((fs) => { const n = [...fs]; [n[i], n[i + d]] = [n[i + d], n[i]]; return n })
   const remove = (i) => setFields((fs) => fs.filter((_, j) => j !== i))
@@ -72,7 +82,7 @@ export function FieldsEditor({ fields, setFields, locked = [], builtIn = [], sub
   const [open, setOpen] = useState(null)
   const add = (type) => {
     const key = newKey()
-    setFields((fs) => [...fs, { key, label: typeOf(type).label, type, required: false, placeholder: '', optionsText: hasOptions(type) ? 'Option 1\nOption 2' : '' }])
+    setFields((fs) => [...fs, { key, label: typeOf(type).start ?? typeOf(type).label, type, required: false, placeholder: '', optionsText: hasOptions(type) ? 'Option 1\nOption 2' : '' }])
     setOpen(key)
   }
 
@@ -93,7 +103,7 @@ export function FieldsEditor({ fields, setFields, locked = [], builtIn = [], sub
                     <span className="fb__num">{i + 1}</span>
                     <span className="fb__icon" title={T.label}><T.icon size={16} aria-hidden="true" /></span>
                     <span className="fb__title">
-                      <strong>{f.label.trim() || 'Untitled question'}</strong>
+                      <strong>{titleOf(f)}</strong>
                       <small>{T.label}{f.required ? ', required' : ''}{isBuiltIn ? ', built in' : ''}</small>
                     </span>
                     {isBuiltIn && <Lock size={13} className="fb__lock" aria-label="Built-in field" />}
@@ -105,7 +115,24 @@ export function FieldsEditor({ fields, setFields, locked = [], builtIn = [], sub
                     <button type="button" className="icon-btn" onClick={() => remove(i)} disabled={isLocked} aria-label={`Remove ${f.label}`} title={isLocked ? 'Name and email are always asked' : 'Remove'}><Trash2 size={16} /></button>
                   </span>
                 </div>
-                {isOpen && <div className="fb__grid">
+                {isOpen && f.type === 'note' && <div className="fb__grid">
+                  <label className="field field--wide">
+                    <span className="field__label">Note text</span>
+                    <textarea rows={4} value={f.label} onChange={(e) => update(i, { label: e.target.value })} maxLength={1000} placeholder="Anything visitors should know before they answer" />
+                  </label>
+                </div>}
+                {isOpen && f.type === 'button' && <div className="fb__grid">
+                  <label className="field field--wide">
+                    <span className="field__label">Button text</span>
+                    <input value={f.label} onChange={(e) => update(i, { label: e.target.value })} maxLength={40} />
+                  </label>
+                  <label className="field field--wide">
+                    <span className="field__label">Button link</span>
+                    <input value={f.placeholder} onChange={(e) => update(i, { placeholder: e.target.value })} maxLength={500} placeholder="https://…" />
+                    <span className="field__hint">A web address, mailto:, tel:, or a home page section like #pricing. Pages open in a new tab, so answers aren’t lost.</span>
+                  </label>
+                </div>}
+                {isOpen && !isBlock(f.type) && <div className="fb__grid">
                   <label className="field">
                     <span className="field__label">Question</span>
                     <input value={f.label} onChange={(e) => update(i, { label: e.target.value })} maxLength={120} required />
@@ -144,6 +171,14 @@ export function FieldsEditor({ fields, setFields, locked = [], builtIn = [], sub
               <button key={t.id} type="button" className="chip" onClick={() => add(t.id)}><Plus size={13} aria-hidden="true" /> {t.label}</button>
             ))}
           </div>
+          {blocks && <>
+            <span className="field__label">Add a note or button</span>
+            <div className="chips">
+              {BLOCKS.map((t) => (
+                <button key={t.id} type="button" className="chip" onClick={() => add(t.id)}><Plus size={13} aria-hidden="true" /> {t.label}</button>
+              ))}
+            </div>
+          </>}
         </div>
         {children}
       </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CONTACT, NAV_LINKS } from '../data/content.js'
+import { CONTACT, NAV_FORM, NAV_LINKS } from '../data/content.js'
 import { sectionHref } from '../utils/route.js'
 
 function SunIcon() {
@@ -48,7 +48,8 @@ export default function Navbar() {
 
   useEffect(() => {
     const onResize = () => {
-      if (window.innerWidth > 1024) setMenuOpen(false)
+      // Same widths as the burger in styles.css: the form button needs it sooner.
+      if (window.innerWidth > (NAV_FORM ? 1320 : 1024)) setMenuOpen(false)
     }
     window.addEventListener('resize', onResize, { passive: true })
     return () => window.removeEventListener('resize', onResize)
@@ -60,7 +61,7 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className={`nav${solid ? ' solid' : ''}`}>
+      <nav className={`nav${solid ? ' solid' : ''}${NAV_FORM ? ' nav--form' : ''}`}>
         <a href={sectionHref('#top')} aria-label="AmBot365 home" style={{ display: 'flex', alignItems: 'center' }}>
           <span className="nav__logo-plate">
             <img src="/assets/logo-horizontal.webp" alt="AmBot365 — RPA & Digital IT Solutions" width="124" height="30" fetchpriority="high" />
@@ -88,6 +89,7 @@ export default function Navbar() {
             <span className="nav__burger"><span /><span /><span /></span>
           </button>
           <a href={sectionHref(CONTACT.url)} {...external} className="nav__cta">{CONTACT.label}</a>
+          {NAV_FORM && <a href={`/${NAV_FORM.slug}`} className="nav__cta nav__cta--form">{NAV_FORM.label}</a>}
         </div>
       </nav>
 
@@ -96,6 +98,7 @@ export default function Navbar() {
           <a key={l.href} href={sectionHref(l.href)} onClick={close}>{l.label}</a>
         ))}
         <a href={sectionHref(CONTACT.url)} {...external} className="menu-panel__cta" onClick={close}>{CONTACT.label}</a>
+        {NAV_FORM && <a href={`/${NAV_FORM.slug}`} className="menu-panel__cta" onClick={close}>{NAV_FORM.label}</a>}
       </div>
     </>
   )

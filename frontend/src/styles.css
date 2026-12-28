@@ -620,6 +620,16 @@ html[data-theme="light"] .nav-over-pass .nav.solid .theme-toggle {
   }
 }
 
+/* With a form button too, the links give way to the burger sooner (1320 is also in Navbar.jsx),
+   and on small screens the form button is only in the menu panel. */
+@media (max-width: 1320px) {
+  .nav--form .nav__links { display: none; }
+  .nav--form .nav__menu-btn { display: inline-flex; }
+}
+@media (max-width: 720px) {
+  .nav__cta--form { display: none; }
+}
+
 
 .menu-panel {
   position: fixed;
@@ -4542,6 +4552,9 @@ html[data-theme="dark"] .fpm__item.is-open .fpm__icon {
 .footer a[aria-disabled='true'] {
   opacity: 0.72;
 }
+/* The brand logos keep their true colours either way. */
+.footer .footer__social a[aria-disabled='true'] { opacity: 1; }
+.footer__social img { width: 20px; height: 20px; }
 
 @media (max-width: 900px) {
   .footer__grid {
@@ -8162,6 +8175,10 @@ html[data-theme="dark"] .pl-card__countdown { color: #f8c76a; }
 .checkout-form__field--wide, .checkout-form__field:has(textarea) { grid-column: 1 / -1; }
 .checkout-form__field legend { padding: 0; margin-bottom: 6px; }
 .checkout-form__req { color: #c2372b; }
+.checkout-form__note { grid-column: 1 / -1; margin: 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.6; color: #4a5565; }
+.checkout-form__link { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; min-height: 44px; padding: 10px 22px; border: 1.5px solid #3D7B80; border-radius: 50px; color: #2F666B; font-weight: 700; font-size: 14px; text-decoration: none; }
+.checkout-form__link:hover { background: rgba(76, 153, 160, 0.1); }
+.checkout-form__link:focus-visible { outline: 2px solid #3D7B80; outline-offset: 2px; }
 .checkout-form input:not([type="radio"]):not([type="checkbox"]),
 .checkout-form select,
 .checkout-form textarea {
@@ -8779,8 +8796,8 @@ html[data-theme="dark"] .hero-quote__photo { border-color: #1E2939; }
   .tp__list { position: static; padding: 0; overflow: visible; mask-image: none; }
 }
 
-/* WhatsApp logo (ui/WhatsAppIcon.jsx): a white disc behind the green mark, so it reads on green buttons. */
-.wa-icon { box-sizing: border-box; padding: 2px; border-radius: 50%; background: #fff; object-fit: contain; }
+/* WhatsApp logo (ui/WhatsAppIcon.jsx). */
+.wa-icon { object-fit: contain; }
 /* In the Contact Us buttons (navbar and mobile menu). */
 .nav__cta, .menu-panel .menu-panel__cta { gap: 8px; }
 .nav__cta .wa-icon, .menu-panel__cta .wa-icon { flex: none; width: 20px; height: 20px; }

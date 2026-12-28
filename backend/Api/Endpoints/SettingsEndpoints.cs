@@ -21,6 +21,12 @@ static class SettingsEndpoints
             return Results.NoContent();
         });
 
+        api.MapPut("/settings/email", async (EmailDto dto, SettingsService settings) =>
+        {
+            await settings.SaveEmailAsync(dto);
+            return Results.NoContent();
+        });
+
         api.MapGet("/testimonials", async (TestimonialService t) => Results.Ok(await t.GetAsync()));
 
         api.MapPut("/testimonials", async (List<TestimonialDto> items, TestimonialService t) =>

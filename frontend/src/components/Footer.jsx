@@ -1,24 +1,10 @@
 import { useState } from 'react'
-import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
+import { Mail, MapPin, Phone } from 'lucide-react'
 import { FOOTER } from '../data/content.js'
 import { sectionHref } from '../utils/route.js'
 import { LEGAL } from '../data/legal.js'
 import LegalDialog from './ui/LegalDialog.jsx'
-// lucide v1 removed its brand icons, so these four are inlined locally.
-import {
-  FacebookIcon,
-  InstagramIcon,
-  LinkedinIcon,
-  YoutubeIcon,
-} from './ui/SocialIcons.jsx'
-
-const SOCIAL_ICONS = {
-  linkedin: LinkedinIcon,
-  whatsapp: MessageCircle,
-  youtube: YoutubeIcon,
-  instagram: InstagramIcon,
-  facebook: FacebookIcon,
-}
+import WhatsAppIcon from './ui/WhatsAppIcon.jsx'
 
 /* Link hrefs come from content.js. #overview, #learn, #speaker and
  * #benefits resolve; #agenda and #faq point at sections that are commented
@@ -130,20 +116,19 @@ export default function Footer() {
           />
 
           <ul className="footer__social">
-            {FOOTER.social.map((s) => {
-              const Icon = SOCIAL_ICONS[s.icon]
-              return (
-                <li key={s.label}>
-                  <a
-                    href={s.href}
-                    aria-label={s.label}
-                    aria-disabled={isPlaceholder(s.href) || undefined}
-                  >
-                    {Icon ? <Icon size={17} aria-hidden /> : s.label}
-                  </a>
-                </li>
-              )
-            })}
+            {FOOTER.social.map((s) => (
+              <li key={s.label}>
+                <a
+                  href={s.href}
+                  aria-label={s.label}
+                  aria-disabled={isPlaceholder(s.href) || undefined}
+                  target={isExternal(s.href) ? '_blank' : undefined}
+                  rel={isExternal(s.href) ? 'noopener noreferrer' : undefined}
+                >
+                  {s.icon === 'whatsapp' ? <WhatsAppIcon /> : <img src={`/assets/social-${s.icon}.svg`} alt="" width="20" height="20" loading="lazy" decoding="async" />}
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
       </div>

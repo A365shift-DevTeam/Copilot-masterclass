@@ -49,6 +49,22 @@ test('an uploaded card icon is a link on the API host', () => {
   assert.equal(card.after, 'https://api.example/api/public/card-icon/up/after?v=CD')
 })
 
+test('footer social icons take the admin links, and clearing one resets it', () => {
+  const href = (icon) => content.FOOTER.social.find((s) => s.icon === icon).href
+  content.applySiteData({ socialLinks: { linkedin: 'https://www.linkedin.com/company/x', youtube: null } })
+  assert.equal(href('linkedin'), 'https://www.linkedin.com/company/x')
+  assert.equal(href('youtube'), '#')
+  content.applySiteData({})
+  assert.equal(href('linkedin'), '#')
+})
+
+test('the navbar form button shows while the admin sends one', () => {
+  content.applySiteData({ navForm: { slug: 'bgs7fbik6n', label: 'Enquire now' } })
+  assert.deepEqual(content.NAV_FORM, { slug: 'bgs7fbik6n', label: 'Enquire now' })
+  content.applySiteData({})
+  assert.equal(content.NAV_FORM, null)
+})
+
 test('a card preview link becomes a player URL, or plays as a file', async () => {
   const { embedUrl } = await import('../utils/videoEmbed.js')
   const yt = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0'

@@ -35,11 +35,18 @@ public interface ISettingsStore
     const string RazorpayKeySecret = "razorpay.keySecret"; // encrypted
     const string RazorpayWebhookSecret = "razorpay.webhookSecret"; // encrypted
 
+    const string SmtpHost = "smtp.host", SmtpPort = "smtp.port", SmtpUser = "smtp.user", SmtpFrom = "smtp.from";
+    const string SmtpPassword = "smtp.password"; // encrypted
+
     Task<string?> GetAsync(string key);
     // Adds or changes the row; the caller saves (so it lands in the same SaveChanges as its log entry).
     Task SetAsync(string key, string? value, bool secret = false);
     Task<RazorpayCreds> RazorpayAsync();
+    /// <summary>The email account messages go out from; null until one is saved.</summary>
+    Task<SmtpAccount?> SmtpAsync();
 }
+
+public record SmtpAccount(string Host, int Port, string User, string Password, string From);
 
 public record RazorpayCreds(string? KeyId, string? KeySecret, string? WebhookSecret,
     string? KeyIdSource, string? KeySecretSource, string? WebhookSecretSource);
@@ -60,6 +67,12 @@ public interface IPasswordHasher
 {
     string Hash(AdminUser admin, string password);
     bool Verify(AdminUser admin, string password);
+}
+
+/// <summary>Sends plain-text email through the SMTP account saved in Settings. Answers null when sent, else what went wrong.</summary>
+public interface IEmailSender
+{
+    Task<string?> SendAsync(SmtpAccount account, string to, string subject, string text);
 }
 
 /// <summary>The signed-in admin. Name is what the activity log shows.</summary>

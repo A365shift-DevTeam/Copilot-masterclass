@@ -78,9 +78,15 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("RecoveryCodes")
+                        .HasColumnType("text");
+
                     b.Property<string>("SecurityStamp")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<bool>("TwoFactorOn")
+                        .HasColumnType("boolean");
 
                     b.HasKey("Id");
 
@@ -557,6 +563,9 @@ namespace Infrastructure.Migrations
 
                     b.Property<bool>("IsOpen")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("NavLabel")
+                        .HasColumnType("text");
 
                     b.Property<string>("Slug")
                         .IsRequired()

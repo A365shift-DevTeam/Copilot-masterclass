@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Copy, PlugZap, RefreshCw } from 'lucide-react'
+import { Copy, ExternalLink, Mail, PlugZap, RefreshCw } from 'lucide-react'
 import { api, fmtDateTime } from '../api.js'
 import { confirmAction, ErrorNote, Field, toast } from '../ui.jsx'
 
@@ -8,6 +8,7 @@ const SOURCE = { admin: 'saved here', config: 'from appsettings / server environ
 export default function Settings() {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
+  const [tab, setTab] = useState('site')
   const load = () => api('/settings').then(setData, (e) => setError(e.message))
   useEffect(() => { load() }, [])
 
@@ -19,15 +20,24 @@ export default function Settings() {
       <header className="page-head">
         <div>
           <h1>Settings</h1>
-          <p>Site links and the Razorpay connection.</p>
+          <p>Where the website’s buttons and icons go, how it takes payments, and how sign-in codes are sent.</p>
+        </div>
+        <div className="segmented" role="group" aria-label="Settings section">
+          <button type="button" aria-pressed={tab === 'site'} onClick={() => setTab('site')}>Website links</button>
+          <button type="button" aria-pressed={tab === 'razorpay'} onClick={() => setTab('razorpay')}>Razorpay</button>
+          <button type="button" aria-pressed={tab === 'email'} onClick={() => setTab('email')}>Email</button>
         </div>
       </header>
-      <div className="split split--even">
-        <RazorpayKeys rz={data.razorpay} onSaved={load} />
-        <div style={{ display: 'grid', gap: 24, alignContent: 'start' }}>
-          <Webhook rz={data.razorpay} />
-          <Sync rz={data.razorpay} />
-          <SiteLinks data={data} onSaved={load} />
+      {/* All stay mounted, so switching never loses what was typed. */}
+      <div hidden={tab !== 'site'}><SiteLinks data={data} onSaved={load} /></div>
+      <div hidden={tab !== 'email'}><EmailAccount email={data.email} onSaved={load} /></div>
+      <div hidden={tab !== 'razorpay'}>
+        <div className="split split--even">
+          <RazorpayKeys rz={data.razorpay} onSaved={load} />
+          <div className="set-col">
+            <Webhook rz={data.razorpay} />
+            <Sync rz={data.razorpay} />
+          </div>
         </div>
       </div>
     </>
@@ -94,6 +104,43 @@ function RazorpayKeys({ rz, onSaved }) {
   )
 }
 
+function EmailAccount({ email, onSaved }) {
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function save(e) {
+    e.preventDefault()
+    const form = e.currentTarget
+    const body = Object.fromEntries(new FormData(form))
+    setBusy(true); setError('')
+    try {
+      await api('/settings/email', { method: 'PUT', body: { ...body, port: +body.port } })
+      form.elements.password.value = ''
+      toast('Email account saved. Check your inbox for the test email.')
+      onSaved()
+    } catch (err) { setError(err.message) } finally { setBusy(false) }
+  }
+  return (
+    <section className="panel set-email">
+      <div className="panel__head">
+        <h2>Email for sign-in codes</h2>
+        <span className={`pill ${email.ready ? 'pill--paid' : 'pill--neutral'}`}>{email.ready ? 'Ready to send' : 'Not set up'}</span>
+      </div>
+      <p className="muted">Sign-in codes go out from this account. For Gmail, turn on 2-Step Verification in your Google account, create an <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">app password</a> and paste it here. Your normal Gmail password won’t work.</p>
+      <form className="form-grid" onSubmit={save} autoComplete="off">
+        <Field label="Email server"><input name="host" required defaultValue={email.host ?? 'smtp.gmail.com'} spellCheck="false" /></Field>
+        <Field label="Port"><input name="port" type="number" min={1} max={65535} required defaultValue={email.port ?? 587} /></Field>
+        <Field label="Username" hint="Usually the full email address." wide><input name="user" required defaultValue={email.user ?? ''} autoComplete="off" spellCheck="false" /></Field>
+        <Field label="Password" hint="Stored encrypted and never shown again." wide>
+          <input name="password" type="password" placeholder={email.ready ? '•••••••• saved' : ''} required={!email.ready} autoComplete="new-password" />
+        </Field>
+        <Field label="Send from (optional)" hint="Empty: the username." wide><input name="from" type="email" defaultValue={email.from ?? ''} /></Field>
+        <ErrorNote>{error}</ErrorNote>
+        <div className="field--wide"><button className="btn btn--primary" disabled={busy}><Mail size={16} aria-hidden="true" /> {busy ? 'Sending a test…' : 'Send a test and save'}</button></div>
+      </form>
+    </section>
+  )
+}
+
 function Webhook({ rz }) {
   const url = `${window.location.origin}${rz.webhookPath}`
   const [copied, setCopied] = useState(false)
@@ -153,33 +200,80 @@ function Sync({ rz }) {
   )
 }
 
+const SOCIAL = [
+  ['linkedin', 'LinkedIn', 'https://www.linkedin.com/company/…'],
+  ['whatsapp', 'WhatsApp', 'https://wa.me/91…'],
+  ['youtube', 'YouTube', 'https://www.youtube.com/@…'],
+  ['instagram', 'Instagram', 'https://www.instagram.com/…'],
+  ['facebook', 'Facebook', 'https://www.facebook.com/…'],
+]
+
 function SiteLinks({ data, onSaved }) {
-  const [value, setValue] = useState(data.whatsappUrl ?? '')
+  const [whatsappUrl, setWhatsappUrl] = useState(data.whatsappUrl ?? '')
   const [contactLabel, setContactLabel] = useState(data.contactLabel ?? '')
   const [contactUrl, setContactUrl] = useState(data.contactUrl ?? '')
+  const [socialLinks, setSocialLinks] = useState(() => Object.fromEntries(SOCIAL.map(([key]) => [key, data.socialLinks?.[key] ?? ''])))
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const body = { whatsappUrl, contactLabel, contactUrl, socialLinks }
+  const now = JSON.stringify(body)
+  const [saved, setSaved] = useState(now)
+  const dirty = now !== saved
   const save = async (e) => {
     e.preventDefault()
-    setError('')
-    try { await api('/settings/site', { method: 'PUT', body: { whatsappUrl: value, contactLabel, contactUrl } }); toast('Site links saved'); onSaved() }
+    setBusy(true); setError('')
+    try { await api('/settings/site', { method: 'PUT', body }); setSaved(now); toast('Website links saved'); onSaved() }
     catch (err) { setError(err.message) }
+    finally { setBusy(false) }
   }
   return (
-    <section className="panel">
-      <h2>Site links</h2>
-      <form className="form-grid" onSubmit={save}>
-        <Field label="WhatsApp community link" hint="Where the thank-you page sends people after they pay. Leave empty to use the link built into the site." wide>
-          <input type="url" value={value} onChange={(e) => setValue(e.target.value)} placeholder="https://chat.whatsapp.com/…" pattern="https://.*" />
-        </Field>
-        <Field label="Navbar button text" hint="Empty: Contact Us">
-          <input value={contactLabel} onChange={(e) => setContactLabel(e.target.value)} placeholder="Contact Us" maxLength={30} />
-        </Field>
-        <Field label="Navbar button link" hint="https://…, mailto:, tel:, or a section like #pricing. Empty: WhatsApp chat with the footer phone.">
-          <input value={contactUrl} onChange={(e) => setContactUrl(e.target.value)} placeholder="https://wa.me/91…" maxLength={500} />
-        </Field>
-        <ErrorNote>{error}</ErrorNote>
-        <div className="field--wide"><button className="btn btn--primary">Save links</button></div>
-      </form>
-    </section>
+    <form className="set-col" onSubmit={save}>
+      <div className="split split--even">
+        <section className="panel">
+          <div>
+            <h2>Footer social icons</h2>
+            <p className="muted">Paste each page’s full https:// address. An icon left empty still shows, but goes nowhere.</p>
+          </div>
+          <div className="social-rows">
+            {SOCIAL.map(([key, name, example]) => (
+              <div className="social-row" key={key}>
+                <label htmlFor={`social-${key}`}><img src={`/social-${key}.svg`} alt="" width="28" height="28" /> {name}</label>
+                <input id={`social-${key}`} type="url" value={socialLinks[key]} onChange={(e) => setSocialLinks({ ...socialLinks, [key]: e.target.value })} placeholder={example} pattern="https://.*" maxLength={500} />
+                {/^https:\/\/./.test(socialLinks[key])
+                  ? <a className="icon-btn" href={socialLinks[key]} target="_blank" rel="noopener noreferrer" title="Open to check it" aria-label={`Open the ${name} link`}><ExternalLink size={16} aria-hidden="true" /></a>
+                  : <span className="social-row__none">No link</span>}
+              </div>
+            ))}
+          </div>
+        </section>
+        <div className="set-col">
+          <section className="panel">
+            <div className="panel__head">
+              <h2>Navbar button</h2>
+              <span className="nav-preview" title="How the button looks">{contactLabel.trim() || 'Contact Us'}</span>
+            </div>
+            <div className="form-grid">
+              <Field label="Button text" hint="Empty: Contact Us" wide>
+                <input value={contactLabel} onChange={(e) => setContactLabel(e.target.value)} placeholder="Contact Us" maxLength={30} />
+              </Field>
+              <Field label="Button link" hint="A web address, mailto:, tel:, or a page section like #pricing. Empty: opens a WhatsApp chat with the footer’s phone number." wide>
+                <input value={contactUrl} onChange={(e) => setContactUrl(e.target.value)} placeholder="https://…" maxLength={500} />
+              </Field>
+            </div>
+          </section>
+          <section className="panel">
+            <h2>Thank-you page</h2>
+            <Field label="WhatsApp community link" hint="People are invited to join after they pay. Empty: the page shows no invite.">
+              <input type="url" value={whatsappUrl} onChange={(e) => setWhatsappUrl(e.target.value)} placeholder="https://chat.whatsapp.com/…" pattern="https://.*" />
+            </Field>
+          </section>
+        </div>
+      </div>
+      <ErrorNote>{error}</ErrorNote>
+      <div className="set-save">
+        <span role="status">{dirty ? 'You have unsaved changes.' : 'All changes saved.'}</span>
+        <button className="btn btn--primary" disabled={busy || !dirty}>{busy ? 'Saving…' : 'Save links'}</button>
+      </div>
+    </form>
   )
 }

@@ -138,6 +138,12 @@ export default function CheckoutDialog() {
 const INPUT_TYPES = { text: 'text', email: 'email', phone: 'tel', number: 'number', date: 'date' }
 
 export function Field({ f, value, onChange }) {
+  // Notes and buttons ask nothing. A button's link is in `placeholder` (Checkout.Blocks in the API).
+  if (f.type === 'note') return <p className="checkout-form__note">{f.label}</p>
+  if (f.type === 'button') {
+    const newTab = /^(https:|#)/.test(f.placeholder) ? { target: '_blank', rel: 'noopener noreferrer' } : {} // keeps the half-filled form open
+    return <a className="checkout-form__link" href={f.placeholder.startsWith('#') ? `/${f.placeholder}` : f.placeholder} {...newTab}>{f.label}</a>
+  }
   const id = `ck-${f.key}`
   const label = <>{f.label}{f.required && <span className="checkout-form__req" aria-hidden="true"> *</span>}</>
   if (f.type === 'rating') return <StarRating id={id} label={label} f={f} value={value} onChange={onChange} />

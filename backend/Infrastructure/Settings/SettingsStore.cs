@@ -34,6 +34,12 @@ public class SettingsStore(AppDb db, IDataProtectionProvider dp, IConfiguration 
         catch (CryptographicException) { return null; } // the key ring was lost; the admin must re-enter it
     }
 
+    public async Task<SmtpAccount?> SmtpAsync() =>
+        await GetAsync(ISettingsStore.SmtpHost) is { } host && await GetAsync(ISettingsStore.SmtpUser) is { } user
+            && await SecretAsync(ISettingsStore.SmtpPassword) is { } password
+            && int.TryParse(await GetAsync(ISettingsStore.SmtpPort), out var port)
+            ? new(host, port, user, password, await GetAsync(ISettingsStore.SmtpFrom) ?? user) : null;
+
     public async Task<RazorpayCreds> RazorpayAsync()
     {
         (string? v, string? src) Pick(string? saved, string configKey) =>

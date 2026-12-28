@@ -13,7 +13,7 @@ const BACKGROUNDS = [
 ]
 const newKey =() => `f_${Math.random().toString(36).slice(2, 8)}`
 const blank = () => ({
-  title: '', description: '', submitLabel: '', thankYou: '', isOpen: true, columns: 1,
+  title: '', description: '', submitLabel: '', thankYou: '', isOpen: true, columns: 1, navLabel: null,
   fields: [{ key: newKey(), label: 'Your feedback', type: 'textarea', required: true }],
 })
 
@@ -169,6 +169,7 @@ function FormEditor({ editing, urlOf, onClose, onSaved }) {
           setFields={setFields}
           submitLabel={form.submitLabel.trim() || 'Submit'}
           columns={form.columns}
+          blocks
           head={
             <>
               <section className="form-section">
@@ -242,6 +243,15 @@ function FormEditor({ editing, urlOf, onClose, onSaved }) {
                     <input type="checkbox" checked={form.isOpen} onChange={(e) => set({ isOpen: e.target.checked })} />
                     <span>Accepting responses<small>Off: the link says the form is closed.</small></span>
                   </label>
+                  <label className="toggle sf-open">
+                    <input type="checkbox" checked={form.navLabel != null} onChange={(e) => set({ navLabel: e.target.checked ? form.title.trim().slice(0, 24) : null })} />
+                    <span>Show in the website navbar<small>Adds a button after the Contact button. One form at a time: this replaces any other form’s button.</small></span>
+                  </label>
+                  {form.navLabel != null && (
+                    <Field label="Navbar button text" hint="Up to 24 characters. Hidden while the form is closed." wide>
+                      <input value={form.navLabel} maxLength={24} placeholder="Enquire now" onChange={(e) => set({ navLabel: e.target.value })} />
+                    </Field>
+                  )}
                 </div>
               </section>
               <h3 className="sf-questions">Questions</h3>

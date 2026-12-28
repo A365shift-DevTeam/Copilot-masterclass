@@ -65,6 +65,9 @@ public class PublicSiteService(IAppDbContext db, ISettingsStore settings, IMemor
             whatsappUrl = await settings.GetAsync(SiteSettings.WhatsappUrl),
             contactLabel = await settings.GetAsync(SiteSettings.ContactLabel),
             contactUrl = await settings.GetAsync(SiteSettings.ContactUrl),
+            socialLinks = await SettingsService.ReadSocialAsync(settings),
+            // The form with a button in the navbar; a closed form's button is hidden.
+            navForm = await db.Forms.Where(f => f.IsOpen && f.NavLabel != null).Select(f => new { f.Slug, Label = f.NavLabel }).FirstOrDefaultAsync(),
             pricingTabs = await Catalog.PricingTabs(db),
             // null: never saved, so the site keeps its own; [] hides the strip.
             testimonials = await TestimonialService.ReadAsync(settings),

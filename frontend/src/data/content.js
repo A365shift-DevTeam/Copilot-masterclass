@@ -153,7 +153,8 @@ export const TESTIMONIALS = [
 ]
 
 // Footer content. Contact details are AmBot365's own, taken from the site.
-// TODO: the social hrefs, Disclaimer and Cookie Policy are placeholders — swap in the real URLs.
+// The social hrefs come from the admin (Settings, Site links); applySiteData sets them.
+// TODO: Cookie Policy and the offerings are placeholders — swap in the real URLs.
 // Terms and Privacy open the LegalDialog (key in `dialog`, copy in legal.js);
 // the href is the matching static page under public/legal/ for direct links.
 export const FOOTER = {
@@ -198,6 +199,8 @@ export const FOOTER = {
 export const WHATSAPP_CHAT = `https://wa.me/${FOOTER.phone.replace(/\D/g, '')}`
 // The navbar's Contact button; applySiteData sets it from the admin.
 export let CONTACT = { label: 'Contact Us', url: WHATSAPP_CHAT }
+// The form button after it, { slug, label }, switched on in the admin's form editor; null = none.
+export let NAV_FORM = null
 
 // Who the masterclass is for. The first two are the core audience: the page is
 // built around Microsoft 365 and Copilot, so they carry the product marks.
@@ -305,7 +308,7 @@ function whenLine({ startsAt, endsAt, language }) {
 }
 
 // api: the admin API's origin. An uploaded card icon comes as a link to it, '/api/public/card-icon/…'.
-export function applySiteData({ courses = [], whatsappUrl, contactLabel, contactUrl, pricingTabs = [], testimonials } = {}, api = '') {
+export function applySiteData({ courses = [], whatsappUrl, contactLabel, contactUrl, socialLinks, navForm, pricingTabs = [], testimonials } = {}, api = '') {
   const upload = (v) => (v?.startsWith('/api/') ? api + v : v?.startsWith('data:image/') ? v : null)
   // Saved in the admin (Testimonials page); null means never saved, so the samples above stay.
   if (Array.isArray(testimonials)) TESTIMONIALS.splice(0, TESTIMONIALS.length, ...testimonials)
@@ -318,6 +321,8 @@ export function applySiteData({ courses = [], whatsappUrl, contactLabel, contact
   if (whatsappUrl) WHATSAPP_COMMUNITY_URL = whatsappUrl
   // The navbar's Contact button, renamed or relinked in the admin (Settings, Site links).
   CONTACT = { label: contactLabel || 'Contact Us', url: contactUrl || WHATSAPP_CHAT }
+  NAV_FORM = navForm ?? null
+  for (const s of FOOTER.social) s.href = socialLinks?.[s.icon] || '#'
   // The offer the site promotes (strip, popup, hero badge): the webinar's, else the first program's,
   // with what it saves on that program.
   const promo = courses.find((c) => c.key === 'webinar' && c.offer) ?? courses.find((c) => c.offer && c.isVisible)

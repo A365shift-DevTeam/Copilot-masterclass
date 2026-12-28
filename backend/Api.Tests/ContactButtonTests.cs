@@ -14,4 +14,13 @@ public class ContactButtonTests
     [InlineData("A label that is far too long for a navbar", null, false)]
     public void Contact_button_links_are_safe(string? label, string? url, bool ok) =>
         Assert.Equal(ok, Application.Settings.SettingsService.ValidateContact(label, url) is null);
+
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("", true)] // empty: the icon has no link
+    [InlineData("https://www.linkedin.com/company/ambot365", true)]
+    [InlineData("http://insecure.example.com", false)]
+    [InlineData("javascript:alert(1)", false)]
+    public void Social_links_are_safe(string? url, bool ok) =>
+        Assert.Equal(ok, Application.Settings.SettingsService.ValidateSocial(new() { ["linkedin"] = url }) is null);
 }

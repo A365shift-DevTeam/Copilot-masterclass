@@ -146,7 +146,7 @@ export default function App() {
           <span className="topbar__title">{label}</span>
         </header>
         <main className="main" aria-label={label}>
-          <Page key={`${id}/${arg}`} arg={arg} me={me} />
+          <Page key={`${id}/${arg}`} arg={arg} me={me} refreshMe={() => api('/auth/me').then(setMe, () => {})} />
         </main>
       </div>
       <Toaster />
@@ -155,16 +155,26 @@ export default function App() {
 }
 
 function SignIn({ onSignedIn }) {
+  const [code, setCode] = useState(null) // { sent } once the password was right and a code is needed
+  const [canResend, setCanResend] = useState(false) // the API sends at most one code a minute
+  useEffect(() => {
+    if (!code) return
+    setCanResend(!code.sent)
+    const t = setTimeout(() => setCanResend(true), 60_000)
+    return () => clearTimeout(t)
+  }, [code])
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
   async function submit(e) {
     e.preventDefault()
     const form = new FormData(e.currentTarget)
+    if (e.nativeEvent.submitter?.name === 'resend') form.delete('code') // no code: the API emails a new one
     setBusy(true)
     setError('')
     try {
-      await api('/auth/login', { method: 'POST', body: { email: form.get('email'), password: form.get('password') } })
+      const res = await api('/auth/login', { method: 'POST', body: { email: form.get('email'), password: form.get('password'), code: form.get('code') } })
+      if (res.needsCode) return setCode({ sent: res.codeSent })
       onSignedIn(await api('/auth/me')) // login answers only id/email/name; /auth/me adds siteUrl (form links, View website)
     } catch (err) {
       setError(err.message)
@@ -177,17 +187,27 @@ function SignIn({ onSignedIn }) {
     <div className="signin ds-force-light">
       <form className="signin__card" onSubmit={submit}>
         <img src="/logo-icon.webp" alt="AmBot365" width="44" height="44" />
-        <h1>Sign in</h1>
-        <label className="field">
+        <h1>{code ? 'Enter your code' : 'Sign in'}</h1>
+        {/* Kept in the form, only hidden, for the code step: the code is sent with them. */}
+        <label className="field" hidden={!!code}>
           <span className="field__label">Email</span>
           <input name="email" type="email" autoComplete="username" required autoFocus />
         </label>
-        <label className="field">
+        <label className="field" hidden={!!code}>
           <span className="field__label">Password</span>
           <input name="password" type="password" autoComplete="current-password" required />
         </label>
+        {code && (
+          <label className="field">
+            <span className="field__label">Code</span>
+            <input name="code" autoComplete="one-time-code" autoCapitalize="none" spellCheck="false" maxLength={20} required autoFocus />
+            <span className="field__hint" role="status">{code.sent ? 'We emailed you 6 digits. They work for 10 minutes. You can also use a recovery code.' : 'We couldn’t send the email. Use a recovery code, or try sending again.'}</span>
+          </label>
+        )}
         <ErrorNote>{error}</ErrorNote>
         <button className="btn btn--primary btn--block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        {code && <button name="resend" formNoValidate className="btn btn--block" disabled={busy || !canResend}>{canResend ? 'Send a new code' : 'Send a new code (wait a minute)'}</button>}
+        {code && <button type="button" className="link-btn" onClick={() => { setCode(null); setError('') }}>Use a different account</button>}
       </form>
     </div>
   )

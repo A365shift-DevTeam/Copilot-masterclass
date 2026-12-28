@@ -28,6 +28,7 @@ public sealed class CheckoutServiceTests : IDisposable
     {
         public Task<string?> GetAsync(string key) => Task.FromResult<string?>(null);
         public Task SetAsync(string key, string? value, bool secret = false) => Task.CompletedTask;
+        public Task<SmtpAccount?> SmtpAsync() => Task.FromResult<SmtpAccount?>(null);
         public Task<RazorpayCreds> RazorpayAsync() => Task.FromResult(keys
             ? new RazorpayCreds("rzp_test_x", "secret", null, "admin", "admin", null)
             : new RazorpayCreds(null, null, null, null, null, null));

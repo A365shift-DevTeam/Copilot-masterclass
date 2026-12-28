@@ -34,6 +34,14 @@ public class FormTests
     }
 
     [Theory]
+    [InlineData(null, true)] // no button
+    [InlineData("Enquire now", true)]
+    [InlineData("  ", false)]
+    [InlineData("A label too long for a navbar", false)]
+    public void Navbar_button_text_is_short(string? label, bool ok) =>
+        Assert.Equal(ok, FormService.Validate(Dto() with { NavLabel = label }) is null);
+
+    [Theory]
     [InlineData("4", null)]
     [InlineData("5", null)]
     [InlineData("0", "Choose 1 to 5 stars for Stars.")]
@@ -45,6 +53,30 @@ public class FormTests
         Assert.Null(FormService.Validate(Dto(form)));
         var input = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, System.Text.Json.JsonElement>>($"{{\"f_stars\":\"{value}\"}}");
         Assert.Equal(error, Checkout.ReadAnswers(form, input).Error);
+    }
+
+    [Theory]
+    [InlineData("note", "Bring a laptop.\nLunch is included.", null, true)]
+    [InlineData("note", " ", null, false)]
+    [InlineData("button", "See pricing", "#pricing", true)]
+    [InlineData("button", "Website", "https://ambot365.com", true)]
+    [InlineData("button", "Website", null, false)]
+    [InlineData("button", "Website", "javascript:alert(1)", false)]
+    [InlineData("button", " ", "https://ambot365.com", false)]
+    public void Notes_and_buttons_are_checked(string type, string label, string? link, bool ok) =>
+        Assert.Equal(ok, FormService.Validate(Dto([.. Feedback, new("f_block", label, type, false, link)])) is null);
+
+    [Fact]
+    public void Notes_and_buttons_are_never_answered()
+    {
+        List<FieldDto> blocks = [new("f_n", "Read this", "note", true), new("f_b", "Go", "button", true, "https://ambot365.com")];
+        Assert.NotNull(FormService.Validate(Dto(blocks))); // nothing to answer
+        Assert.NotNull(Checkout.ValidateForm([.. Checkout.DefaultForm(), .. blocks])); // not on registration forms
+        var input = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, System.Text.Json.JsonElement>>("{\"f_rate\":\"Great\",\"f_n\":\"x\"}");
+        var r = Checkout.ReadAnswers([.. blocks, .. Feedback], input);
+        Assert.Null(r.Error);
+        Assert.Equal("f_rate", Assert.Single(r.Answers).Key);
+        Assert.Equal(["f_rate", "f_note"], FormService.Columns([.. blocks, .. Feedback], []).Select(c => c.Key));
     }
 
     [Fact]

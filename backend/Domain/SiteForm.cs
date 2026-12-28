@@ -18,6 +18,7 @@ public class SiteForm
     public string Fields { get; set; } = "[]"; // jsonb
     public string? Banner { get; set; } // an uploaded image (data URL) across the top of the card; null = none
     public string? Background { get; set; } // one of Backgrounds, the page behind the card; null = the default
+    public string? NavLabel { get; set; } // text of its button in the website's navbar; null = no button. One form at a time.
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 }
 
