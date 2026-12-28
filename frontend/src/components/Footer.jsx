@@ -6,9 +6,7 @@ import { LEGAL } from '../data/legal.js'
 import LegalDialog from './ui/LegalDialog.jsx'
 import WhatsAppIcon from './ui/WhatsAppIcon.jsx'
 
-/* Link hrefs come from content.js. #overview, #learn, #speaker and
- * #benefits resolve; #agenda and #faq point at sections that are commented
- * out of App.jsx, so they go nowhere until those come back. "Reserve a seat"
+/* Link hrefs come from content.js; every #section there must be rendered in App.jsx. "Reserve a seat"
  * is an absolute URL to the checkout page, so it opens in a new tab.
  * Column titles are paragraphs, not headings: each column is already a
  * labelled <nav>, so extra <h2>s here would only compete with the page's own
@@ -71,7 +69,6 @@ export default function Footer() {
           </div>
 
           <LinkColumn title="Webinar" links={FOOTER.webinar} />
-          <LinkColumn title="Core offerings" links={FOOTER.offerings} />
 
           <div className="footer__col">
             <p className="footer__col-title">Contact us</p>

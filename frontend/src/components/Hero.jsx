@@ -5,7 +5,7 @@ import CopilotOrbit from './CopilotOrbit.jsx'
 import TrainerProfile from './TrainerProfile.jsx'
 import CourseDialog, { rippleClick } from './CourseDialog.jsx'
 import { startCheckout } from './CheckoutDialog.jsx'
-import { WEBINAR_DATE, HERO_PRICES, DATES, TESTIMONIALS, CHECKOUT } from '../data/content.js'
+import { WEBINAR_DATE, HERO_PRICES, DATES, HEADING, TESTIMONIALS, CHECKOUT } from '../data/content.js'
 import SaleBanner, { SalePrice } from './ui/SaleBanner.jsx'
 import AppStack from './ui/AppStack.jsx'
 
@@ -171,9 +171,9 @@ export default function Hero() {
           {/* Wrapped so the column's gap doesn't land between the heading and the date. */}
           <div className="hero__lead">
             <h1 className="hero__quote">
-              <span className="hero__quote-line">Master Microsoft Copilot</span>
+              <span className="hero__quote-line">{HEADING[0]}</span>{' '}
               <span className="hero__quote-line">
-                <span className="hero__quote-gradient">Register Webinar Now</span>
+                <span className="hero__quote-gradient">{HEADING[1]}</span>
               </span>
             </h1>
             <div className="hero__when">

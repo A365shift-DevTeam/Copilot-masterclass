@@ -13,6 +13,9 @@ export let PAYMENT_URL = null
 /* Thank-you page: the WhatsApp Community invite, from the admin's Settings. */
 export let WHATSAPP_COMMUNITY_URL = null
 
+// The home page's main heading, one entry per line. Also in the static text for search engines (scripts/staticText.js).
+export const HEADING = ['Master Microsoft 365 Copilot', 'Live Training Webinar']
+
 /* Every #entry must point at a section that is actually rendered in App.jsx.
    Agenda and FAQ were dropped because Agenda.jsx and Faq.jsx are commented
    out there — re-add them here if those sections come back. */
@@ -154,7 +157,6 @@ export const TESTIMONIALS = [
 
 // Footer content. Contact details are AmBot365's own, taken from the site.
 // The social hrefs come from the admin (Settings, Site links); applySiteData sets them.
-// TODO: Cookie Policy and the offerings are placeholders — swap in the real URLs.
 // Terms and Privacy open the LegalDialog (key in `dialog`, copy in legal.js);
 // the href is the matching static page under public/legal/ for direct links.
 export const FOOTER = {
@@ -168,24 +170,14 @@ export const FOOTER = {
   webinar: [
     { href: '#overview', label: 'Overview' },
     { href: '#learn', label: "What You'll Learn" },
-    { href: '#agenda', label: 'Agenda' },
     { href: '#speaker', label: 'Speaker' },
-    { href: '#faq', label: 'FAQ' },
+    { href: '/courses/', label: 'Courses' },
     { href: null, label: 'Reserve a seat' }, // the webinar's payment link, set by applySiteData
-  ],
-  offerings: [
-    { href: '#', label: 'M365 Copilot' },
-    { href: '#', label: 'M365 Apps' },
-    { href: '#', label: 'OfficeBots' },
-    { href: '#', label: 'AI Chatbot' },
-    { href: '#', label: 'Business Hub CRM' },
-    { href: '#', label: 'Premium 3D Websites' },
   ],
   legal: [
     { href: '/legal/terms-and-conditions.html', label: 'Terms & Conditions', dialog: 'terms' },
     { href: '/legal/privacy-policy.html', label: 'Privacy Policy', dialog: 'privacy' },
     { href: '/legal/disclaimer.html', label: 'Disclaimer', dialog: 'disclaimer' },
-    { href: '#', label: 'Cookie Policy' },
   ],
   social: [
     { href: '#', label: 'LinkedIn', icon: 'linkedin' },

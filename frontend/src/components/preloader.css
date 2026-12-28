@@ -65,6 +65,14 @@ html.is-preloading body {
   font-variant-numeric: tabular-nums;
 }
 
+/* The text in the built HTML (scripts/staticText.js), seen only when JavaScript doesn't run. */
+.static-text {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  line-height: 1.6;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .preloader { transition: none; }
 }

@@ -102,3 +102,13 @@ test('One-time access stays on the home page, the other tabs are on /courses', (
   assert.deepEqual(keys(false), [['once', ['o']]])
   assert.deepEqual(keys(true), [['single', ['s']], ['master', ['m']]]) // the hidden card's tab drops out
 })
+
+test('the static text for search engines has one main heading, and no prices, dates or dead links', async () => {
+  const { homeText, coursesText } = await import('../../scripts/staticText.js')
+  for (const html of [homeText(), coursesText()]) {
+    assert.equal(html.match(/<h1>/g).length, 1)
+    assert.doesNotMatch(html, /₹|undefined|null|href="#"/)
+  }
+  assert.match(homeText(), /<h1>Master Microsoft 365 Copilot Live Training Webinar<\/h1>/)
+  assert.ok([...content.FOOTER.webinar, ...content.FOOTER.legal].every((l) => l.href !== '#'))
+})
