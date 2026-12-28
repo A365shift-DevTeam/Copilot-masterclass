@@ -5,7 +5,7 @@ import { onSiteData } from './data/siteData.js'
 import './styles.css'
 
 // The payment page redirects to /thank-you after a successful checkout.
-// /courses is App.jsx too (utils/route.js); everything else is the landing page.
+// The courses are their own site (../courses); everything else is the landing page.
 const isThankYou = /^\/thank-you\/?$/.test(window.location.pathname)
 // /{slug}: a form built on the admin's Forms page, a random 10-character link (FormService.NewSlug; web.config rewrites it to index.html).
 const formSlug = window.location.pathname.match(/^\/([a-z0-9]{10})\/?$/)?.[1]

@@ -14,7 +14,6 @@ import LogoTraveller from './components/LogoTraveller.jsx'
 import { memo, useEffect } from 'react'
 import useLenis, { scrollToTarget } from './hooks/useLenis.js'
 import useSitePreload from './hooks/useSitePreload.js'
-import { IS_COURSES } from './utils/route.js'
 import { version, failed } from './data/siteData.js'
 import SiteUnavailable from './components/SiteUnavailable.jsx'
 import CheckoutDialog from './components/CheckoutDialog.jsx'
@@ -43,12 +42,6 @@ const Page = memo(function Page({ version }) {
 
       {/* Opaque and stacked above the footer, which is pinned behind it —
           without both, the footer would show through the whole page. */}
-      {IS_COURSES ? (
-      <div className="page-stack page-stack--courses">
-        <PriceLadder courses />
-        <TabPreviews courses />
-      </div>
-      ) : (
       <div className="page-stack">
         <Hero />
         <PriceLadder />
@@ -60,13 +53,11 @@ const Page = memo(function Page({ version }) {
         {/* Feedback is no longer its own section — it runs as a strip at the
             bottom of Speaker. */}
         <Speaker />
-      
       </div>
-      )}
 
       {/* Outside .page-stack and any transformed ancestor, so its document
           coordinates are the page's own. */}
-      {!IS_COURSES && <LogoTraveller />}
+      <LogoTraveller />
 
       <StickyRevealFooter>
         <Footer />
@@ -81,7 +72,7 @@ export default function App() {
   useLenis()
   const { progress, done } = useSitePreload()
 
-  // A link from /courses to a home section (/#speaker): the section exists only once the page is
+  // A link from the courses site to a home section (/#speaker): the section exists only once the page is
   // released, too late for the browser's own jump.
   useEffect(() => {
     const el = done && document.getElementById(window.location.hash.slice(1))

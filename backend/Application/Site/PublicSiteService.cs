@@ -66,6 +66,7 @@ public class PublicSiteService(IAppDbContext db, ISettingsStore settings, IMemor
             contactLabel = await settings.GetAsync(SiteSettings.ContactLabel),
             contactUrl = await settings.GetAsync(SiteSettings.ContactUrl),
             socialLinks = await SettingsService.ReadSocialAsync(settings),
+            coursePixelId = await settings.GetAsync(SiteSettings.CoursePixelId),
             // The form with a button in the navbar; a closed form's button is hidden.
             navForm = await db.Forms.Where(f => f.IsOpen && f.NavLabel != null).Select(f => new { f.Slug, Label = f.NavLabel }).FirstOrDefaultAsync(),
             pricingTabs = await Catalog.PricingTabs(db),

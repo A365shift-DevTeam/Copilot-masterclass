@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CONTACT, NAV_FORM, NAV_LINKS } from '../data/content.js'
-import { sectionHref } from '../utils/route.js'
+import { HOME, sectionHref } from '../utils/route.js'
 
 function SunIcon() {
   return (
@@ -89,7 +89,7 @@ export default function Navbar() {
             <span className="nav__burger"><span /><span /><span /></span>
           </button>
           <a href={sectionHref(CONTACT.url)} {...external} className="nav__cta">{CONTACT.label}</a>
-          {NAV_FORM && <a href={`/${NAV_FORM.slug}`} className="nav__cta nav__cta--form">{NAV_FORM.label}</a>}
+          {NAV_FORM && <a href={`${HOME}${NAV_FORM.slug}`} className="nav__cta nav__cta--form">{NAV_FORM.label}</a>}
         </div>
       </nav>
 
@@ -98,7 +98,7 @@ export default function Navbar() {
           <a key={l.href} href={sectionHref(l.href)} onClick={close}>{l.label}</a>
         ))}
         <a href={sectionHref(CONTACT.url)} {...external} className="menu-panel__cta" onClick={close}>{CONTACT.label}</a>
-        {NAV_FORM && <a href={`/${NAV_FORM.slug}`} className="menu-panel__cta" onClick={close}>{NAV_FORM.label}</a>}
+        {NAV_FORM && <a href={`${HOME}${NAV_FORM.slug}`} className="menu-panel__cta" onClick={close}>{NAV_FORM.label}</a>}
       </div>
     </>
   )

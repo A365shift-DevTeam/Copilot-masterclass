@@ -13,6 +13,13 @@ export let PAYMENT_URL = null
 /* Thank-you page: the WhatsApp Community invite, from the admin's Settings. */
 export let WHATSAPP_COMMUNITY_URL = null
 
+// The two sites' addresses. The courses site (../courses) is built from this folder's components.
+export const HOME_URL = 'https://learnai.ambot365.com/'
+export const COURSES_URL = 'https://course.ambot365.com/'
+
+/* The courses site's Meta Pixel ID, from the admin's Settings; null = no tracking there (courses/src/pixel.js). */
+export let COURSE_PIXEL_ID = null
+
 // The home page's main heading, one entry per line. Also in the static text for search engines (scripts/staticText.js).
 export const HEADING = ['Master Microsoft 365 Copilot', 'Live Training Webinar']
 
@@ -25,7 +32,7 @@ export const NAV_LINKS = [
   { href: '#benefits', label: 'Benefits' },
   { href: '#speaker', label: 'Speaker' },
   { href: '#pricing', label: 'Pricing' },
-  { href: '/courses/', label: 'Courses' },
+  { href: COURSES_URL, label: 'Courses' },
 ]
 
 /* Shown under "Join the Webinar" in the hero: the webinar's next date from the admin. */
@@ -171,7 +178,7 @@ export const FOOTER = {
     { href: '#overview', label: 'Overview' },
     { href: '#learn', label: "What You'll Learn" },
     { href: '#speaker', label: 'Speaker' },
-    { href: '/courses/', label: 'Courses' },
+    { href: COURSES_URL, label: 'Courses' },
     { href: null, label: 'Reserve a seat' }, // the webinar's payment link, set by applySiteData
   ],
   legal: [
@@ -258,7 +265,7 @@ export const PRICE_LADDER = [
   },
 ]
 
-/* The tabs one page shows: One-time access on the home page, every other tab on /courses.
+/* The tabs one page shows: One-time access on the home page, every other tab on the courses site.
    Cards that fail `shown` (hidden in the admin) drop out; a tab left with none drops out too. */
 export const pageTabs = (courses, shown = (i) => !i.hidden) => PRICE_LADDER
   .filter((g) => (g.id !== 'once') === courses)
@@ -300,7 +307,7 @@ function whenLine({ startsAt, endsAt, language }) {
 }
 
 // api: the admin API's origin. An uploaded card icon comes as a link to it, '/api/public/card-icon/…'.
-export function applySiteData({ courses = [], whatsappUrl, contactLabel, contactUrl, socialLinks, navForm, pricingTabs = [], testimonials } = {}, api = '') {
+export function applySiteData({ courses = [], whatsappUrl, contactLabel, contactUrl, socialLinks, navForm, pricingTabs = [], testimonials, coursePixelId } = {}, api = '') {
   const upload = (v) => (v?.startsWith('/api/') ? api + v : v?.startsWith('data:image/') ? v : null)
   // Saved in the admin (Testimonials page); null means never saved, so the samples above stay.
   if (Array.isArray(testimonials)) TESTIMONIALS.splice(0, TESTIMONIALS.length, ...testimonials)
@@ -314,6 +321,7 @@ export function applySiteData({ courses = [], whatsappUrl, contactLabel, contact
   // The navbar's Contact button, renamed or relinked in the admin (Settings, Site links).
   CONTACT = { label: contactLabel || 'Contact Us', url: contactUrl || WHATSAPP_CHAT }
   NAV_FORM = navForm ?? null
+  COURSE_PIXEL_ID = coursePixelId || null
   for (const s of FOOTER.social) s.href = socialLinks?.[s.icon] || '#'
   // The offer the site promotes (strip, popup, hero badge): the webinar's, else the first program's,
   // with what it saves on that program.

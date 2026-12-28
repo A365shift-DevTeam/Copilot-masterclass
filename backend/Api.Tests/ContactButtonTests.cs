@@ -23,4 +23,13 @@ public class ContactButtonTests
     [InlineData("javascript:alert(1)", false)]
     public void Social_links_are_safe(string? url, bool ok) =>
         Assert.Equal(ok, Application.Settings.SettingsService.ValidateSocial(new() { ["linkedin"] = url }) is null);
+
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("", true)] // empty: no tracking
+    [InlineData(" 2083794112497728 ", true)]
+    [InlineData("12345", false)]
+    [InlineData("2083794112497728');alert(1)//", false)]
+    public void Course_pixel_id_is_only_digits(string? id, bool ok) =>
+        Assert.Equal(ok, Application.Settings.SettingsService.ValidatePixelId(id) is null);
 }

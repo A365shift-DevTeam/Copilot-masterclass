@@ -112,7 +112,7 @@ export default function useSitePreload() {
       // the critical path, and hold bulk fill-in behind it: both stages scrub
       // 100+ frames across roughly one viewport of scroll, so a stage that has
       // only its first few frames when the viewer arrives looks frozen.
-      // /courses has no seat stage.
+      // The courses site has no seat stage.
       if (!IS_COURSES) gateBulkPreload(preloadLadder('seat', SEAT_RUNGS))
     }
 

@@ -26,7 +26,7 @@ Open `Backend.sln` in Visual Studio or Rider, or run `dotnet` from `backend/`.
 | `ConnectionStrings:Db` | local Postgres, `learnai` (postgres/postgres) | replace the `YOUR_PROD_DB_HOST` / `CHANGE_ME` placeholders |
 | `Admin:Email`, `Admin:Password` | a local test admin | the first admin; clear it after the first sign-in |
 | `Razorpay:KeyId`, `KeySecret`, `WebhookSecret` | test webhook secret | optional; can be saved on the Settings page instead |
-| `PublicSite:Origins` | Vite dev ports | https://learnai.ambot365.com (plus copilot.ambot365.com) |
+| `PublicSite:Origins` | Vite dev ports | https://learnai.ambot365.com, https://course.ambot365.com (plus copilot.ambot365.com) |
 
 The Development file holds local-only test values, so `dotnet run` works out of the box. To use other values on your PC without editing it, set them with `dotnet user-secrets set "ConnectionStrings:Db" "…"` from `backend/Api`; they override the file.
 
@@ -48,7 +48,7 @@ The admin from `Admin:*` is created only while none exists. After that, change t
 - **Registration forms**: every Pricing card has a form (Pricing page > Form). Fields of any type (text, email, phone, number, long text, dropdown, single or multiple choice, date); Full name and Email are built in. With Razorpay keys saved, Register on the website opens the form, the API creates a Razorpay order at the live price (offers included), Razorpay Checkout takes the payment, and the API verifies it (signature + fetching the payment) before the visitor reaches /thank-you. Answers are stored one row per field (`PaymentAnswers`), so they can be filtered and exported. The payment link decides it: a card with a link opens that link; a card with the link left empty uses its form and Razorpay (which needs the Razorpay keys saved).
 - **Registrations**: one program at a time, a column per form field, filter by any field, CSV export with a column per field.
 - **Special offers**: time-boxed discounts (% or ₹ off) on chosen programs, with presets (Black Friday, Christmas, New Year, Pongal, flash sale). While one runs the site shows the sale price, the struck-through normal price, a badge and a countdown, and switches back by itself at the end. Each program can have a sale payment link, because Razorpay and Trym charge what their own page says.
-- **Settings**: website links, Razorpay keys (test connection, sync recent payments), webhook setup, and the email account (SMTP, port 587) that sends sign-in codes. Its password is encrypted like the Razorpay secrets, so losing the keys folder means entering it again.
+- **Settings**: website links, the course site's Meta Pixel ID, Razorpay keys (test connection, sync recent payments), webhook setup, and the email account (SMTP, port 587) that sends sign-in codes. Its password is encrypted like the Razorpay secrets, so losing the keys folder means entering it again.
 - **Team**: add, edit and remove admins, reset a password, and two-factor sign-in (a one-time code by email after the password, with recovery codes for when email fails). A removed admin is signed out on their next request.
 - **Activity**: every change, with who made it, plus each payment Razorpay delivered.
 - **My account**: change your password. This signs out your other sessions.
@@ -120,6 +120,7 @@ One IIS site serves the API and the admin (`https://learnaiapi.ambot365.com` ope
 6. **First start:** browse to `https://learnaiapi.ambot365.com`. The database tables are created, programs seeded, and the first admin created from `Admin__*`. Sign in, change the password (My account), then remove the `Admin__Password` variable.
 7. **Razorpay:** Settings → save the Key ID, Key Secret and Webhook Secret. In Razorpay, the webhook URL is `https://learnaiapi.ambot365.com/api/webhooks/razorpay`.
 8. **Website:** `npm run build` in `frontend` (it reads `VITE_API_URL` from `frontend/.env.production`), upload `dist` to the learnai.ambot365.com site.
+9. **Courses site:** its own IIS site for `course.ambot365.com` with an https binding (needs URL Rewrite, like the website). `npm install` and `npm run build` in `courses`, upload `courses/dist`. It uses the components, assets and `VITE_API_URL` in `frontend`, so a change there may need both sites built. Going live the first time: publish the API (if you keep the server's own `appsettings.json`, add `https://course.ambot365.com` to its `PublicSite:Origins` and recycle the app pool, or the page can't load), save the pixel ID (admin Settings > Website links > Course site), publish this site, then the website, whose `web.config` permanently redirects `/courses` here.
 
 Check: `https://learnaiapi.ambot365.com/api/public/site` returns JSON. A 500.30 error means the app didn't start: set `stdoutLogEnabled="true"` in the site's web.config, create a `logs` folder, reload, and read the log.
 

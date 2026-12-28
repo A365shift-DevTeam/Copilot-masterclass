@@ -7971,7 +7971,7 @@ html[data-theme="dark"] .pl {
   color: var(--pl-muted);
 }
 .pl__note svg { width: 14px; height: 14px; }
-/* Home: under the One-time access cards, on to /courses. */
+/* Home: under the One-time access cards, on to the courses site. */
 .pl__all {
   display: flex;
   align-items: center;
@@ -8428,7 +8428,7 @@ html[data-theme="dark"] .hero-more__app--count { background: #12302c; color: #8f
 /* While the strip shows, the fixed navbar and the page start below it. */
 :root { --promo-h: 38px; }
 .has-promo .nav { top: var(--promo-h); }
-/* /courses opens on the price cards, so they clear the fixed navbar (and the offer strip) themselves. */
+/* The courses site opens on the price cards, so they clear the fixed navbar (and the offer strip) themselves. */
 .page-stack--courses > .pl:first-child { padding-top: 120px; }
 .has-promo .page-stack--courses > .pl:first-child { padding-top: calc(120px + var(--promo-h)); }
 .has-promo .hero__grid { padding-top: calc(clamp(88px, 11vh, 128px) + var(--promo-h)); }

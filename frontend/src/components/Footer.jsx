@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Mail, MapPin, Phone } from 'lucide-react'
-import { FOOTER } from '../data/content.js'
+import { COURSES_URL, FOOTER } from '../data/content.js'
 import { sectionHref } from '../utils/route.js'
 import { LEGAL } from '../data/legal.js'
 import LegalDialog from './ui/LegalDialog.jsx'
@@ -24,8 +24,7 @@ function LinkColumn({ title, links }) {
             <a
               href={sectionHref(l.href)}
               aria-disabled={isPlaceholder(l.href) || undefined}
-              target={isExternal(l.href) ? '_blank' : undefined}
-              rel={isExternal(l.href) ? 'noopener noreferrer' : undefined}
+              {...(isExternal(l.href) && l.href !== COURSES_URL && { target: '_blank', rel: 'noopener noreferrer' })}
             >
               {l.label}
             </a>

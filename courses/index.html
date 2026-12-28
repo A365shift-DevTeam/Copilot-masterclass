@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en-IN" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/icon-48.png" />
+  <link rel="apple-touch-icon" href="/assets/icon-180.png" />
+
+  <!-- Poppins, loaded without blocking the first paint: the text shows in the
+       fallback face and swaps when the font lands. Only the weights the CSS
+       uses (300 and 900 were never needed). -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style"
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" media="print" onload="this.media='all'"
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" />
+  </noscript>
+
+  <title>Microsoft 365 Copilot Courses | AmBot365</title>
+  <meta name="description"
+    content="Self-paced Microsoft 365 Copilot video courses: individual app programs, skill bundles and complete packages. Watch previews and enrol online." />
+  <!-- One page, one URL: the canonical keeps tracking parameters on shared
+         links from splitting this page's ranking signals across duplicates. -->
+  <link rel="canonical" href="https://course.ambot365.com/" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="theme-color" content="#FDFDFE" />
+
+  <!-- Social preview. The crawlers that read these (LinkedIn, WhatsApp,
+         Slack, X) do not run the page's JavaScript, so every value a shared
+         link shows has to be spelled out here rather than set at runtime. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="AmBot365" />
+  <meta property="og:locale" content="en_IN" />
+  <meta property="og:url" content="https://course.ambot365.com/" />
+  <meta property="og:title" content="Microsoft 365 Copilot Courses | AmBot365" />
+  <meta property="og:description"
+    content="Self-paced Microsoft 365 Copilot video courses: individual app programs, skill bundles and complete packages. Watch previews and enrol online." />
+  <meta property="og:image" content="https://course.ambot365.com/assets/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Microsoft 365 Copilot courses from AmBot365" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Microsoft 365 Copilot Courses | AmBot365" />
+  <meta name="twitter:description"
+    content="Self-paced Microsoft 365 Copilot video courses: individual app programs, skill bundles and complete packages. Watch previews and enrol online." />
+  <meta name="twitter:image" content="https://course.ambot365.com/assets/og-cover.png" />
+
+  <!-- Organisation and site identity only. Event schema is deliberately
+         absent: Google only supports events at a physical location, not online ones. -->
+  <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://learnai.ambot365.com/#organization",
+            "name": "AmBot365",
+            "legalName": "Ambot365 RPA & IT Solutions OPC Pvt Ltd",
+            "url": "https://learnai.ambot365.com/",
+            "logo": "https://learnai.ambot365.com/assets/logo-horizontal.png",
+            "description": "AI, automation and Microsoft 365 solutions.",
+            "email": "Connect@ambot365.in",
+            "telephone": "+91 88707 77365",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Coimbatore",
+              "addressRegion": "Tamil Nadu",
+              "addressCountry": "IN"
+            },
+            "areaServed": ["IN", "AE"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://course.ambot365.com/#website",
+            "url": "https://course.ambot365.com/",
+            "name": "AmBot365 Copilot Courses",
+            "publisher": { "@id": "https://learnai.ambot365.com/#organization" },
+            "inLanguage": "en-IN"
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://course.ambot365.com/#webpage",
+            "url": "https://course.ambot365.com/",
+            "name": "Microsoft 365 Copilot Courses | AmBot365",
+            "description": "Self-paced Microsoft 365 Copilot video courses: individual app programs, skill bundles and complete packages. Watch previews and enrol online.",
+            "isPartOf": { "@id": "https://course.ambot365.com/#website" },
+            "about": { "@id": "https://learnai.ambot365.com/#organization" },
+            "primaryImageOfPage": "https://course.ambot365.com/assets/og-cover.png"
+          }
+        ]
+      }
+    </script>
+
+  <script>
+    // Apply the saved theme before first paint to avoid a flash.
+    // The page is light by default; dark is opt-in via the toggle.
+    // 'theme-pref': the old 'theme' key holds an auto-saved 'dark' for every past visitor.
+    try {
+      var t = localStorage.getItem('theme-pref')
+      if (t !== 'dark' && t !== 'light') t = 'light'
+      document.documentElement.setAttribute('data-theme', t)
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'light')
+    }
+  </script>
+
+  <!-- Analytics after load: Meta Pixel (src/pixel.js) and Clarity are ~1s of main-thread work on mobile.
+       loadLater(src) adds a script once the page has loaded and is idle, or at the first interaction. -->
+  <script>
+    (function () {
+      var queue = [], open = false;
+      function add(src) {
+        var s = document.createElement("script"); s.async = true; s.src = src;
+        document.head.appendChild(s);
+      }
+      function start() {
+        if (open) return; open = true;
+        queue.forEach(add);
+      }
+      window.loadLater = function (src) { open ? add(src) : queue.push(src); };
+      function afterPageLoad() {
+        var idle = window.requestIdleCallback || function (f) { setTimeout(f, 1500); };
+        setTimeout(function () { idle(start, { timeout: 4000 }); }, 3500);
+      }
+      // A buyer may close the thank-you page within seconds, so there the scripts load straight away.
+      if (/^\/thank-you\/?$/.test(location.pathname)) start();
+      else window.addEventListener("load", afterPageLoad, { once: true });
+      ["pointerdown", "keydown", "scroll", "touchstart"].forEach(function (ev) {
+        window.addEventListener(ev, start, { once: true, passive: true });
+      });
+      window.clarity = function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+      window.loadLater("https://www.clarity.ms/tag/zcxyumzxc5");
+    })();
+  </script>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+
+</body>
+
+</html>

@@ -213,9 +213,10 @@ function SiteLinks({ data, onSaved }) {
   const [contactLabel, setContactLabel] = useState(data.contactLabel ?? '')
   const [contactUrl, setContactUrl] = useState(data.contactUrl ?? '')
   const [socialLinks, setSocialLinks] = useState(() => Object.fromEntries(SOCIAL.map(([key]) => [key, data.socialLinks?.[key] ?? ''])))
+  const [coursePixelId, setCoursePixelId] = useState(data.coursePixelId ?? '')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const body = { whatsappUrl, contactLabel, contactUrl, socialLinks }
+  const body = { whatsappUrl, contactLabel, contactUrl, socialLinks, coursePixelId }
   const now = JSON.stringify(body)
   const [saved, setSaved] = useState(now)
   const dirty = now !== saved
@@ -265,6 +266,12 @@ function SiteLinks({ data, onSaved }) {
             <h2>Thank-you page</h2>
             <Field label="WhatsApp community link" hint="People are invited to join after they pay. Empty: the page shows no invite.">
               <input type="url" value={whatsappUrl} onChange={(e) => setWhatsappUrl(e.target.value)} placeholder="https://chat.whatsapp.com/…" pattern="https://.*" />
+            </Field>
+          </section>
+          <section className="panel">
+            <h2>Course site</h2>
+            <Field label="Meta Pixel ID" hint="For course.ambot365.com only. Digits, from Meta Events Manager. Empty: no Meta tracking there.">
+              <input inputMode="numeric" value={coursePixelId} onChange={(e) => setCoursePixelId(e.target.value.trim())} placeholder="1234567890123456" pattern="[0-9]{10,20}" title="Only digits, usually 15 or 16" maxLength={20} />
             </Field>
           </section>
         </div>

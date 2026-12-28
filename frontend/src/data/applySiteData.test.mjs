@@ -95,7 +95,7 @@ test('a card strike price shows only when switched on, and an offer takes its pl
   assert.equal(card('sale').originalPrice, 999)
 })
 
-test('One-time access stays on the home page, the other tabs are on /courses', () => {
+test('One-time access stays on the home page, the other tabs are on the courses site', () => {
   const c = (key, category, isVisible = true) => ({ key, name: key, price: 1, isVisible, category })
   content.applySiteData({ courses: [c('o', 'once'), c('s', 'single'), c('b', 'bundle', false), c('m', 'master')] })
   const keys = (courses) => content.pageTabs(courses).map((g) => [g.id, g.items.map((i) => i.key)])

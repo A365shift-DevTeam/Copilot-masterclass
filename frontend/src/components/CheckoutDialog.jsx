@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { ArrowRight, Lock, Star, X } from 'lucide-react'
 import { CHECKOUT, COPILOT_ICON } from '../data/content.js'
+import { HOME } from '../utils/route.js'
 import { SalePrice } from './ui/SaleBanner.jsx'
 
 const API = import.meta.env.VITE_API_URL
@@ -142,7 +143,7 @@ export function Field({ f, value, onChange }) {
   if (f.type === 'note') return <p className="checkout-form__note">{f.label}</p>
   if (f.type === 'button') {
     const newTab = /^(https:|#)/.test(f.placeholder) ? { target: '_blank', rel: 'noopener noreferrer' } : {} // keeps the half-filled form open
-    return <a className="checkout-form__link" href={f.placeholder.startsWith('#') ? `/${f.placeholder}` : f.placeholder} {...newTab}>{f.label}</a>
+    return <a className="checkout-form__link" href={f.placeholder.startsWith('#') ? `${HOME}${f.placeholder}` : f.placeholder} {...newTab}>{f.label}</a>
   }
   const id = `ck-${f.key}`
   const label = <>{f.label}{f.required && <span className="checkout-form__req" aria-hidden="true"> *</span>}</>

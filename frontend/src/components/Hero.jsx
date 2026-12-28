@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, BookOpen, CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
-import { COURSES_URL } from '../utils/route.js'
 import CopilotOrbit from './CopilotOrbit.jsx'
 import TrainerProfile from './TrainerProfile.jsx'
 import CourseDialog, { rippleClick } from './CourseDialog.jsx'
 import { startCheckout } from './CheckoutDialog.jsx'
-import { WEBINAR_DATE, HERO_PRICES, DATES, HEADING, TESTIMONIALS, CHECKOUT } from '../data/content.js'
+import { COURSES_URL, WEBINAR_DATE, HERO_PRICES, DATES, HEADING, TESTIMONIALS, CHECKOUT } from '../data/content.js'
 import SaleBanner, { SalePrice } from './ui/SaleBanner.jsx'
 import AppStack from './ui/AppStack.jsx'
 
@@ -50,7 +49,7 @@ function DateLeaf({ date }) {
 }
 
 /* "More programs": the app icons of the Pricing cards, stacked, with how many
-   there are and where prices start. Pointing at it fans the icons out; it opens /courses. */
+   there are and where prices start. Pointing at it fans the icons out; it opens the courses site. */
 function MorePrograms() {
   const detail = 'Self-paced video courses · 9 programs from ₹1,999'
 
@@ -204,7 +203,7 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* The programs bar (opens /courses) with the testimonial under it, at its width. */}
+          {/* The programs bar (opens the courses site) with the testimonial under it, at its width. */}
           <div className="hero-dock">
             <MorePrograms />
             <HeroTestimonial reducedMotion={reducedMotion} />

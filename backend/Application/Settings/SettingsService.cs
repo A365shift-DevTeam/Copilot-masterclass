@@ -20,6 +20,7 @@ public class SettingsService(IAppDbContext db, ISettingsStore settings, IRazorpa
             contactLabel = await settings.GetAsync(SiteSettings.ContactLabel),
             contactUrl = await settings.GetAsync(SiteSettings.ContactUrl),
             socialLinks = await ReadSocialAsync(settings),
+            coursePixelId = await settings.GetAsync(SiteSettings.CoursePixelId),
             email = new
             {
                 host = await settings.GetAsync(ISettingsStore.SmtpHost),
@@ -50,13 +51,17 @@ public class SettingsService(IAppDbContext db, ISettingsStore settings, IRazorpa
             throw AppException.Bad("The WhatsApp link must be a full https:// address.");
         if (ValidateContact(dto.ContactLabel, dto.ContactUrl) is { } error) throw AppException.Bad(error);
         if (ValidateSocial(dto.SocialLinks) is { } socialError) throw AppException.Bad(socialError);
+        if (ValidatePixelId(dto.CoursePixelId) is { } pixelError) throw AppException.Bad(pixelError);
         await settings.SetAsync(SiteSettings.WhatsappUrl, url);
         await settings.SetAsync(SiteSettings.ContactLabel, Text.Clean(dto.ContactLabel));
         await settings.SetAsync(SiteSettings.ContactUrl, Text.Clean(dto.ContactUrl));
         // null: an admin page from before these links existed; keep what is saved.
         if (dto.SocialLinks is { } social)
             await settings.SetAsync(SiteSettings.SocialLinks, JsonSerializer.Serialize(SocialNetworks.ToDictionary(n => n, n => Text.Clean(social.GetValueOrDefault(n)))));
-        db.Log(me.Name, "settings.site", "Saved the site links (WhatsApp community, Contact button, social icons)");
+        // null here too: an older admin page.
+        if (dto.CoursePixelId is { } pixel)
+            await settings.SetAsync(SiteSettings.CoursePixelId, pixel.Trim());
+        db.Log(me.Name, "settings.site", "Saved the site links (WhatsApp community, Contact button, social icons, course site pixel)");
         await db.SaveChangesAsync();
     }
 
@@ -69,6 +74,11 @@ public class SettingsService(IAppDbContext db, ISettingsStore settings, IRazorpa
     public static string? ValidateSocial(Dictionary<string, string?>? links) =>
         links is null || links.Values.All(u => string.IsNullOrWhiteSpace(u) || (u.Length <= 500 && CourseService.Https(u)))
             ? null : "Each social link must be a full https:// address of up to 500 characters.";
+
+    /// <summary>The courses site's Meta Pixel ID: digits only, or empty for no tracking.</summary>
+    public static string? ValidatePixelId(string? id) =>
+        string.IsNullOrWhiteSpace(id) || System.Text.RegularExpressions.Regex.IsMatch(id.Trim(), "^[0-9]{10,20}$")
+            ? null : "The Meta Pixel ID is only digits, usually 15 or 16 of them.";
 
     /// <summary>The navbar's Contact button: short text, and a web, email, phone or on-page (#section) link. Empty uses the defaults.</summary>
     public static string? ValidateContact(string? label, string? url)
@@ -188,7 +198,7 @@ public class SettingsService(IAppDbContext db, ISettingsStore settings, IRazorpa
     }
 }
 
-public record SiteSettingsDto(string? WhatsappUrl, string? ContactLabel = null, string? ContactUrl = null, Dictionary<string, string?>? SocialLinks = null);
+public record SiteSettingsDto(string? WhatsappUrl, string? ContactLabel = null, string? ContactUrl = null, Dictionary<string, string?>? SocialLinks = null, string? CoursePixelId = null);
 public record RazorpayKeysDto(string? KeyId, string? KeySecret, string? WebhookSecret, bool Clear);
 public record EmailDto(string? Host, int Port, string? User, string? Password, string? From = null);
 public record SyncDto(int Days);

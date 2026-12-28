@@ -1,4 +1,4 @@
-import { AGENDA, ATTENDEES, FOOTER, HEADING, HERO_PRICES, JOURNEY, LEARN, PRICE_LADDER, TRAINER } from '../src/data/content.js'
+import { AGENDA, ATTENDEES, COURSES_URL, FOOTER, HEADING, HERO_PRICES, HOME_URL, JOURNEY, LEARN, PRICE_LADDER, TRAINER } from '../src/data/content.js'
 
 /* The page's main text as plain HTML, put inside #root at build time (vite.config.js) for search engines,
    AI crawlers and link previews that don't run JavaScript. React replaces it when it starts. Until then the
@@ -24,9 +24,10 @@ export const homeText = () => wrap([
   h(2, 'Who Should Attend?'), ul(ATTENDEES.map((a) => a.t)),
   h(2, 'What You’ll Learn'), ul(LEARN.map((l) => `${l.t}: ${l.d}`)),
   h(2, TRAINER.name), p(TRAINER.role), ...TRAINER.bio.map(p),
-].join(''), link('/courses/', 'Copilot Courses'))
+].join(''), link(COURSES_URL, 'Copilot Courses'))
 
+// The courses site's (courses/vite.config.js).
 export const coursesText = () => wrap([
   h(1, 'Copilot Courses'),
   ...PRICE_LADDER.filter((g) => g.id !== 'once').flatMap((g) => [h(2, g.name), p(g.blurb)]),
-].join(''), link('/', HEADING.join(' ')))
+].join(''), link(HOME_URL, HEADING.join(' ')))

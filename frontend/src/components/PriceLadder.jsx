@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { AppWindow, ArrowRight, Bot, CalendarCheck, CircleCheck, CirclePlay, Clock, Crown, Gem, Image, Layers, Lock, MonitorPlay, Play, Ticket, X } from 'lucide-react'
-import { pageTabs } from '../data/content.js'
-import { COURSES_URL } from '../utils/route.js'
+import { COURSES_URL, pageTabs } from '../data/content.js'
 import { OfferCountdown, SalePrice } from './ui/SaleBanner.jsx'
 import AppStack from './ui/AppStack.jsx'
 import { startCheckout } from './CheckoutDialog.jsx'
@@ -112,7 +111,7 @@ function Offer({ ckey, name, includes, price, originalPrice, offer, url, duratio
   )
 }
 
-// `courses`: the /courses page's tabs and heading; otherwise the home page's Pricing section.
+// `courses`: the courses site's tabs and heading; otherwise the home page's Pricing section.
 export default function PriceLadder({ courses = false }) {
   const [selected, setActive] = useState(0)
   const tabRefs = useRef([])
